@@ -15,7 +15,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Plugin } from 'vite'
-import { changelogReleases, changesFor, datedReleases, latestRelease, recentLabel, recentWindow, releaseLabels, type ChangelogRelease, type LabelEntry, type RecentLabel } from '../../scripts/changelog.mjs'
+import { changelogReleases, changesFor, datedReleases, latestRelease, leadAlone, recentLabel, recentWindow, releaseLabels, type ChangelogRelease, type LabelEntry, type RecentLabel } from '../../scripts/changelog.mjs'
 import { buildDocs } from './src/docs/build'
 
 export const LATEST_RELEASE = 'virtual:brickyard/latest-release'
@@ -98,7 +98,7 @@ export function readReleaseSummaries(root: string): Record<string, ReleaseSummar
   return Object.fromEntries(
     datedReleases(releases).map((r) => {
       const components = releaseLabels(releases, r.version, entries)
-      const leads = components.length ? [] : r.bullets.flatMap((b) => (b.lead === null ? [] : [b.lead]))
+      const leads = components.length ? [] : r.bullets.flatMap((b) => (b.lead === null ? [] : [leadAlone(b.lead)]))
       return [idOf(ids, r.heading), { components, leads }]
     }),
   )

@@ -65,6 +65,9 @@ export function changelogReleases(text) {
   return releases;
 }
 
+/** A lead shown without its bullet's text: it loses the colon that led into that text. */
+export const leadAlone = (lead) => lead.replace(/:$/, '');
+
 /** A bold lead that starts with the name as a whole word ("Tag" leads "Tag: a pill", never "TagGroup" or "`Tag`"). */
 const ledBy = (lead, name) => lead.startsWith(name) && !/[A-Za-z0-9]/.test(lead.charAt(name.length));
 
@@ -74,7 +77,7 @@ const ledBy = (lead, name) => lead.startsWith(name) && !/[A-Za-z0-9]/.test(lead.
  */
 export function changesFor(releases, name) {
   return releases
-    .map((r) => ({ heading: r.heading, version: r.version, leads: r.bullets.flatMap((b) => (b.lead !== null && ledBy(b.lead, name) ? [b.lead.replace(/:$/, '')] : [])) }))
+    .map((r) => ({ heading: r.heading, version: r.version, leads: r.bullets.flatMap((b) => (b.lead !== null && ledBy(b.lead, name) ? [leadAlone(b.lead)] : [])) }))
     .filter((r) => r.leads.length > 0);
 }
 

@@ -28,6 +28,9 @@ export interface ChangelogRelease {
 
 export function changelogReleases(text: string): ChangelogRelease[]
 
+/** A lead shown without its bullet's text, with no colon at its end. */
+export function leadAlone(lead: string): string
+
 /** One component's changes in one release, from changesFor. */
 export interface ComponentReleaseChanges {
   readonly heading: string
