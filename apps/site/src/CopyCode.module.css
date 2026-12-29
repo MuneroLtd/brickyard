@@ -1,0 +1,6 @@
+/* The code box is as wide as Prose, so the heading's line is too: the Copy button ends where the code does. */
+@layer app {
+  .block {
+    max-width: var(--size-prose);
+  }
+}

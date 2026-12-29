@@ -1,0 +1,77 @@
+{
+  "name": "KeyValue",
+  "family": "Content",
+  "summary": "Facts about one thing as labels and values. With `size=\"figure\"`, a few large numbers.",
+  "aliases": ["description list", "definition list", "metadata"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Facts about one record: duration, sample rate, published date.",
+    "size=\"figure\": a few headline numbers read at a glance (counts on a dashboard, figures on a landing page), 2 to 4 in a row by the space they have.",
+    "columns={4}: many short facts about one thing in a wide panel (a device, a session), four to a row once the list is 62.5rem wide."
+  ],
+  "whenNot": [
+    {
+      "use": "Table",
+      "when": "Comparing the same facts across many records"
+    },
+    {
+      "use": "Meter",
+      "when": "A level against a known range (disk used, quota), where the bar says how full it is"
+    }
+  ],
+  "variants": {
+    "layout": [
+      "grid",
+      "rows"
+    ],
+    "columns": [
+      "2",
+      "4"
+    ],
+    "size": [
+      "default",
+      "figure"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "empty"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "dl"
+    },
+    {
+      "part": "item",
+      "element": "each pair (data-key = its id)"
+    }
+  ],
+  "roles": [
+    "term",
+    "definition"
+  ],
+  "a11y": [
+    "A missing value is words (\"Not known\"), never 0 or blank; an item may give its own (`missingText` on the item, over the list's). Its `dd` carries data-missing=\"true\".",
+    "Put the unit in the value or the label.",
+    "Figures stay a `dl`: each large value is read with its label (term, then definition), and the size is never the only cue (the label says what the number counts).",
+    "A short figure is never broken between its digits: a figure too wide for its column takes a row of its own; only a value wider than the whole list wraps (1.4.10). The trade-off: in a list just wide enough for two columns, a wide figure next to narrow ones can leave the rows uneven (for example \"£18,420\" alone on a row, then two figures, then one). Shorten the figure or give the list more room if the rows must line up.",
+    "columns={4} changes only the layout: the facts stay one `dl` in source order, read label then value, left to right and row by row; a list never shows more columns than it has facts, and a long value wraps inside its column (1.4.10)."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.locator('[data-testid=\"video.facts.item\"][data-key=\"duration\"] dd')).toHaveText('3 min 41 s')",
+    "await expect(page.locator('[data-testid=\"pipeline.counts\"]')).toHaveAttribute('data-size', 'figure')",
+    "await expect(page.locator('[data-testid=\"account.facts.item\"][data-key=\"signin\"] dd')).toHaveAttribute('data-missing', 'true')"
+  ],
+  "example": "<KeyValue\n  items={[\n    {\n      id: 'duration',\n      label: 'Duration',\n      value: '3 min 41 s',\n    },\n    {\n      id: 'size',\n      label: 'Picture size',\n      value: '1920 × 1080',\n    },\n    {\n      id: 'published',\n      label: 'Published',\n      value: '12 March',\n    },\n    {\n      id: 'views',\n      label: 'Views (48 h)',\n      value: null,\n    },\n  ]}\n  testId=\"video.facts\"\n/>",
+  "principles": [
+    "P26",
+    "P32"
+  ],
+  "notes": [
+    "Fills its container, also in a parent that sizes its children to fit, such as a grid with `justify-items: start`. Its columns follow its own width.",
+    "In a padded Card, Dialog, Drawer, Popover, Disclosure or Notice the labels start on the container's text edge. Elsewhere the list keeps an inset of its own; a padded box of your own removes it with `--content-inset: 0px`."
+  ]
+}

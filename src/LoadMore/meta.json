@@ -1,0 +1,103 @@
+{
+  "name": "LoadMore",
+  "family": "Content",
+  "summary": "The button at the foot of a list that loads the next page, with its failure and the words for the end of the list.",
+  "aliases": [
+    "show more",
+    "load more button",
+    "infinite scroll",
+    "cursor paging"
+  ],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "Under a RowList or a Table whose rows come in pages from a cursor: errors, orders, a log."
+  ],
+  "whenNot": [
+    {
+      "use": "Button",
+      "when": "An action that is not the next page of the list above it"
+    },
+    {
+      "use": "EmptyState",
+      "when": "The list has no rows at all"
+    }
+  ],
+  "variants": {},
+  "dataState": [
+    "idle",
+    "pending",
+    "error",
+    "empty (nothing more to load)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the foot"
+    },
+    {
+      "part": "button",
+      "element": "the button, or the link when `href` is given"
+    },
+    {
+      "part": "end",
+      "element": "the words that take the button's place once everything is loaded"
+    },
+    {
+      "part": "error",
+      "element": "the failure (a LoadFailure), above the button"
+    },
+    {
+      "part": "status",
+      "element": "the polite live region that says what a load brought"
+    }
+  ],
+  "roles": [
+    "button",
+    "link (with href)",
+    "status",
+    "alert (a failure)"
+  ],
+  "a11y": [
+    "It loads only when pressed, never on scroll: rows that arrive unasked push the foot of the page out of reach (WCAG 3.2.5).",
+    "New rows are announced as a count (`announcement`), politely, and are not read out.",
+    "While a load runs the button keeps focus and refuses presses. After a failure focus is still on it, and pressing it tries again.",
+    "When the last page is in, the button goes. If it had focus, the end words take it, so the next Tab starts there and not at the top of the page (WCAG 2.4.3). Focus that has moved on is left alone."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "Loads the next page."
+    },
+    {
+      "key": "Space",
+      "action": "Loads the next page (a button; a link takes Enter only)."
+    }
+  ],
+  "playwright": [
+    "await page.getByRole('button', { name: 'Load older' }).click()",
+    "await expect(page.getByTestId('errors.older')).toHaveAttribute('data-state', 'pending')",
+    "await expect(page.getByTestId('errors.older.status')).toHaveText('20 more loaded.')",
+    "await page.getByRole('button', { name: 'Load older' }).click()",
+    "await expect(page.getByTestId('errors.older.end')).toBeFocused()"
+  ],
+  "example": "<LoadMore\n  label=\"Load older\"\n  onPress={loadOlder}\n  isBusy={isLoading}\n  busyText=\"Loading older errors…\"\n  hasMore={cursor !== null}\n  endText=\"No older errors.\"\n  announcement={`${added} more loaded.`}\n  testId=\"errors.older\"\n/>",
+  "principles": [
+    "P7",
+    "P11",
+    "P17",
+    "P19a",
+    "P27"
+  ],
+  "states": {
+    "pending": "isBusy.",
+    "error": "`error` holds a failure. It stays on screen while the next try runs, when the state is pending.",
+    "empty": "hasMore is false."
+  },
+  "notes": [
+    "Set `isBusy` for every load, however short: the announcement is said when it ends.",
+    "Pass `error={failed && <LoadFailure title=\"The older errors could not be loaded.\" />}` with no `onRetry`: the button is the way to try again. The failure is an element so that an app that shows none does not load it.",
+    "With `href` it is a link to the next page, which a server can draw. `onPress` needs a client component.",
+    "Its words line up with the rows of the RowList or Table above it, in a padded container and outside one."
+  ]
+}

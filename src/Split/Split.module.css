@@ -1,0 +1,58 @@
+/* Split (Every Layout Sidebar): the side has a flex-basis, the main grows (flex-grow 999) with a min inline size of
+   50 %, so when the main part would fall under half the width it wraps and both go full width. */
+@layer components {
+  .split {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .side {
+    flex-grow: 1;
+    flex-basis: var(--_side);
+    min-width: 0;
+  }
+
+  /* min-inline-size is the floor that makes it wrap. It also keeps long content from widening main (a definite
+     minimum, not auto), so no min-width: 0 here: in a horizontal writing mode that is the same property, and being
+     later it would win and the Split would never stack. */
+  .main {
+    flex-grow: 999;
+    flex-basis: 0;
+    min-inline-size: 50%;
+  }
+
+  .split[data-side-width='sm'] { --_side: var(--size-grid-sm); }
+  .split[data-side-width='md'] { --_side: var(--size-grid-md); }
+  .split[data-side-width='lg'] { --_side: var(--size-grid-lg); }
+  .split[data-side-width='xl'] { --_side: var(--size-grid-xl); }
+
+  /* sideSticky, only while side by side (data-pinned, measured by Split.tsx: the Split wraps by flex alone). The side
+     does not stretch with the row, sticks one section space below the top of the window and is held to the window.
+     Its sideAction sits at the top, outside the part that scrolls; only the rest (sideBody) scrolls on its own when the
+     side is taller, so the action stays on screen. No overscroll-behavior: at the end of the side's scroll the wheel
+     moves the page. Stacked, none of this applies and the side is as before. */
+  .split[data-side-sticky][data-pinned] > .side {
+    position: sticky;
+    top: var(--space-section);
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 2 * var(--space-section));
+  }
+
+  .split[data-side-sticky][data-pinned] > .side > .sideBody {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .sideAction {
+    flex: none;
+    padding-block-end: var(--space-3);
+  }
+
+  .sideBody:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+}

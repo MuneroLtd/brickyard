@@ -1,0 +1,201 @@
+{
+  "name": "WidgetGrid",
+  "family": "Widgets",
+  "exports": [
+    "WidgetGrid",
+    "createWidgetRegistry",
+    "defineWidget",
+    "validateLayout",
+    "resolveLayout",
+    "migrateLayout",
+    "validateJson",
+    "pageLayoutSchema",
+    "moveItem",
+    "moveStep",
+    "moveInOrder",
+    "resizeItem",
+    "addItem",
+    "removeItem",
+    "compact",
+    "sortItems",
+    "LAYOUT_VERSION"
+  ],
+  "summary": "A dashboard its users can rearrange: they add, remove, move and resize widgets, by pointer or keyboard.",
+  "aliases": ["dashboard"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "A page each user can rearrange (a dashboard). The app supplies the registry, the default layout and storage (onLayoutChange)."
+  ],
+  "whenNot": [
+    {
+      "use": "Grid",
+      "when": "The layout is fixed by the app"
+    }
+  ],
+  "variants": {
+    "editable": [
+      "true",
+      "false"
+    ],
+    "isEditing": [
+      "false",
+      "true (controlled)"
+    ]
+  },
+  "dataState": [
+    "idle (root and each cell); data-editing in edit mode and data-dragging during a drag, on the root and on each cell, which also has data-key and data-type"
+  ],
+  "states": {
+    "idle": "a static grid; only an Edit layout button",
+    "data-editing": "Arrange menus, Remove, and the Add/Undo/Reset/Done toolbar; a move handle and resize grip on expanded grids and up",
+    "data-dragging": "a pointer drag is in progress (Escape cancels)"
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "the region"
+    },
+    {
+      "part": "toolbar",
+      "element": "Edit layout, or Add/Undo/Reset/Done"
+    },
+    {
+      "part": "edit",
+      "element": "Edit layout"
+    },
+    {
+      "part": "add",
+      "element": "Add widget (opens add-menu; add.<type-id> per type)"
+    },
+    {
+      "part": "undo",
+      "element": "Undo"
+    },
+    {
+      "part": "reset",
+      "element": "Reset to default"
+    },
+    {
+      "part": "done",
+      "element": "Done"
+    },
+    {
+      "part": "status",
+      "element": "the polite status line (what the last change did)"
+    },
+    {
+      "part": "instructions",
+      "element": "how to move and resize"
+    },
+    {
+      "part": "grid",
+      "element": "the grid (data-columns, data-bp)"
+    },
+    {
+      "part": "widget.<id>",
+      "element": "one cell (data-key, data-type, data-state)"
+    },
+    {
+      "part": "widget.<id>.handle",
+      "element": "move handle: drag, or arrows (Shift resizes); expanded grids and up only (medium and compact grids use the Arrange menu)"
+    },
+    {
+      "part": "widget.<id>.arrange",
+      "element": "Arrange menu trigger"
+    },
+    {
+      "part": "widget.<id>.arrange.icon",
+      "element": "the trigger's icon (IconButton's icon part; aria-hidden)"
+    },
+    {
+      "part": "widget.<id>.arrange.<move-up|move-down|move-left|move-right|wider|narrower|taller|shorter>",
+      "element": "menu actions; on a compact grid only move-up and move-down, which step one place through the stacked reading order"
+    },
+    {
+      "part": "widget.<id>.remove",
+      "element": "Remove (undoable)"
+    },
+    {
+      "part": "widget.<id>.remove.icon",
+      "element": "Remove's icon (IconButton's icon part; aria-hidden)"
+    },
+    {
+      "part": "widget.<id>.resize",
+      "element": "corner grip (pointer only; aria-hidden; expanded grids and up)"
+    }
+  ],
+  "roles": [
+    "region",
+    "button",
+    "dialog (menus)",
+    "status"
+  ],
+  "a11y": [
+    "Every drag has single-pointer and keyboard alternatives: the Arrange menu at every width, and arrow keys on the handle where there is one (2.5.7, 2.1.3).",
+    "Every change is announced in a polite status line with the widget's name and new place (4.1.3).",
+    "Focus returns to the control that made the change; after Remove, to the next widget (2.4.3).",
+    "Changes are undoable; Remove needs no confirmation because Undo brings it back (3.3.6).",
+    "Cells are in reading order (top to bottom, start to end) at every width.",
+    "On a phone the Arrange menu moves a widget one place up or down the stacked order the user sees, whatever its place on the wide grid.",
+    "Two widgets of one type get distinct names through the type's `label(config)`."
+  ],
+  "keyboard": [
+    {
+      "key": "ArrowUp",
+      "action": "On a widget's handle, moves the widget one step up."
+    },
+    {
+      "key": "ArrowDown",
+      "action": "On a widget's handle, moves the widget one step down."
+    },
+    {
+      "key": "ArrowLeft",
+      "action": "On a widget's handle, moves the widget one column to the start (right, right to left)."
+    },
+    {
+      "key": "ArrowRight",
+      "action": "On a widget's handle, moves the widget one column to the end (left, right to left)."
+    },
+    {
+      "key": "Shift + ArrowUp",
+      "action": "On a widget's handle, makes the widget one row shorter."
+    },
+    {
+      "key": "Shift + ArrowDown",
+      "action": "On a widget's handle, makes the widget one row taller."
+    },
+    {
+      "key": "Shift + ArrowLeft",
+      "action": "On a widget's handle, makes the widget one column narrower (wider, right to left)."
+    },
+    {
+      "key": "Shift + ArrowRight",
+      "action": "On a widget's handle, makes the widget one column wider (narrower, right to left)."
+    },
+    {
+      "key": "Escape",
+      "action": "During a drag, cancels it and puts the widget back."
+    }
+  ],
+  "playwright": [
+    "await page.getByRole('button', { name: 'Edit layout' }).click()",
+    "await page.getByRole('button', { name: 'Move Orders', exact: true }).press('ArrowDown')",
+    "await expect(page.getByTestId('dashboard.widgets.status')).toContainText('Moved Orders down')",
+    "await page.getByTestId('dashboard.widgets.widget.orders.arrange').click(); await page.getByRole('button', { name: 'Wider' }).click()"
+  ],
+  "example": "<WidgetGrid\n  layout={layout}\n  defaultLayout={DEFAULT}\n  registry={registry}\n  label=\"Dashboard widgets\"\n  onLayoutChange={(next) => save(next)}\n  testId=\"dashboard.widgets\"\n/>",
+  "looks": "Grafana gridPos, Home Assistant sections, react-grid-layout items; Atlassian Pragmatic drag and drop accessibility guidelines",
+  "principles": [
+    "P61",
+    "P62",
+    "P63",
+    "P64",
+    "P65",
+    "P66",
+    "P67",
+    "P68",
+    "P69",
+    "P70"
+  ]
+}

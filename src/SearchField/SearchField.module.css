@@ -1,0 +1,56 @@
+/* SearchField: a 44 px box on `bg` with a border-control edge and radius-2, the search icon in
+   ink-muted at the start, a 44 px clear button at the end. toolbar: up to 400 px wide. */
+@layer components {
+  .landmark {
+    min-width: 0;
+  }
+
+  .toolbar {
+    width: min(var(--size-search), 100%);
+  }
+
+  .icon {
+    flex: none;
+    color: var(--ink-muted);
+  }
+
+  .group input[type='search']::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .clear {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-target);
+    height: var(--size-target);
+    margin-block: calc(-1 * var(--border-width-1));
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .clear[data-disabled] {
+    cursor: default;
+  }
+
+  .mark {
+    flex: none;
+    padding-inline-end: var(--space-2-5);
+  }
+
+  @media (hover: hover) {
+    .clear[data-hovered] {
+      background: var(--surface-raised);
+    }
+  }
+
+  .clear[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+}

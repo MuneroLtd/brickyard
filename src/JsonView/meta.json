@@ -1,0 +1,62 @@
+{
+  "name": "JsonView",
+  "family": "Content",
+  "summary": "JSON data to read, folded and opened by press or by keys.",
+  "aliases": ["json viewer", "json tree", "object inspector"],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "Data as it was sent or stored: a request, a response, a webhook, an event.",
+    "Large data: only what is open is read and drawn."
+  ],
+  "whenNot": [
+    { "use": "Code", "when": "A few lines to copy, or a file of code" },
+    { "use": "KeyValue", "when": "Facts for people, each with a name in words" },
+    { "use": "Tree", "when": "Items to choose or open, not data" }
+  ],
+  "variants": {},
+  "dataState": ["idle"],
+  "parts": [
+    { "part": null, "element": "the tree" },
+    { "part": "entry", "element": "a name and its value; `data-key` is its place (\"3.0\"), never its name" },
+    { "part": "toggle", "element": "the button that opens and closes a list, an object or a long text" },
+    { "part": "text", "element": "a piece of a long text that is open" },
+    { "part": "range", "element": "a range of a long list, object or text: \"0 to 49\"" }
+  ],
+  "roles": ["treegrid", "row (aria-level, aria-posinset, aria-setsize, aria-expanded)", "gridcell", "button (opens an entry)"],
+  "a11y": [
+    "Each row is named by what it shows, and says its level, its place and whether it is open.",
+    "The kind of a value is told by how it is written, as in JSON: text in quotes, a list in brackets. It is never told by colour.",
+    "A folded list, object or text says how much it holds.",
+    "The keys are Tree's."
+  ],
+  "keyboard": [
+    { "key": "Tab", "action": "Moves into the data, and out of it." },
+    { "key": "ArrowDown", "action": "Moves to the next row." },
+    { "key": "ArrowRight", "action": "Opens an entry; right to left, closes it or moves to its parent." },
+    { "key": "ArrowLeft", "action": "Closes an entry, or moves to its parent; right to left, opens." },
+    { "key": "Home", "action": "Moves to the first row." },
+    { "key": "End", "action": "Moves to the last row." },
+    { "key": "Enter", "action": "Opens or closes an entry." },
+    { "key": "Printable characters", "action": "Moves to the next name that starts with it." }
+  ],
+  "playwright": [
+    "const order = page.getByRole('treegrid', { name: 'Order' })",
+    "await expect(order.getByRole('row', { name: 'id: 1042' })).toBeVisible()",
+    "await order.getByRole('row', { name: 'customer:' }).click()",
+    "await expect(order.getByRole('row', { name: 'customer:' })).toHaveAttribute('aria-expanded', 'false')",
+    "await expect(order.getByRole('row', { name: 'city: \"Leeds\"' })).toBeHidden()"
+  ],
+  "example": "<JsonView\n  label=\"Order\"\n  value={{\n    id: 1042,\n    paid: true,\n    customer: {\n      name: 'Mira Okafor',\n      city: 'Leeds',\n    },\n    items: [{ name: 'Mug' }],\n  }}\n  testId=\"order.data\"\n/>",
+  "principles": ["P27", "P30", "P32"],
+  "states": {},
+  "notes": [
+    "`value` is parsed data: pass what `JSON.parse` returns, not its text. Parse where a mistake in the text can be shown.",
+    "Names and values are drawn as text, never as HTML, and none goes into an id or an attribute.",
+    "A list or an object of more than a hundred entries is folded into ranges, so any entry is a few steps away. Text over 200 characters is folded, and opens in pieces.",
+    "A name that is empty, or has a space or a quote in it, is drawn in quotes.",
+    "`defaultOpenLevels` opens levels at first, until about 100 rows are drawn. Ranges stay folded.",
+    "When `value` changes from `null`, a text or an empty value to data, its first levels open. When one document replaces another, the same places stay open: give a new document a new `key`.",
+    "It shows everything it is given. Take out secrets and personal data before you pass it."
+  ]
+}

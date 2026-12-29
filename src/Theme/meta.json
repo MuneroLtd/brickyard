@@ -1,0 +1,85 @@
+{
+  "name": "Theme",
+  "family": "Foundations",
+  "exports": [
+    "Theme",
+    "useTheme",
+    "useThemeAttributes",
+    "THEMES",
+    "DEFAULT_THEME"
+  ],
+  "summary": "Gives part of a page its own theme, colour scheme or density. What is not set is inherited.",
+  "aliases": ["dark mode", "colour scheme"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "A part of a page that wears another theme (a client's or section's own look inside a neutral app frame).",
+    "A panel that must be dark (or light) whatever the page is, e.g. a preview of the other scheme.",
+    "A dense tool area: `density=\"compact\"` (targets stay at least 44 px)."
+  ],
+  "whenNot": [
+    {
+      "use": "BrickyardProvider",
+      "when": "The whole app's theme: set `theme`, `colorScheme` and `density` on the provider"
+    },
+    {
+      "use": "a component token in the theme file",
+      "when": "One component should look different everywhere in a theme (docs/THEMING.md → Component tokens)"
+    }
+  ],
+  "variants": {
+    "theme": [
+      "inherit",
+      "munero",
+      "the id of an app's own theme"
+    ],
+    "colorScheme": [
+      "inherit",
+      "light",
+      "dark",
+      "system"
+    ],
+    "density": [
+      "inherit",
+      "comfortable",
+      "compact"
+    ],
+    "surface": [
+      "true",
+      "false"
+    ]
+  },
+  "dataState": [
+    "idle"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the themed element (data-by-theme, data-theme, data-density)"
+    }
+  ],
+  "roles": [
+    "none (a div or section)"
+  ],
+  "a11y": [
+    "Every shipped theme passes AAA contrast on every pair, in both schemes; `npx @munero/brickyard theme` holds an app's own theme to the same check.",
+    "Overlays opened inside the subtree (Dialog, Drawer, Popover, Select) are portalled with the same theme attributes.",
+    "Density never brings a target under 44 px (the theme contract fails the build if it would)."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('account.area')).toHaveAttribute('data-theme', 'dark')",
+    "await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')"
+  ],
+  "example": "<Theme\n  colorScheme=\"dark\"\n  testId=\"account.area\"\n>\n  <Card\n    title=\"Autumn menu\"\n    actions={\n      <Button variant=\"primary\">\n        Publish\n      </Button>\n    }\n  >\n    <p>\n      This part of the page is dark.\n      The rest keeps its own scheme.\n    </p>\n  </Card>\n</Theme>",
+  "looks": "docs/THEMING.md",
+  "principles": [
+    "P44",
+    "P49",
+    "P50"
+  ],
+  "notes": [
+    "An app's own theme: write a token file, run `npx @munero/brickyard theme`, import the CSS it writes, and list the theme in BrickyardProvider's `themes` (docs/THEMING.md → Making a theme).",
+    "`useTheme().info` is `undefined` for an id that is neither shipped nor listed; a warning names it in development, and layout stays compact."
+  ]
+}

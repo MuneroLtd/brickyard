@@ -1,0 +1,126 @@
+{
+  "name": "DiffView",
+  "family": "Content",
+  "summary": "What changed between two texts, line by line.",
+  "aliases": [
+    "diff",
+    "text diff",
+    "code diff",
+    "changes",
+    "patch"
+  ],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "A file, a template or a page's words as they were and as they are now.",
+    "A change someone has to approve: each line that was added or removed is marked.",
+    "Two people changed one text at the same time: the recipe is under Notes."
+  ],
+  "whenNot": [
+    {
+      "use": "Compare",
+      "when": "Two pictures to compare"
+    },
+    {
+      "use": "Code",
+      "when": "Code with nothing to compare it to"
+    },
+    {
+      "use": "KeyValue",
+      "when": "A few facts that changed: say each change in words"
+    }
+  ],
+  "variants": {
+    "layout": [
+      "unified",
+      "split"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "empty"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the whole; `data-layout` is how it stands now, unified or split"
+    },
+    {
+      "part": "summary",
+      "element": "how many lines were added and removed, or that none were"
+    },
+    {
+      "part": "table",
+      "element": "the lines"
+    },
+    {
+      "part": "line",
+      "element": "one row; `data-change` is added, removed or, side by side, changed; `data-key` is its place, never its text"
+    },
+    {
+      "part": "fold",
+      "element": "the button that opens lines that did not change"
+    },
+    {
+      "part": "more",
+      "element": "the button that draws more lines of a long difference"
+    },
+    {
+      "part": "more-characters",
+      "element": "the button that draws more of a very long line"
+    }
+  ],
+  "roles": [
+    "table",
+    "row",
+    "columnheader",
+    "cell",
+    "button (opens lines)"
+  ],
+  "a11y": [
+    "A changed line has a sign, + or −, and a word that is read out: Added, Removed. Colour only repeats it.",
+    "The words that changed in a line are underlined, and are `del` and `ins` in the markup.",
+    "It is a table: each line has its number before, its number after, its change and its text.",
+    "Lines wrap, so nothing scrolls sideways at 320 px.",
+    "A press that opens lines takes focus to the first of them, or to the button of folded lines when those come first. One that draws more of a long line takes it to where the line went on."
+  ],
+  "keyboard": [
+    {
+      "key": "Tab",
+      "action": "Moves to the next button that opens lines."
+    },
+    {
+      "key": "Enter",
+      "action": "Opens the lines, and moves to the first of them."
+    },
+    {
+      "key": "Space",
+      "action": "Opens the lines, and moves to the first of them."
+    }
+  ],
+  "playwright": [
+    "const changes = page.getByRole('table', { name: 'Changes to the greeting' })",
+    "await expect(page.getByTestId('greeting.changes.summary')).toHaveText('1 line added, 1 line removed')",
+    "await expect(changes.getByRole('row', { name: 'Removed Hello,' })).toBeVisible()",
+    "await expect(changes.getByRole('row', { name: 'Added Hello Mira,' })).toBeVisible()"
+  ],
+  "example": "<DiffView\n  label=\"Changes to the greeting\"\n  before={'Hello,\\nYour mug is ready.'}\n  after={'Hello Mira,\\nYour mug is ready.'}\n  testId=\"greeting.changes\"\n/>",
+  "principles": [
+    "P27",
+    "P30",
+    "P32"
+  ],
+  "states": {},
+  "notes": [
+    "Pass the two texts. It works out the difference itself, on the server or in the browser, and needs no library.",
+    "Lines are drawn as text, never as HTML, and none goes into an id or an attribute.",
+    "Lines that did not change are folded, except those round a change (`contextLines`). It draws 500 lines at first and more on request, and a line over 2,000 characters is cut, with a button for the rest. In a line over 2,000 characters, or of more than 400 words and signs, the words that changed are not marked.",
+    "What it marks as the same is the same. It may mark more lines as changed than it has to: a line that moved, or a stretch of repeated lines with more than 1,000 changes in it.",
+    "`split` stands side by side where its own space is 840 px wide or more, and in one column under that.",
+    "Line breaks of different kinds count as the same. When nothing else differs, it says so.",
+    "A character that cannot be seen and can change how a line reads is drawn as its code, such as U+202E: controls, marks of direction, soft hyphens, fillers, blank symbols, tag characters and the others that Unicode says to draw as nothing. The flags of England, Scotland and Wales are written with tag characters, so their codes show too.",
+    "Joiners and variation selectors are drawn as codes except where an emoji or a script needs them.",
+    "Each line runs the way its own text is read. The numbers and signs stand on the side where the text as a whole starts, whatever the page's language.",
+    "**Two versions in conflict**, when two people changed one text at the same time, is two DiffViews and a question. Neither version is lost silently: save both before the page is shown, choose nothing for the person, and say what becomes of the version that is not kept.\n\n  ```tsx\n  <Form onSubmit={(data) => save(data)} validationErrors={serverErrors}>\n    <p>Priya and Sam changed this note at the same time. Both versions are saved.</p>\n\n    <h2 id=\"priya\">Priya’s version, saved today at 14:02</h2>\n    <DiffView labelledBy=\"priya\" before={original} after={priya.text} />\n    <input type=\"hidden\" name=\"revision\" value={priya.revision} />\n\n    <h2 id=\"sam\">Sam’s version, saved today at 14:05</h2>\n    <DiffView labelledBy=\"sam\" before={original} after={sam.text} />\n    <input type=\"hidden\" name=\"revision\" value={sam.revision} />\n\n    <RadioGroup\n      name=\"keep\"\n      label=\"Which text should the note have?\"\n      description=\"The other versions stay in the note’s history.\"\n      options={[\n        { value: 'priya', label: 'Priya’s version' },\n        { value: 'sam', label: 'Sam’s version' },\n        { value: 'new', label: 'A new text, from both' },\n      ]}\n      value={keep}\n      onChange={setKeep}\n      isRequired\n      errorMessage=\"Choose a text for the note.\"\n    />\n    {keep === 'new' ? (\n      <TextField\n        name=\"text\"\n        label=\"New text\"\n        multiline\n        value={draft}\n        onChange={setDraft}\n        isRequired\n        errorMessage=\"Write the new text.\"\n      />\n    ) : null}\n    <Button type=\"submit\" variant=\"primary\">Save the note</Button>\n  </Form>\n  ```\n\n  Start the new text empty, with a button for each version to start from; never fill it with a merge nobody has read. The server decides: it checks that the person may change the note, and refuses when either revision has moved on. Answer that with an error on `keep`, and keep what the person wrote. If the other version cannot be kept, say before Save that it will be deleted."
+  ]
+}

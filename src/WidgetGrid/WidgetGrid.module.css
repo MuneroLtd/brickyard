@@ -1,0 +1,150 @@
+/* WidgetGrid: a toolbar with its status line, the edit instructions, then the grid. Cell positions come from the
+   layout as grid-column / grid-row set through the CSSOM by React (no style attributes in served HTML, so a strict
+   CSP holds). Rows are at least the theme's widget-row tall and grow with their content, so nothing is clipped. */
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .instructions {
+    margin: 0;
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .grid {
+    display: grid;
+    grid-auto-rows: minmax(var(--size-widget-row), auto);
+    grid-auto-flow: row;
+    gap: var(--space-gutter);
+    min-width: 0;
+  }
+
+  .grid[data-columns='1'] { grid-template-columns: minmax(0, 1fr); }
+  .grid[data-columns='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid[data-columns='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid[data-columns='4'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid[data-columns='5'] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .grid[data-columns='6'] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .grid[data-columns='7'] { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .grid[data-columns='8'] { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .grid[data-columns='9'] { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  .grid[data-columns='10'] { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .grid[data-columns='11'] { grid-template-columns: repeat(11, minmax(0, 1fr)); }
+  .grid[data-columns='12'] { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .grid[data-columns='16'] { grid-template-columns: repeat(16, minmax(0, 1fr)); }
+  .grid[data-columns='24'] { grid-template-columns: repeat(24, minmax(0, 1fr)); }
+
+  .cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .cell > :first-child {
+    flex: 1 1 auto;
+  }
+
+  .cell[data-editing],
+  .cell[data-dragging] {
+    outline: var(--border-width-1) dashed var(--border-control);
+    outline-offset: var(--space-1);
+    border-radius: var(--radius-card);
+  }
+
+  .cell[data-dragging] {
+    z-index: 3;
+    box-shadow: var(--shadow-drag);
+  }
+
+  .controls {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-0-5);
+  }
+
+  .focusWrap {
+    display: contents;
+  }
+
+  .handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--size-target);
+    min-height: var(--size-target);
+    padding: 0;
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .handle:active {
+    cursor: grabbing;
+  }
+
+  .handle:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .grip {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    width: var(--size-target);
+    height: var(--size-target);
+    border-inline-end: var(--border-width-3) solid var(--border-control);
+    border-block-end: var(--border-width-3) solid var(--border-control);
+    border-end-end-radius: var(--radius-card);
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+
+  .menu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    min-width: var(--size-grid-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .addItem {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .addNote {
+    padding: 0 var(--space-4) var(--space-2);
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .unknown {
+    margin: 0;
+    color: var(--danger);
+  }
+
+  @media (forced-colors: active) {
+    .cell[data-editing] {
+      outline-color: CanvasText;
+    }
+  }
+}

@@ -1,0 +1,42 @@
+/* The current page in a side list: a row as tall as the standalone links around it, in their label face, bold and in
+   the ink colour rather than the link accent, with no underline. */
+.current {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-target);
+  font: var(--type-label);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink);
+}
+
+/* A list of places in a column beside a page. Its place says what it is, so its links are quiet: muted ink (AAA on the
+   page's ground), underlined when pointed at or focused. */
+.quiet a {
+  color: var(--ink-muted);
+  font-weight: var(--font-weight-regular);
+  text-decoration: none;
+}
+
+.quiet a:is([data-hovered], [data-focus-visible]) {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.quietHeading {
+  margin: 0;
+  font: var(--type-label);
+  font-size: var(--font-size-md);
+  color: var(--ink);
+}
+
+@media (forced-colors: active) {
+  .quiet a {
+    color: LinkText;
+  }
+}
+
+/* A page of text with no column beside it starts where every other page does. */
+.text {
+  max-width: var(--size-measure);
+}

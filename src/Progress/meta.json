@@ -1,0 +1,73 @@
+{
+  "name": "Progress",
+  "family": "Feedback",
+  "summary": "How far an operation has got, in words and on a bar: running, done or stopped part-way.",
+  "aliases": ["progress bar", "loading bar", "loader", "spinner"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Renders, uploads, purges, exports."
+  ],
+  "whenNot": [
+    {
+      "use": "Skeleton",
+      "when": "Loading a page or region"
+    },
+    {
+      "use": "Meter",
+      "when": "A level within a range, not a task's progress"
+    }
+  ],
+  "variants": {
+    "status": [
+      "running",
+      "done",
+      "stopped"
+    ],
+    "value": [
+      "number (determinate)",
+      "undefined (indeterminate)"
+    ]
+  },
+  "dataState": [
+    "pending (running)",
+    "success (done)",
+    "error (stopped part-way); data-status carries the status prop: running, done or stopped"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the progressbar"
+    },
+    {
+      "part": "label",
+      "element": "the label (names the progressbar)"
+    },
+    {
+      "part": "value",
+      "element": "the value in words"
+    },
+    {
+      "part": "fill",
+      "element": "the filled part of the track (absent while indeterminate)"
+    }
+  ],
+  "roles": [
+    "progressbar"
+  ],
+  "a11y": [
+    "Named by its label; aria-valuetext keeps the percentage with the words: \"Done, 100%\", \"Stopped at 62%: the disk is full\", \"42%: 120 of 286 pages\". Indeterminate has no value: React Aria drops aria-valuetext.",
+    "Indeterminate is a static hatch: nothing moves on its own (2.2.2).",
+    "The fill grows by transform only."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByRole('progressbar', { name: 'Exporting the report' })).toHaveAttribute('aria-valuenow', '100')",
+    "await expect(page.getByTestId('export.progress')).toHaveAttribute('data-state', 'success')"
+  ],
+  "example": "<Progress\n  label=\"Exporting the report\"\n  value={42}\n  valueText=\"120 of 286 pages\"\n  testId=\"export.progress\"\n/>",
+  "principles": [
+    "P19",
+    "P36"
+  ]
+}

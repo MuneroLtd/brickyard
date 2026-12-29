@@ -1,0 +1,141 @@
+# Checks a pull request on GitHub, on a GitHub-hosted runner, with the jobs .forgejo/workflows/ci.yml has: the diff decides
+# which of them run (ci/test-scope.py, ci/test-scope.conf). It reads no secret, and its token can only read the
+# repository. Pull requests are merged on Forgejo, where main lives.
+name: pull-request
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+# A newer push to a pull request cancels its older run.
+concurrency:
+  group: pull-request-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Decides, never skipped.
+  scope:
+    name: scope
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    outputs:
+      since: ${{ steps.s.outputs.since }}
+      changed: ${{ steps.s.outputs.changed }}
+      area_test: ${{ steps.s.outputs.area_test }}
+      area_build: ${{ steps.s.outputs.area_build }}
+      area_ci: ${{ steps.s.outputs.area_ci }}
+      area_static: ${{ steps.s.outputs.area_static }}
+      skip: ${{ steps.s.outputs.skip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: s
+        name: Decide from the diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ format('origin/{0}', github.event.repository.default_branch) }}
+        run: python3 ci/test-scope.py --event "$EVENT" --base "$BASE" --format github >> "$GITHUB_OUTPUT"
+
+  # The cheap gates: any change outside [ignore], or one an area owns.
+  checks:
+    name: checks
+    needs: scope
+    if: needs.scope.outputs.changed == 'true' || needs.scope.outputs.area_static == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Node from package.json's engines.node, and npm's download cache keyed on package-lock.json.
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: package.json
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: npm run check:static
+        run: npm run check:static
+
+  # Vitest. TEST_SINCE (the merge-base sha) narrows it to the tests of what changed. The full history is for the diff.
+  test:
+    name: test
+    needs: scope
+    if: needs.scope.outputs.area_test == 'true' || needs.scope.outputs.area_ci == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 45
+    env:
+      TEST_SINCE: ${{ needs.scope.outputs.since }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: package.json
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: npm test
+        run: npm test
+
+  # The builds: library, site, catalogue, then the built llms check.
+  build:
+    name: build
+    needs: scope
+    if: needs.scope.outputs.area_build == 'true' || needs.scope.outputs.area_ci == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: package.json
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: npm run check:build
+        run: npm run check:build
+      # The package as npm would publish it: installed in an empty project, then in a Next.js app.
+      - name: The packed package
+        run: npm run check:packed
+
+  # The one check branch protection would require ("gate"). It needs every other job, runs
+  # whatever they did, and passes a skipped job only when the scope job's skip list names it: a failure, a cancel or
+  # a skip the filter did not decide is red.
+  gate:
+    name: gate
+    needs: [scope, checks, test, build]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every job succeeded or was skipped by the scope
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          SKIP: ${{ needs.scope.outputs.skip }}
+        run: python3 ci/test-scope.py gate

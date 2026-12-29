@@ -1,0 +1,15 @@
+/* Code: inline code on the mono face at 0.9em of the text around it, never under --font-size-xs, the smallest size
+   Brickyard sets for text (inside a Notice's caption, a Row's meta or a KeyValue label, 0.9em alone falls under it;
+   tests/visual/code-size.spec.ts measures it there). On surface-raised with a radius-1 corner and space-1 padding at
+   the sides: the values Prose gives inline code, so the same fragment looks the same inside an article and outside
+   it (the visual suite's Prose twins check). Its colour is the text's own (ink on every plane the theme checks). */
+@layer components {
+  .code {
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-1);
+    background: var(--surface-raised);
+    font-family: var(--font-mono);
+    font-variant-ligatures: no-contextual;
+    font-size: max(0.9em, var(--font-size-xs));
+  }
+}

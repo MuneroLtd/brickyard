@@ -1,0 +1,148 @@
+{
+  "name": "ActionReview",
+  "family": "Feedback",
+  "summary": "Asks a person to approve or reject one action before it runs: what it does, to what, and whether it can be undone.",
+  "aliases": ["approval", "human in the loop", "permission request", "approve"],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "Someone or something else wants to act, and a person must decide first: an agent, an import, a colleague's request.",
+    "In a page, a list of requests or a conversation. In a Dialog when the work cannot go on without the decision."
+  ],
+  "whenNot": [
+    {
+      "use": "Dialog",
+      "when": "The person started the action themselves and only has to confirm it"
+    },
+    {
+      "use": "TypedConfirm",
+      "when": "The person's own action must never happen in one press"
+    },
+    {
+      "use": "Notice",
+      "when": "Something happened and there is nothing to decide"
+    }
+  ],
+  "variants": {
+    "reversibility": [
+      "undoable",
+      "permanent",
+      "unknown"
+    ],
+    "status": [
+      "waiting",
+      "approved",
+      "rejected",
+      "expired"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "pending",
+    "error",
+    "disabled"
+  ],
+  "states": {
+    "pending": "`pendingChoice`: the choice is being sent. Its button says so, and neither can be pressed.",
+    "error": "`error`: the choice was not taken. The reason is announced and both buttons can be pressed again.",
+    "disabled": "Decided or expired: the buttons are gone. `data-status` says which: `waiting`, `approved`, `rejected` or `expired`."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "the review, a group named by the action"
+    },
+    {
+      "part": "action",
+      "element": "the heading"
+    },
+    {
+      "part": "target",
+      "element": "what the action is done to"
+    },
+    {
+      "part": "effects",
+      "element": "the effects"
+    },
+    {
+      "part": "requested-by",
+      "element": "who asks for it"
+    },
+    {
+      "part": "reversibility",
+      "element": "whether it can be undone, with `data-reversibility`"
+    },
+    {
+      "part": "error",
+      "element": "the alert region for a choice that failed; empty until one does"
+    },
+    {
+      "part": "status",
+      "element": "the status region that says where the decision stands"
+    },
+    {
+      "part": "status-detail",
+      "element": "the line under the status"
+    },
+    {
+      "part": "reject",
+      "element": "the Reject button"
+    },
+    {
+      "part": "approve",
+      "element": "the Approve button"
+    }
+  ],
+  "roles": [
+    "group",
+    "heading",
+    "list",
+    "button",
+    "status",
+    "alert"
+  ],
+  "a11y": [
+    "Neither button takes focus by itself. In a Dialog, focus opens on the dialog. Reject comes before Approve.",
+    "Both buttons are described by the action and by whether it can be undone, so neither is read on its own (WCAG 3.3.6).",
+    "The action, the target and the effects are always shown in full. Long words wrap.",
+    "The decision is announced politely and a failure at once (WCAG 4.1.3). When the buttons go, focus that was on one of them moves to the review.",
+    "Nothing is timed (WCAG 2.2.3). When the server sets an expiry, say it as a time in `statusDetail`, not as a countdown."
+  ],
+  "keyboard": [
+    {
+      "key": "Tab",
+      "action": "Moves to Reject, then to Approve."
+    },
+    {
+      "key": "Enter",
+      "action": "Presses the focused button. No key approves from anywhere else."
+    },
+    {
+      "key": "Space",
+      "action": "Presses the focused button."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+  "playwright": [
+    "const review = page.getByRole('group', { name: 'Delete 14 recordings' })",
+    "await expect(review.getByTestId('files.review.reversibility')).toHaveText('Cannot be undone.')",
+    "await review.getByRole('button', { name: 'Approve' }).click()",
+    "await expect(review).toHaveAttribute('data-status', 'approved')",
+    "await expect(review.getByRole('status')).toHaveText('Approved')"
+  ],
+  "example": "<ActionReview\n  action=\"Delete 14 recordings\"\n  target=\"Archive / March\"\n  effects={[\n    '14 recordings are deleted.',\n    'Links to them stop working.',\n  ]}\n  reversibility=\"permanent\"\n  requestedBy=\"Tidy-up assistant\"\n  onApprove={() => decide('approve')}\n  onReject={() => decide('reject')}\n  testId=\"files.review\"\n/>",
+  "notes": [
+    "The server must enforce the approval. This component only asks: anyone can call the server without it. The server decides who may approve, and refuses an action that has no approval.",
+    "The server must check that what runs is what was shown. Keep the request on the server, send its id with the decision, and run the stored request. If the request has changed since it was shown, ask again.",
+    "Make the server's side of the decision safe to repeat: the same request id twice is one decision. The component calls `onApprove` or `onReject` once for a press and then holds both buttons, but a request can be sent again by a retry, a second tab or another person.",
+    "After a press both buttons are held until `pendingChoice` has come and gone, a new `error` or `status` comes, or the promise your handler returns ends. With no promise and no `pendingChoice`, they are held for five seconds at most. Return a promise or set `pendingChoice` for work that may take longer.",
+    "Catch a failure inside the handler you pass, and set `error`. A returned promise that fails is reported as unhandled.",
+    "Write `effects` and `reversibility` from what your system knows the action does, not from what the requester says about it. When you do not know, pass `unknown` or an empty list: both are said plainly.",
+    "Pass the requester's words as strings. They are drawn as text, so markup in them does nothing."
+  ],
+  "principles": [
+    "P11",
+    "P16",
+    "P32"
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "name": "TagGroup",
+  "family": "Labels",
+  "summary": "Tags a person can remove, such as active filters.",
+  "aliases": ["chips", "filters"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Active filters above a list, each removable.",
+    "A static set of labels that should read as one group (no onRemove)."
+  ],
+  "whenNot": [
+    {
+      "use": "Tag",
+      "when": "A single label on a record"
+    },
+    {
+      "use": "Checkbox group",
+      "when": "Choosing filters (TagGroup shows the ones chosen)"
+    }
+  ],
+  "variants": {
+    "removable (onRemove)": [
+      "true",
+      "false"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "empty"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the group"
+    },
+    {
+      "part": "tag",
+      "element": "each tag (data-key = its id)"
+    },
+    {
+      "part": "remove",
+      "element": "each remove button (data-key = its tag id)"
+    }
+  ],
+  "roles": [
+    "grid",
+    "row",
+    "gridcell",
+    "button"
+  ],
+  "a11y": [
+    "Every tag, static or removable, is at least 44 × 44 px: each is a row a press focuses. Each remove button is 44 × 44 px and named \"Remove <label>\".",
+    "Delete/Backspace on a focused tag removes it; focus moves to the next tag. When the last goes, focus moves to `focusWhenEmpty` (your Filter control).",
+    "The group is labelled (\"Active filters\").",
+    "`emptyText={null}` renders nothing while the group is empty (no label, no empty grid); `focusWhenEmpty` still takes focus."
+  ],
+  "keyboard": [
+    {
+      "key": "ArrowRight",
+      "action": "Moves focus to the next tag (the previous one, right to left)."
+    },
+    {
+      "key": "ArrowLeft",
+      "action": "Moves focus to the previous tag (the next one, right to left)."
+    },
+    {
+      "key": "Home",
+      "action": "Moves focus to the first tag."
+    },
+    {
+      "key": "End",
+      "action": "Moves focus to the last tag."
+    },
+    {
+      "key": "Delete",
+      "action": "Removes the focused tag; focus moves to the next one, or to focusWhenEmpty after the last."
+    },
+    {
+      "key": "Backspace",
+      "action": "Removes the focused tag, as Delete does."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/grid/",
+  "playwright": [
+    "await expect(page.locator('[data-testid=\"notes.filters.remove\"][data-key=\"status:open\"]')).toBeVisible()",
+    "await page.getByRole('button', { name: 'Remove Status: open' }).click()",
+    "await expect(page.getByTestId('notes.filters')).toHaveAttribute('data-state', 'empty')"
+  ],
+  "example": "<TagGroup\n  label=\"Active filters\"\n  items={filters}\n  onRemove={(ids) => removeFilters(ids)}\n  focusWhenEmpty={filterButtonRef}\n  testId=\"notes.filters\"\n/>",
+  "principles": [
+    "P3",
+    "P27",
+    "P30"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "name": "Tree",
+  "family": "Navigation",
+  "summary": "Items inside items: branches that open and close.",
+  "aliases": ["tree view", "file tree", "folder tree", "nested list"],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "Things that sit inside each other to any depth: folders and files, departments, categories.",
+    "Choosing one place in such a structure."
+  ],
+  "whenNot": [
+    { "use": "AppNav", "when": "The pages of the app, one or two levels" },
+    { "use": "Disclosure", "when": "One part of a page that folds" },
+    { "use": "RowList", "when": "Nothing sits inside anything else" },
+    { "use": "JsonView", "when": "Data to read, as JSON" }
+  ],
+  "variants": {
+    "selectionMode": ["none", "single"]
+  },
+  "dataState": ["idle", "empty", "loading", "error"],
+  "parts": [
+    { "part": null, "element": "the tree" },
+    { "part": "item", "element": "a row; `data-key` is its id" },
+    { "part": "toggle", "element": "the button that opens and closes a branch" },
+    { "part": "branch-loading", "element": "the row in a branch whose items are on their way; `data-branch` is the branch's id" },
+    { "part": "branch-error", "element": "the row that says why a branch did not load; pressed, it tries again; `data-branch` is the branch's id" },
+    { "part": "branch-empty", "element": "the row in a branch with no items; `data-branch` is the branch's id" },
+    { "part": "status", "element": "a polite live region: the open branch that is loading or has failed" },
+    { "part": "empty", "element": "what a tree with no items says" },
+    { "part": "loading", "element": "the loading words, while busy with no items yet" },
+    { "part": "error", "element": "a failed load, in place of the items or over them" }
+  ],
+  "roles": ["treegrid", "row (aria-level, aria-posinset, aria-setsize, aria-expanded)", "gridcell", "button (opens a branch)", "status"],
+  "a11y": [
+    "Each row says its level, its place in the branch and whether it is open.",
+    "The tree is one tab stop. The arrow keys move in it as the APG tree view describes.",
+    "A chosen item has `aria-selected`, a tint, bold words and a bar at its start, so colour is never the only sign.",
+    "A branch that is loading or has failed is announced (WCAG 4.1.3). When its items come, focus on the loading row goes to the branch.",
+    "An item with a `disabledReason` is still reached, and the reason is read.",
+    "Each row and each button that opens a branch is at least 44 px high."
+  ],
+  "keyboard": [
+    { "key": "Tab", "action": "Moves into the tree, and out of it." },
+    { "key": "ArrowDown", "action": "Moves to the next row." },
+    { "key": "ArrowUp", "action": "Moves to the row before." },
+    { "key": "ArrowRight", "action": "Opens a closed branch; right to left, closes it or moves to its parent." },
+    { "key": "ArrowLeft", "action": "Closes an open branch, or moves to the parent; right to left, opens." },
+    { "key": "Home", "action": "Moves to the first row." },
+    { "key": "End", "action": "Moves to the last row." },
+    { "key": "Enter", "action": "Opens or closes a branch, acts on a leaf, or chooses the item. On a branch that failed, tries again." },
+    { "key": "Space", "action": "Chooses the item, where one can be chosen." },
+    { "key": "Printable characters", "action": "Moves to the next row that starts with it." }
+  ],
+  "playwright": [
+    "const files = page.getByRole('treegrid', { name: 'Files' })",
+    "await files.getByRole('row', { name: 'Poster' }).click()",
+    "await expect(files.getByRole('row', { name: 'Poster' })).toHaveAttribute('aria-selected', 'true')",
+    "await files.getByRole('row', { name: 'Designs' }).getByRole('button').click()",
+    "await expect(files.getByRole('row', { name: 'Designs' })).toHaveAttribute('aria-expanded', 'false')",
+    "await expect(page.getByTestId('project.files.item')).toHaveCount(2)"
+  ],
+  "example": "<Tree\n  label=\"Files\"\n  items={[\n    {\n      id: 'designs',\n      label: 'Designs',\n      children: [\n        { id: 'cover', label: 'Cover' },\n        { id: 'poster', label: 'Poster' },\n      ],\n    },\n    { id: 'notes', label: 'Notes.txt' },\n  ]}\n  defaultExpandedKeys={['designs']}\n  selectionMode=\"single\"\n  testId=\"project.files\"\n/>",
+  "principles": ["P27", "P29", "P30", "P32"],
+  "states": {},
+  "notes": [
+    "Items are plain data, so a server component can pass them. Only the rows of open branches are drawn.",
+    "To load a branch when it opens, give it `hasChildren` and no `children`. `onLoad` is called with its id, once, whether a person or the app opened it; pass its `children` when they come, or a `loadError`. Clear the `loadError` when Try again calls `onLoad`.",
+    "`children: []` is a branch with nothing in it, and says so.",
+    "With `selectionMode=\"single\"` a press chooses a branch and its button opens it; with none, a press on the row opens it.",
+    "`href` may be relative, or start with http, https, mailto or tel. An item with any other address, such as `javascript:`, is not a link.",
+    "An id is part of the page's HTML: use a stable id, never a value a person typed."
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "name": "StatusLine",
+  "family": "Feedback",
+  "summary": "What the last action did, in one line that stays until the next.",
+  "aliases": ["status message", "confirmation message"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Confirm an action next to where it happened: \"Note saved.\", \"Copied the test ID.\"",
+    "In a Card's `footer`, first, before the actions it reports on: use `variant=\"plain\"` there, since the footer pads the row (`card` would pad it twice)."
+  ],
+  "whenNot": [
+    {
+      "use": "Notice",
+      "when": "A failure, or a condition that persists"
+    },
+    {
+      "use": "Toast",
+      "when": "Work that ended after the person moved on to another page"
+    }
+  ],
+  "variants": {
+    "variant": [
+      "plain",
+      "card"
+    ],
+    "tone": [
+      "success",
+      "neutral"
+    ]
+  },
+  "dataState": [
+    "empty",
+    "success"
+  ],
+  "states": {
+    "empty": "present and visually hidden (never display:none), so the live region exists before the first message.",
+    "repeat": "change `messageKey` to have the same words read again."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "`div role=\"status\"`"
+    },
+    {
+      "part": "message",
+      "element": "the current message"
+    }
+  ],
+  "roles": [
+    "status"
+  ],
+  "a11y": [
+    "Say what changed, never \"Success\".",
+    "Polite live region: it never interrupts (2.2.4)."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('review.note-box.status')).toHaveText('Note saved.')",
+    "await expect(page.getByTestId('review.note-box.status')).toHaveAttribute('data-state', 'success')"
+  ],
+  "example": "<StatusLine\n  message={saved ? 'Note saved.' : null}\n  messageKey={saveCount}\n  testId=\"review.note-box.status\"\n/>",
+  "principles": [
+    "P17"
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "name": "ScheduleField",
+  "family": "Form controls",
+  "summary": "A schedule that repeats, said back as a sentence, with its time zone and its next five runs.",
+  "aliases": [
+    "cron",
+    "recurrence",
+    "repeat",
+    "recurring schedule"
+  ],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "People choose when something runs again and again: a report, a backup, a reminder.",
+    "The run is at a clock time in one time zone, such as 09:00 in London all year."
+  ],
+  "whenNot": [
+    {
+      "use": "DateTimeField",
+      "when": "Something happens once"
+    },
+    {
+      "use": "Select",
+      "when": "A few ready-made schedules are enough: Hourly, Daily, Weekly"
+    },
+    {
+      "use": "NumberField",
+      "when": "An interval: every 15 minutes"
+    }
+  ],
+  "variants": {
+    "repeats": [
+      "day",
+      "week",
+      "month"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "error",
+    "disabled"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the group (fieldset)"
+    },
+    {
+      "part": "label",
+      "element": "the legend"
+    },
+    {
+      "part": "description",
+      "element": "the hint"
+    },
+    {
+      "part": "repeats",
+      "element": "the Select that says how often, with its own parts (repeats.button)"
+    },
+    {
+      "part": "days",
+      "element": "the days of the week, with their own parts (days.option, days.error)"
+    },
+    {
+      "part": "day",
+      "element": "the Select for the day of the month, with its own parts (day.button)"
+    },
+    {
+      "part": "time",
+      "element": "the time, with its own parts (time.segment, time.error)"
+    },
+    {
+      "part": "sentence",
+      "element": "the schedule in words, with the time zone"
+    },
+    {
+      "part": "runs",
+      "element": "the list of the next five runs"
+    },
+    {
+      "part": "clock-change",
+      "element": "a coming run whose time the clocks skip or repeat"
+    },
+    {
+      "part": "input",
+      "element": "the hidden input that submits the schedule, when there is a name"
+    },
+    {
+      "part": "error",
+      "element": "what is wrong with the schedule as a whole"
+    }
+  ],
+  "roles": [
+    "group",
+    "button",
+    "listbox",
+    "checkbox",
+    "spinbutton (hour, minute)",
+    "status",
+    "list"
+  ],
+  "a11y": [
+    "The legend names the group; each box has its own label.",
+    "The sentence is announced politely when the schedule changes (WCAG 4.1.3). The list of runs is not.",
+    "The time zone is always written out, and each run has its own GMT offset or zone name (WCAG 3.3.2).",
+    "An empty box says what to do on submit (WCAG 3.3.1, 3.3.3), and a Form's summary links to it. Outside a Form, the time says it on leaving the box too.",
+    "Every box is at least a 44 px target, hour and minute included."
+  ],
+  "keyboard": [
+    {
+      "key": "Tab",
+      "action": "Moves through the boxes, each day of the week, the hour and the minute."
+    },
+    {
+      "key": "Enter",
+      "action": "On Repeats or the day of the month, opens the list. In the list, chooses."
+    },
+    {
+      "key": "Space",
+      "action": "Ticks a day of the week."
+    },
+    {
+      "key": "Printable characters",
+      "action": "A digit types into the time; focus moves on when the hour is full."
+    },
+    {
+      "key": "ArrowUp",
+      "action": "In the time, raises a part by one. In a list, moves up."
+    },
+    {
+      "key": "ArrowDown",
+      "action": "In the time, lowers a part by one. In a list, moves down."
+    },
+    {
+      "key": "ArrowLeft",
+      "action": "In the time, moves to the part before."
+    },
+    {
+      "key": "ArrowRight",
+      "action": "In the time, moves to the next part."
+    },
+    {
+      "key": "Backspace",
+      "action": "In the time, clears a part."
+    },
+    {
+      "key": "Escape",
+      "action": "Closes an open list and keeps the choice."
+    }
+  ],
+  "playwright": [
+    "const group = page.getByRole('group', { name: 'Send the report' })",
+    "await group.getByRole('button', { name: 'Repeats' }).click()",
+    "await page.getByRole('option', { name: 'Every week' }).click()",
+    "await group.getByText('Mon', { exact: true }).click()",
+    "await group.getByRole('spinbutton', { name: 'hour' }).fill('17')",
+    "await expect(page.getByTestId('report.schedule.sentence')).toContainText('Every Monday at 17:00')"
+  ],
+  "example": "<ScheduleField\n  name=\"schedule\"\n  label=\"Send the report\"\n  timeZone=\"Europe/London\"\n  defaultValue={{\n    repeats: 'day',\n    time: '09:00',\n  }}\n  testId=\"report.schedule\"\n/>",
+  "states": {
+    "error": "`errorMessage`, or a server error from the Form under `name`. An empty box carries its own error state."
+  },
+  "notes": [
+    "The server decides when things run. Make it follow the same rules, or the list is wrong: work out each run from its own day in `timeZone`, never by adding 24 hours to the last one.",
+    "When the clocks go forward and skip a time, the run is that long after the change: 01:30 runs at 02:30. When they go back and a time comes twice, it runs once, the first time. A coming run that this moves is named under the list. Many schedulers do otherwise by default (cron may skip it or run it twice), so test yours on both days.",
+    "The value is `{ repeats: 'day', time }`, `{ repeats: 'week', days, time }` or `{ repeats: 'month', day, time }`. `time` is \"09:00\" on the 24-hour clock, `days` are sun to sat, `day` is 1 to 28 or \"last\". It is submitted under `name` as JSON, with the `timeZone`. Check it again on the server.",
+    "`onChange` hears whole schedules only. While a box is empty or half filled it is not called, nothing is submitted and the form is held back.",
+    "Day 29, 30 and 31 are not offered, because some months lack them. The last day of the month is.",
+    "The field always asks for a whole schedule. Where having one is a choice, put a Switch before it and show it when that is on.",
+    "The next runs are drawn in the browser, which knows what time it is. A server-rendered page leaves room for them. They are counted again when the first has passed and when the page is shown again.",
+    "Time zones and clock changes come from the browser's own data. A country can change its rules before a run listed here."
+  ],
+  "principles": [
+    "P7",
+    "P13",
+    "P14",
+    "P32"
+  ]
+}

@@ -1,0 +1,21 @@
+name: Something is missing
+description: A component, a variant or a prop your app needs.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What the person using your app has to do
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: The closest component, and why it does not fit
+      description: Every component is listed at https://brickyard.munero.co.uk/components/
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today instead

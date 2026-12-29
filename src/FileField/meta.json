@@ -1,0 +1,136 @@
+{
+  "name": "FileField",
+  "family": "Form controls",
+  "summary": "Choose one file or several, with the limits said first and each upload's progress.",
+  "aliases": [
+    "file upload",
+    "upload",
+    "uploader",
+    "file picker",
+    "file input"
+  ],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "A file that goes with a form: an invoice, a photo, a data set.",
+    "Files that the app uploads as soon as they are chosen, each with its progress."
+  ],
+  "whenNot": [
+    {
+      "use": "TextField (multiline)",
+      "when": "Text that a person can paste"
+    },
+    {
+      "use": "Progress",
+      "when": "The progress of work that is not a file being sent"
+    }
+  ],
+  "variants": {},
+  "dataState": [
+    "idle",
+    "pending",
+    "success",
+    "error",
+    "disabled"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the field"
+    },
+    {
+      "part": "label",
+      "element": "the label"
+    },
+    {
+      "part": "description",
+      "element": "hint"
+    },
+    {
+      "part": "limits",
+      "element": "the kinds and the size taken"
+    },
+    {
+      "part": "file",
+      "element": "each file (data-key is its id)"
+    },
+    {
+      "part": "name",
+      "element": "each file's name"
+    },
+    {
+      "part": "remove",
+      "element": "each file's Remove button"
+    },
+    {
+      "part": "choose",
+      "element": "the button that opens the picker"
+    },
+    {
+      "part": "picker",
+      "element": "the file input behind the button, for setInputFiles"
+    },
+    {
+      "part": "refused",
+      "element": "each file that was not taken, with its reason (data-key is its position)"
+    },
+    {
+      "part": "error",
+      "element": "the field's error"
+    },
+    {
+      "part": "status",
+      "element": "the polite live region that says what was added, refused, removed or uploaded"
+    }
+  ],
+  "roles": [
+    "button (choose, remove)",
+    "list",
+    "listitem",
+    "progressbar",
+    "status"
+  ],
+  "a11y": [
+    "The limits are written before choosing and read with the button (WCAG 3.3.2).",
+    "A file that is not taken is named with its reason, beside the button and aloud (WCAG 3.3.1). The others are taken.",
+    "After a removal focus goes to the next file, then to the button (WCAG 2.4.3). Each Remove is named with its file.",
+    "The end of an upload is announced. Its progress is not.",
+    "It needs no dragging: everything is done by button (WCAG 2.5.7)."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "On the button, opens the browser's picker. On Remove, removes the file."
+    }
+  ],
+  "playwright": [
+    "const file = { name: 'may.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') }",
+    "await page.getByTestId('order.invoice.picker').setInputFiles(file)",
+    "await expect(page.getByTestId('order.invoice.name')).toHaveText('may.pdf')",
+    "await page.getByRole('button', { name: 'Remove may.pdf' }).click()",
+    "await expect(page.getByTestId('order.invoice.file')).toHaveCount(0)"
+  ],
+  "example": "<FileField\n  name=\"invoice\"\n  label=\"Invoice\"\n  accept={['.pdf', '.png']}\n  maxSizeBytes={5 * 1024 * 1024}\n  testId=\"order.invoice\"\n/>",
+  "principles": [
+    "P13",
+    "P14",
+    "P17",
+    "P27",
+    "P30",
+    "P66"
+  ],
+  "states": {
+    "pending": "a file is uploading.",
+    "success": "every file is uploaded.",
+    "error": "a file was refused or failed, isInvalid, isRequired on a failed submit, or a server error."
+  },
+  "notes": [
+    "The checks of kind and size help the person choosing. They are not a security control: a request need not come from this page. Check the kind, the size and the content on the server.",
+    "A file whose type the browser does not know is taken when `accept` has only types. With an extension in `accept`, its name must end in one.",
+    "In a form it submits its files under `name`; read them with `formData.getAll(name)`. The form needs `encType=\"multipart/form-data\"` when the browser sends it.",
+    "With `files` the app keeps the files and uploads them, and nothing is submitted under `name`. Start in `onSelect`, then pass each file's `progress` (0 to 100) and `error`.",
+    "Give each of `files` an id of its own, never its name: ids are written in the page.",
+    "A size counts 1,024 bytes to the kB.",
+    "The limits are written in English from `accept` and `maxSizeBytes`. For another language pass `limitsText` and `messages`."
+  ]
+}

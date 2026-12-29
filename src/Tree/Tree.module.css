@@ -1,0 +1,116 @@
+/* Tree: rows of internal/treeRow with an icon, a label and a second line. The chosen row is tinted, bold and has a bar at
+   its start, so colour is never the only sign. */
+@layer components {
+  .root {
+    min-width: 0;
+  }
+
+  .tree {
+    position: relative;
+    outline: none;
+  }
+
+  /* With no rows (empty, loading) the tree itself takes focus; with rows, a row does and has its own ring. */
+  .tree:has(.empty):focus-visible {
+    border-radius: var(--radius-control);
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .content {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    padding-block: var(--space-1-5);
+    font: var(--type-body);
+  }
+
+  .icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--ink-muted);
+  }
+
+  .words {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .description {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .tree [role='row'][aria-selected='true'] {
+    background: var(--selected-soft);
+    box-shadow: inset var(--border-width-3) 0 0 var(--accent);
+  }
+
+  .tree [role='row'][aria-selected='true']:dir(rtl) {
+    box-shadow: inset calc(-1 * var(--border-width-3)) 0 0 var(--accent);
+  }
+
+  [aria-selected='true'] .label {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .tree [role='row'][aria-disabled='true'] .label {
+    color: var(--ink-muted);
+  }
+
+  .tree [role='row']:not([aria-disabled]) {
+    cursor: pointer;
+  }
+
+  .tree [role='row']:has(.note:not(.failed)) {
+    cursor: default;
+  }
+
+  .note {
+    color: var(--ink-muted);
+  }
+
+  .failed {
+    color: var(--danger);
+  }
+
+  .failed svg {
+    flex: none;
+  }
+
+  .retry {
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+  }
+
+  .empty {
+    padding: var(--space-3) var(--content-inset, var(--space-4));
+    color: var(--ink-muted);
+    font: var(--type-body);
+  }
+
+  .lines {
+    padding-block: var(--space-2);
+  }
+
+  @media (forced-colors: active) {
+    .tree [role='row'][aria-selected='true'] {
+      position: relative;
+      box-shadow: none;
+    }
+
+    /* Drawn over the row, so its words stay in line with those of the rows around it. */
+    .tree [role='row'][aria-selected='true']::before {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      border-inline-start: var(--border-width-3) solid Highlight;
+      content: '';
+    }
+  }
+}

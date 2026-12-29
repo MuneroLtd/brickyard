@@ -1,0 +1,64 @@
+/* Link: accent, underlined, weight 600; a back link and a standalone link are 44 px tall.
+   Inline links are exempt from 2.5.5 inside a sentence (the target is the text), so they keep the line's height. */
+@layer components {
+  .link {
+    color: var(--accent);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+    text-decoration-thickness: var(--border-width-1);
+    cursor: pointer;
+    border-radius: var(--link-focus-radius, 2px);
+  }
+
+  /* Inside running text: the line's own size and weight context. */
+  .inline {
+    font-size: inherit;
+  }
+
+  @media (hover: hover) {
+    .link[data-hovered] {
+      text-decoration-thickness: var(--border-width-2);
+    }
+  }
+
+  .link[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .link[data-disabled] {
+    color: var(--ink-muted);
+    cursor: default;
+    text-decoration: none;
+  }
+
+  .standalone,
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-0-5);
+    /* As wide as the words, in a parent that stretches its children too: blank space beside them is not the link. */
+    width: fit-content;
+    max-width: 100%;
+    min-height: var(--size-target);
+    font: var(--type-label);
+    font-size: var(--font-size-md);
+  }
+
+  /* Two classes: a Stack takes the min-width off its children with one. */
+  .link.standalone,
+  .link.back {
+    min-width: var(--size-target);
+  }
+
+  .back:dir(rtl) svg {
+    transform: scaleX(-1);
+  }
+
+  @media (forced-colors: active) {
+    .link {
+      color: LinkText;
+    }
+  }
+}

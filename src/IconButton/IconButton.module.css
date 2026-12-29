@@ -1,0 +1,21 @@
+/* IconButton: Button's looks and states, square 44 px, the icon at 18 px. */
+@layer components {
+  .icon {
+    width: var(--size-target);
+    min-width: var(--size-target);
+    padding: 0;
+  }
+
+  .glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+  }
+
+  .glyph > svg {
+    width: 100%;
+    height: 100%;
+  }
+}

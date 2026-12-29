@@ -1,0 +1,30 @@
+/* Compare: the pair in one column (stacked) or two equal columns (side), chosen in data-layout from the component's own
+   width; each frame is a Figure, so its label is the Figure's caption under the picture and is never drawn over it.
+   align-items: start keeps the frames level when one label wraps onto more lines than the other. The pair's caption
+   is body type in ink, under both frames. */
+@layer components {
+  .compare {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .compare[data-layout='side'] .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .caption {
+    color: var(--ink);
+    font: var(--type-body);
+    overflow-wrap: anywhere;
+  }
+}

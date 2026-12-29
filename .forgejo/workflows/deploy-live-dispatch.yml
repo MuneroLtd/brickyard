@@ -1,0 +1,39 @@
+# The rollback and redeploy button. Dispatched by hand with a release tag vX.Y.Z that is already published: the previous tag is a
+# rollback, the current one a redeploy. It runs no tests and publishes nothing: the tag passed its suite in its own
+# deploy-live run, and the deploy receiver reuses a release it already built for that commit.
+# A production deploy is a maintainer's act. Dispatch it from main, with tag=vX.Y.Z.
+#
+# The input reaches ctl.sh only through env (docs.github.com/en/actions/reference/security/secure-use), and ctl.sh
+# refuses anything but vX.Y.Z, a tag origin does not hold as an annotated tag and a commit off origin/main before it
+# connects. The checkout keeps the job's automatic token for ctl.sh's git ls-remote origin
+# (deploy-live.yml says why).
+name: deploy-live-dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to deploy (vX.Y.Z): the previous tag is a rollback, the current one a redeploy'
+        required: true
+        type: string
+# The same group as deploy-live.yml: a rollback waits for a running release, and the other way round.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+jobs:
+  deploy-live:
+    name: deploy-live
+    runs-on: lab-ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      # The full history: ctl.sh refuses a tag whose commit it cannot place on origin/main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Deploy the tag to brickyard.munero.co.uk (deploy receiver)
+        env:
+          TAG: ${{ inputs.tag }}
+          LIVE_DEPLOY_SSH_KEY: ${{ secrets.LIVE_DEPLOY_SSH_KEY }}
+          LIVE_HOST: ${{ vars.LIVE_HOST }}
+          LIVE_KNOWN_HOSTS: ${{ vars.LIVE_KNOWN_HOSTS }}
+        run: ./ctl.sh deploy --target live --tag "$TAG"

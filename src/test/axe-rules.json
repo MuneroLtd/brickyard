@@ -1,0 +1,10 @@
+{
+  "tags": ["wcag2a", "wcag2aa", "wcag2aaa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
+  "off": [
+    { "rule": "color-contrast", "reason": "The test page draws no colour. Contrast is measured on each theme." },
+    { "rule": "color-contrast-enhanced", "reason": "The test page draws no colour. Contrast is measured on each theme." },
+    { "rule": "region", "reason": "A rule for whole pages. A component is tested alone." },
+    { "rule": "landmark-one-main", "reason": "A rule for whole pages. A component is tested alone." },
+    { "rule": "page-has-heading-one", "reason": "A rule for whole pages. A component is tested alone." }
+  ]
+}

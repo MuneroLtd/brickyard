@@ -1,0 +1,10 @@
+/* Theme: the themed subtree. Type and ink come from base.css ([data-by-theme]); surface adds the theme's ground. */
+@layer components {
+  .theme {
+    min-width: 0;
+  }
+
+  .surface {
+    background: var(--bg);
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "name": "IconButton",
+  "family": "Actions",
+  "summary": "A square 44 px button holding only an icon; its `label` (the accessible name) is required.",
+  "aliases": ["toolbar button", "close button"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "The icon is conventional and the context names the object: close, zoom − / +, play, a row action where the row names the thing."
+  ],
+  "whenNot": [
+    {
+      "use": "Button",
+      "when": "The icon is not universally understood, or it is the panel's main action"
+    },
+    {
+      "use": "Button with icon",
+      "when": "There is room for words beside the icon (a bigger, clearer target)"
+    }
+  ],
+  "variants": {
+    "variant": [
+      "secondary",
+      "quiet"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "pending",
+    "disabled"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "`button` (`a` with href)"
+    },
+    {
+      "part": "icon",
+      "element": "the icon wrapper (aria-hidden)"
+    }
+  ],
+  "roles": [
+    "button",
+    "link"
+  ],
+  "a11y": [
+    "`label` becomes `aria-label`; the icon is `aria-hidden`.",
+    "Never the panel's primary action; 44 × 44 px target (2.5.5)."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "Presses it; with href, follows the link."
+    },
+    {
+      "key": "Space",
+      "action": "Presses it (a button without href)."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+  "playwright": [
+    "await page.getByRole('button', { name: 'Close' }).click()"
+  ],
+  "example": "<IconButton\n  label=\"Close\"\n  icon={<Icon name=\"close\" />}\n  onPress={close}\n  testId=\"panel.close\"\n/>",
+  "principles": [
+    "P3",
+    "P27",
+    "P40"
+  ]
+}

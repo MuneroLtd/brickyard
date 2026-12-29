@@ -1,0 +1,162 @@
+/* Pagination: Previous, the numbers and Next on one line, then the count. The current page is tinted, bold and has a bar
+   at its foot, so it is never told by colour alone. Under 40rem of its own width the numbers go, and the count
+   stands between Previous and Next. rem, so the bound grows with the text size. */
+@layer components {
+  .nav {
+    min-width: 0;
+    container-type: inline-size;
+    /* As wide as if it were empty, so it takes its width from its parent. */
+    inline-size: 100%;
+    /* In a parent that takes its width from its content, a size container offers none: it offers this. */
+    contain-intrinsic-inline-size: min(var(--size-grid-md), 60vw);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .previous,
+  .next {
+    display: flex;
+    min-width: 0;
+  }
+
+  .control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    box-sizing: border-box;
+    min-width: var(--size-target);
+    max-width: 100%;
+    min-height: var(--size-target);
+    padding: var(--space-1) var(--space-2);
+    border: 0;
+    border-block: var(--border-width-2) solid transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink);
+    font: var(--type-label);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-regular);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--motion-state);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .end {
+    padding-inline: var(--space-2-5);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  @media (hover: hover) {
+    .control[data-hovered] {
+      text-decoration: underline;
+      text-underline-offset: var(--underline-offset);
+      text-decoration-thickness: var(--border-width-2);
+    }
+  }
+
+  .control[data-pressed] {
+    background: var(--surface-raised);
+  }
+
+  .control[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .control[aria-current] {
+    border-block-end-color: var(--accent);
+    background: var(--selected-soft);
+    font-weight: var(--font-weight-bold);
+  }
+
+  /* An end that leads nowhere. The words are muted, not faded: a faded control would fade its focus ring with it. */
+  .control[aria-disabled='true'] {
+    color: var(--ink-muted);
+    font-weight: var(--font-weight-regular);
+    text-decoration: none;
+    cursor: default;
+    background: transparent;
+  }
+
+  .control[aria-disabled='true'] .chevron {
+    opacity: 0.55;
+  }
+
+  .chevron {
+    flex: none;
+  }
+
+  .chevron:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  .gap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--size-target);
+    color: var(--ink-muted);
+  }
+
+  .count {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Wide: the count is words, not a stop, so it may stand after Next. */
+  @container (min-width: 40rem) {
+    .count {
+      order: 1;
+      margin-inline-start: auto;
+    }
+  }
+
+  @container (max-width: 39.99rem) {
+    .row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .pages {
+      display: none;
+    }
+
+    .count {
+      text-align: center;
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* The bar shows only on the current page: elsewhere it is drawn in the page's own colour. */
+    .control {
+      border-block-color: Canvas;
+    }
+
+    .control[aria-current] {
+      border-block-end-color: Highlight;
+    }
+
+    .control[aria-disabled='true'] {
+      color: GrayText;
+    }
+  }
+}

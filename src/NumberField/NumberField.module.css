@@ -1,0 +1,23 @@
+/* NumberField: the box 96 px wide in mono, the unit beside it in muted mono, or under it where the two do
+   not fit. */
+@layer components {
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2);
+    max-width: 100%;
+  }
+
+  .input {
+    width: var(--numberfield-width, 7.5rem);
+    max-width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .unit {
+    color: var(--ink-muted);
+    font: var(--font-weight-regular) var(--font-size-sm)/var(--leading-body) var(--font-mono);
+    font-variant-ligatures: no-contextual;
+  }
+}

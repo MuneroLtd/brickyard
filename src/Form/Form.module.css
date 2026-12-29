@@ -1,0 +1,68 @@
+/* Form: fields in a column with a 16 px gap. The error summary: a danger border
+   on danger-soft, radius-2, a bold heading with the alert icon, then a list of danger links to each field. */
+@layer components {
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4-5);
+    min-width: 0;
+  }
+
+  .summary {
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width-2) solid var(--danger);
+    border-radius: var(--radius-card);
+    background: var(--danger-soft);
+    color: var(--ink);
+  }
+
+  .summary:focus-visible,
+  .summary:focus {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-2);
+    color: var(--danger);
+    font: var(--type-label);
+    font-size: var(--font-size-lg);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    margin: 0;
+    padding-inline-start: 1.6em;
+  }
+
+  .list > li {
+    overflow-wrap: anywhere;
+  }
+
+  /* 44 x 44 at least, so a one-word field name is still a full target (2.5.5). A grid, not a flex box, so the
+     link is never wider than its list item: its one minmax(0, 1fr) column has no min-content floor, whereas a flex
+     item's is its text's min-content, which WebKit measures for a long number in Arabic text without the
+     overflow-wrap: anywhere breaks (the link spilled past the summary, 1.4.10). */
+  .link {
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    max-width: 100%;
+    min-width: var(--size-target);
+    min-height: var(--size-target);
+    color: var(--danger);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+  }
+
+  .link:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+}

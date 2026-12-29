@@ -1,0 +1,97 @@
+{
+  "name": "Cluster",
+  "family": "Layout",
+  "exports": [
+    "Cluster"
+  ],
+  "summary": "Buttons, tags or links side by side, going on to the next line when space runs out.",
+  "aliases": ["horizontal stack", "flex row"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "A row of actions under a player.",
+    "Tags, filters or links side by side.",
+    "A header bar: `justify=\"between\"`."
+  ],
+  "whenNot": [
+    {
+      "use": "Grid",
+      "when": "Items should line up in columns"
+    },
+    {
+      "use": "Stack",
+      "when": "One under another"
+    }
+  ],
+  "variants": {
+    "gap": [
+      "none",
+      "px",
+      "0-5",
+      "1",
+      "1-5",
+      "2",
+      "2-5",
+      "3",
+      "4",
+      "4-5",
+      "5",
+      "6",
+      "7",
+      "8",
+      "gutter",
+      "section"
+    ],
+    "justify": [
+      "start",
+      "center",
+      "end",
+      "between"
+    ],
+    "align": [
+      "start",
+      "center",
+      "end",
+      "baseline",
+      "stretch"
+    ],
+    "as": [
+      "div",
+      "ul",
+      "ol",
+      "nav"
+    ],
+    "noWrap": [
+      "false",
+      "true"
+    ]
+  },
+  "dataState": [
+    "idle (data-gap, data-justify, data-align)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the row"
+    }
+  ],
+  "roles": [
+    "none",
+    "list (as ul/ol)",
+    "navigation (as nav with label)"
+  ],
+  "a11y": [
+    "Reading order is DOM order; `justify` never reorders.",
+    "`noWrap` scrolls instead of wrapping: keep it for toolbars only (1.4.10 reflow)."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await page.getByTestId('editor.actions').getByRole('button', { name: 'Publish' }).click()"
+  ],
+  "example": "<Cluster gap=\"2\" testId=\"editor.actions\">\n  <Button>Save draft</Button>\n  <Button>Preview</Button>\n  <Button variant=\"primary\">\n    Publish\n  </Button>\n</Cluster>",
+  "looks": "Every Layout \u2192 Cluster",
+  "principles": [
+    "P54",
+    "P55"
+  ]
+}

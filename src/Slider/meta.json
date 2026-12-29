@@ -1,0 +1,120 @@
+{
+  "name": "Slider",
+  "family": "Form controls",
+  "summary": "A value set along a track, with its label before it and the value and unit after it.",
+  "aliases": ["range input"],
+  "status": "stable",
+  "addedIn": "0.9.0",
+  "whenToUse": [
+    "A level a person tunes by feel within a known range: a volume, a threshold, a brightness.",
+    "When the change can be sent as the person lets go (onChangeEnd) and seeing it move matters more than typing an exact number."
+  ],
+  "whenNot": [
+    {
+      "use": "NumberField",
+      "when": "An exact number the person types or already knows (a count, a duration, a price)"
+    },
+    {
+      "use": "Meter",
+      "when": "A level the person reads but does not set"
+    },
+    {
+      "use": "RadioGroup",
+      "when": "A few named steps rather than a continuous range"
+    }
+  ],
+  "variants": {},
+  "dataState": [
+    "idle",
+    "disabled"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the slider (a group named by its label)"
+    },
+    {
+      "part": "label",
+      "element": "the visible label, which names the slider"
+    },
+    {
+      "part": "track",
+      "element": "the track: a click on it sets the value"
+    },
+    {
+      "part": "fill",
+      "element": "the rail filled from the minimum to the value"
+    },
+    {
+      "part": "thumb",
+      "element": "the 44 px thumb around the knob; React Aria marks it data-dragging while dragged"
+    },
+    {
+      "part": "value",
+      "element": "the value with its unit, an output tied to the thumb that describes it"
+    }
+  ],
+  "roles": [
+    "group",
+    "slider"
+  ],
+  "a11y": [
+    "The visible label names the slider. It sits beside the track, on one row with the value, not above it as on the text fields: a slider row is read label, control, value.",
+    "The value is an output tied to the thumb (for) and describing it (aria-describedby), so the unit is heard as well as seen (\"−52 dB\"); the thumb's own value text is the number.",
+    "A negative value is written with the minus sign (U+2212, \"−52 dB\"), never a hyphen. fractionDigits fixes the digits after the point in the output and in the value text alike; a value that rounds to zero is written 0.",
+    "The arrow keys step, Page Up and Down move in larger steps, Home and End go to the ends; a click on the track sets the value without dragging (WCAG 2.5.7).",
+    "onChange follows every step; onChangeEnd fires once a drag, a track click or a key press ends, which is when a caller sends the change. A slider sets a value, so there is no pending lock: a second change replaces the first.",
+    "Disabled, the root group is aria-disabled as well as the thumb input disabled, so the dimmed label and value are an inactive component's text to assistive technology and to contrast checks (WCAG 1.4.3 exempts it).",
+    "The thumb is a 44 × 44 px target around a 24 px knob; the focus ring is drawn round the knob. The knob grows 1.15 on motion-state while dragged (transform only; reduced motion and test mode make it instant). Dragging is not a data-state.",
+    "Read-only (isReadOnly): the thumb keeps its tab stop, its value and its place in the form, with aria-readonly; the keys and the track change nothing. A thin marker stands at the value in place of the knob, a padlock follows the label and the root has data-readonly."
+  ],
+  "keyboard": [
+    {
+      "key": "ArrowRight",
+      "action": "Raises the value by one step (lowers it, right to left)."
+    },
+    {
+      "key": "ArrowUp",
+      "action": "Raises the value by one step."
+    },
+    {
+      "key": "ArrowLeft",
+      "action": "Lowers the value by one step (raises it, right to left)."
+    },
+    {
+      "key": "ArrowDown",
+      "action": "Lowers the value by one step."
+    },
+    {
+      "key": "PageUp",
+      "action": "Raises the value by a larger step."
+    },
+    {
+      "key": "PageDown",
+      "action": "Lowers the value by a larger step."
+    },
+    {
+      "key": "Home",
+      "action": "Sets the lowest value."
+    },
+    {
+      "key": "End",
+      "action": "Sets the highest value."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/slider/",
+  "playwright": [
+    "await page.getByRole('slider', { name: 'Threshold' }).press('ArrowRight')",
+    "await expect(page.getByTestId('listen.threshold.value')).toHaveText('−51 dB')",
+    "await expect(page.getByRole('slider', { name: 'Gain' })).toHaveAttribute('aria-readonly', 'true')"
+  ],
+  "example": "<Slider\n  label=\"Threshold\"\n  unit=\"dB\"\n  minValue={-60}\n  maxValue={0}\n  value={threshold}\n  onChange={setThreshold}\n  onChangeEnd={sendThreshold}\n  testId=\"listen.threshold\"\n/>",
+  "principles": [
+    "P27",
+    "P30",
+    "P32"
+  ],
+  "states": {
+    "disabled": "isDisabled: the row at 0.55, the root group aria-disabled, the thumb input disabled, the keys and the track change nothing, data-state disabled."
+  }
+}

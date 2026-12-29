@@ -1,0 +1,55 @@
+{
+  "name": "Code",
+  "family": "Labels",
+  "summary": "A piece of computer code inside a sentence or a label: a command, a file name, a setting or a value as typed.",
+  "aliases": ["inline code"],
+  "status": "stable",
+  "addedIn": "0.5.0",
+  "whenToUse": [
+    "A command, a file name, a setting or a value someone types, inside running text or a Notice: \"Run npm run dev to start the preview.\""
+  ],
+  "whenNot": [
+    {
+      "use": "Kbd",
+      "when": "A key or key combination the person presses"
+    },
+    {
+      "use": "Prose",
+      "when": "A block of code over several lines (a pre in Prose, which scrolls sideways)"
+    },
+    {
+      "use": "Tag",
+      "when": "A status or category"
+    }
+  ],
+  "dataState": [
+    "idle"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "code"
+    }
+  ],
+  "roles": [
+    "code (code element)"
+  ],
+  "a11y": [
+    "Inline only: the code element sits in the sentence and is read with it.",
+    "0.9em of the text around it, never under --font-size-xs, the smallest size Brickyard sets for text: inside a Notice, a Row's meta or a KeyValue label it stays as large as the smallest text there.",
+    "Looks the same as inline code in Prose, inside Prose and outside it.",
+    "A long fragment wraps rather than widening the page (1.4.10)."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('help.start-command')).toHaveText('npm run dev')"
+  ],
+  "example": "<p>\n  Run{' '}\n  <Code testId=\"help.start-command\">\n    npm run dev\n  </Code>{' '}\n  to start the preview.\n</p>",
+  "principles": [
+    "P3",
+    "P25"
+  ],
+  "notes": [
+    "The `code` element has the ARIA role code. A key someone presses is a Kbd."
+  ]
+}

@@ -1,0 +1,45 @@
+/* Select: a 44 px button, 600 0.88rem, border-control edge on surface, the chevron at the end in
+   ink-muted. The list is internal/optionList.module.css. */
+@layer components {
+  /* Beside other content it is never narrower than its longest word. */
+  .field {
+    min-width: auto;
+    max-width: 100%;
+  }
+
+  .button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    line-height: var(--leading-snug);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .readOnly {
+    display: flex;
+    align-items: center;
+    line-height: var(--leading-snug);
+  }
+
+  .value {
+    padding-block: var(--space-1-5);
+  }
+
+  .value[data-placeholder] {
+    color: var(--ink-muted);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .chevron {
+    flex: none;
+    color: var(--ink-muted);
+    transition: transform var(--motion-state);
+  }
+
+  .button[data-pressed] .chevron,
+  .button[aria-expanded='true'] .chevron {
+    transform: rotate(180deg);
+  }
+}

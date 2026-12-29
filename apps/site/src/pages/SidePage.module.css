@@ -1,0 +1,49 @@
+@layer app {
+  .frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    display: none;
+  }
+
+  .main {
+    min-width: 0;
+  }
+
+  /* The page's own column is the inset. */
+  .folded > * > :first-child,
+  .folded > * > :last-child > * {
+    padding-inline: 0;
+  }
+
+  @media (min-width: 840px) {
+    .frame {
+      grid-template-columns: var(--size-grid-sm) minmax(0, 1fr);
+      gap: var(--space-7);
+      align-items: start;
+    }
+
+    /* The padding holds the focus ring of a link at the box's edge. */
+    .side {
+      display: grid;
+      gap: var(--space-5);
+      position: sticky;
+      top: var(--space-4);
+      max-height: calc(100vh - 2 * var(--space-4));
+      overflow-y: auto;
+      padding: calc(var(--focus-width) + var(--focus-offset));
+      scroll-padding: calc(var(--focus-width) + var(--focus-offset));
+    }
+
+    .folded {
+      display: none;
+    }
+
+    /* PageHeader's back part, found by its test ID: the column has the same link. */
+    .frame [data-testid$='.header.back'] {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,17 @@
+@layer app {
+  .uses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+  }
+
+  /* As tall as a window, so the example's own menu and page are both in view. */
+  .frame {
+    display: block;
+    width: 100%;
+    height: 44rem;
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--bg);
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "name": "FilterBar",
+  "family": "Form controls",
+  "exports": [
+    "FilterBar",
+    "readFilters",
+    "writeFilters"
+  ],
+  "summary": "The filters of a list: a panel to set them, a chip for each one set, and the number of results.",
+  "aliases": [
+    "filter",
+    "faceted search",
+    "filter panel",
+    "refine"
+  ],
+  "status": "experimental",
+  "addedIn": "0.14.1",
+  "whenToUse": [
+    "A list or table with several things to filter by, which people come back to or share as a link.",
+    "Filters a server applies: it holds what is set, and says when results are loading, found or missing."
+  ],
+  "whenNot": [
+    {
+      "use": "ToggleGroup",
+      "when": "One filter with a few values that acts at once"
+    },
+    {
+      "use": "SearchField",
+      "when": "Words to search for, and nothing else"
+    },
+    {
+      "use": "TagGroup",
+      "when": "The filters are set somewhere else and only shown here"
+    }
+  ],
+  "dataState": [
+    "idle",
+    "loading",
+    "error",
+    "empty"
+  ],
+  "states": {
+    "loading": "`isBusy`: the last count stays, with \"Loading results…\" beside it.",
+    "error": "`error` holds a LoadFailure, shown in place of the count.",
+    "empty": "filters are set and nothing was found."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "the group; `data-filtered` while any filter is set"
+    },
+    {
+      "part": "search",
+      "element": "the place of the search field"
+    },
+    {
+      "part": "open",
+      "element": "the Filters button"
+    },
+    {
+      "part": "panel",
+      "element": "the panel, a Drawer with its parts (`panel.title`, `panel.close`, `panel.body`, `panel.actions`, `panel.scrim`)"
+    },
+    {
+      "part": "apply",
+      "element": "the panel's Show results button"
+    },
+    {
+      "part": "chips",
+      "element": "the filters set, a TagGroup"
+    },
+    {
+      "part": "chips.tag",
+      "element": "each filter set (data-key = a number that stays with it, never its value)"
+    },
+    {
+      "part": "chips.remove",
+      "element": "each chip's remove button (data-key = its chip's)"
+    },
+    {
+      "part": "clear",
+      "element": "the Clear all button"
+    },
+    {
+      "part": "count",
+      "element": "the number of results, announced when it changes"
+    },
+    {
+      "part": "error",
+      "element": "the failure"
+    }
+  ],
+  "roles": [
+    "group",
+    "button",
+    "dialog",
+    "grid",
+    "row",
+    "gridcell",
+    "status"
+  ],
+  "a11y": [
+    "Nothing changes until Show results is pressed. Close and Escape keep the filters as they were (WCAG 3.2.5).",
+    "Focus returns to the Filters button when the panel closes. When a chip is removed it moves to the next chip, or the one before at the end. After the last chip and after Clear all it moves to the Filters button.",
+    "The count is a polite status, said once when results are in, and again when other filters give the same number. \"Loading results…\" is shown and not announced.",
+    "Pass the count and the filters it belongs to together, or `isBusy` until it is known. An old count beside new filters is announced as theirs."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "On the Filters button, opens the panel. In a text box of the panel, applies it."
+    },
+    {
+      "key": "Escape",
+      "action": "In the panel, closes it and changes nothing."
+    },
+    {
+      "key": "ArrowRight",
+      "action": "Moves focus to the next chip (the previous one, right to left)."
+    },
+    {
+      "key": "ArrowLeft",
+      "action": "Moves focus to the previous chip (the next one, right to left)."
+    },
+    {
+      "key": "Delete",
+      "action": "Removes the focused chip, as Backspace does."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/grid/",
+  "playwright": [
+    "const filters = page.getByRole('group', { name: 'Filter orders' })",
+    "await filters.getByRole('button', { name: 'Filters' }).click()",
+    "await page.getByRole('checkbox', { name: 'Late' }).click()",
+    "await page.getByRole('button', { name: 'Show results' }).click()",
+    "await expect(filters.getByRole('row', { name: 'Status: Late' })).toBeVisible()",
+    "await expect(page.getByTestId('orders.filters.count')).toHaveText('1 result')",
+    "await filters.getByRole('button', { name: 'Remove filter Status: Late' }).click()",
+    "await expect(page.getByTestId('orders.filters.open')).toBeFocused()"
+  ],
+  "example": "const FILTERS = [\n  {\n    key: 'status',\n    label: 'Status',\n    values: { open: 'Open', late: 'Late' },\n  },\n  { key: 'customer', label: 'Customer' },\n]\n\nfunction OrderFilters() {\n  return (\n    <FilterBar\n      label=\"Filter orders\"\n      filters={FILTERS}\n      value={readFilters(params, FILTERS)}\n      onChange={(value) => {\n        const next = writeFilters(\n          params,\n          value,\n          FILTERS,\n          { drop: ['page'] },\n        )\n        navigate(`?${next}`)\n      }}\n      resultCount={orders.length}\n      testId=\"orders.filters\"\n    >\n      {(value) => (\n        <>\n          <CheckboxGroup\n            name=\"status\"\n            label=\"Status\"\n            options={statuses}\n            defaultValue={[\n              ...(value.status ?? []),\n            ]}\n          />\n          <TextField\n            name=\"customer\"\n            label=\"Customer\"\n            defaultValue={\n              value.customer?.[0] ?? ''\n            }\n          />\n        </>\n      )}\n    </FilterBar>\n  )\n}",
+  "principles": [
+    "P14",
+    "P19",
+    "P27",
+    "P30"
+  ],
+  "notes": [
+    "A filter hides rows; it does not protect them. The server decides what each person may see, and checks every value it is sent.",
+    "Addresses are kept in history and in logs, so put nothing private in a filter that goes into one.",
+    "`readFilters` takes only the keys in `filters`, and leaves out empty and repeated values. It does not check a value against `values`: one it does not know is shown as it came. `writeFilters` keeps the rest of the address, except the keys in `drop`. Both also run on a server.",
+    "Give every filter a field in the panel, with the filter's `key` as its `name`. A filter with no field is taken off when the panel is applied.",
+    "The app filters its rows, or asks its server. With a DataTable, clear its selection when the filters change: rows stay selected when they are filtered out, and \"3 selected\" would count rows nobody can see."
+  ]
+}

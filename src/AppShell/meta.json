@@ -1,0 +1,115 @@
+{
+  "name": "AppShell",
+  "family": "Layout",
+  "exports": [
+    "AppShell",
+    "useAppShell"
+  ],
+  "summary": "The frame of an app's page: header, navigation, main part and an optional aside, arranged by the room there is.",
+  "aliases": ["page layout", "app frame"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Once per app screen, around everything. Put AppNav in `nav`.",
+    "A page with one main action (send, publish, save) the user must reach from anywhere on a long page: pass it as `actionBar`. One action and at most one short line, on one row: the bar is an inline-size container, so leave the line out where it cannot share the row with the action (e.g. `@container (width < 22rem)`). With a Split side that holds the action on wide screens, give that Split `sideSticky` and the same action as `sideAction`: the action is then in exactly one place at every width."
+  ],
+  "whenNot": [
+    {
+      "use": "Split",
+      "when": "A sidebar inside one page's content"
+    }
+  ],
+  "variants": {
+    "mainTheme": [
+      "(none)",
+      "munero",
+      "the id of an app's own theme"
+    ],
+    "headerSpan": [
+      "full (default: a top bar over the rail and main)",
+      "main (beside a full-height rail)"
+    ],
+    "layout (automatic)": [
+      "stacked",
+      "rail",
+      "rail-aside"
+    ],
+    "actionBar (automatic)": [
+      "rendered: no sticky Split side is pinned (stacked on the tab bar; in a rail layout at the bottom edge under main, beside the aside from large)",
+      "left out: a Split with sideSticky has its side pinned side by side (the side's sideAction holds the action)",
+      "static at the end of the page: window under 30rem tall"
+    ]
+  },
+  "dataState": [
+    "idle (data-layout stacked|rail|rail-aside, data-bp, data-has-action-bar while the bar is rendered)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the frame"
+    },
+    {
+      "part": "skip",
+      "element": "the skip link"
+    },
+    {
+      "part": "header",
+      "element": "header (banner)"
+    },
+    {
+      "part": "nav",
+      "element": "the navigation slot"
+    },
+    {
+      "part": "main",
+      "element": "main"
+    },
+    {
+      "part": "aside",
+      "element": "aside (complementary)"
+    },
+    {
+      "part": "action-bar",
+      "element": "the action bar: section (region) named by actionBarLabel"
+    }
+  ],
+  "roles": [
+    "banner",
+    "navigation (from AppNav)",
+    "main",
+    "complementary",
+    "region (action bar, named by actionBarLabel, default Page actions)",
+    "link (skip)"
+  ],
+  "a11y": [
+    "`mainTheme` themes only the main area (e.g. a client's or a section's own look inside a neutral frame); every shipped theme passes AAA contrast, and `npx @munero/brickyard theme` holds an app's own theme to the same check.",
+    "A skip link is the first tab stop and moves focus to main (2.4.1); once focused it is a full 44 px target (2.5.5).",
+    "One banner, one main, named navigation and aside.",
+    "The tab bar sticks to the bottom with position: sticky, and scroll-padding on the page (the bar's measured height, home indicator included, plus the theme's focus ring; AppShell sets it as --by-shell-tabbar on the root element) stops a focused control or its ring scrolling in under it (2.4.11/2.4.12). When focus lands on a control under the bar and the browser leaves it there (Firefox does not scroll to a partly visible control), AppShell scrolls it into view itself, honouring the same padding. A control taller than the room the page keeps clear shows its start. Content can still scroll under the bar between focus moves, as under any sticky bar. axe reports a target under it, so scroll the target into view before an audit. The tab bar pads itself clear of a phone's home indicator when the page's viewport meta has viewport-fit=cover (env(safe-area-inset-bottom) is 0 without it).",
+    "The rail sticks to the top and scrolls on its own; under a full-width header it is shortened by the header's height, so its last item is never below the window.",
+    "The action bar is a named section (a region landmark, `actionBarLabel`, default \"Page actions\") after the aside in the DOM, so it comes after the page in reading and tab order. It sticks to the bottom of the window: on a phone directly on the tab bar, offset by the tab bar's exact measured height; with no tab bar it takes the bottom edge and pads itself clear of a phone's home indicator. While it sticks its measured height is added to the scroll-padding (--by-shell-tabbar: tab bar, action bar and focus ring), and the focusin fallback measures from its top, so no focused control or ring ends under either band (2.4.11/2.4.12). On a window under 30rem tall (480 px at the default text size: a phone held sideways, or 400% zoom) one media query makes it static, in its place at the end of the page, and the scroll-padding stops counting it; the tab bar keeps sticking.",
+    "The bar is in the first render. A Split with `sideSticky` whose side is pinned side by side tells the shell from its layout effect, and the shell removes the bar before the first paint: a phone never paints without its bar and a pinned desktop never paints one. A page with no sticky Split keeps its bar at every width, desktop included. `useAppShell()` gives `sidePinned` and `actionBarShown`."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "On the skip link (the first tab stop), goes to the main area."
+    }
+  ],
+  "playwright": [
+    "await page.keyboard.press('Tab'); await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused()",
+    "await expect(page.getByTestId('app.shell')).toHaveAttribute('data-layout', 'stacked')",
+    "await expect(page.getByTestId('app.shell.action-bar')).toBeVisible()",
+    "await expect(page.getByRole('region', { name: 'Page actions' })).toContainText('Publish')"
+  ],
+  "example": "<AppShell\n  header={\n    <AppBar\n      name=\"Atlas\"\n      homeHref=\"/\"\n      logo={<img src=\"/mark.svg\" alt=\"\" />}\n      actions={\n        <Button\n          variant=\"quiet\"\n          icon={<Icon name=\"user\" />}\n        >\n          Sam\n        </Button>\n      }\n    />\n  }\n  nav={\n    <AppNav\n      items={pages}\n      currentId=\"projects\"\n    />\n  }\n  aside={\n    <Card title=\"Due this week\">\n      <KeyValue items={dueThisWeek} />\n    </Card>\n  }\n  testId=\"app.shell\"\n>\n  <Container>\n    <Stack gap=\"4\">\n      <PageHeader\n        title=\"Projects\"\n        sub=\"3 open\"\n        actions={\n          <Button variant=\"primary\">\n            New project\n          </Button>\n        }\n      />\n      <Card\n        title=\"Open projects\"\n        padding=\"none\"\n      >\n        <RowList label=\"Open projects\">\n          {projects.map((p) => (\n            <Row\n              key={p.id}\n              id={p.id}\n              href={p.href}\n              title={p.name}\n              meta={p.client}\n              end={<ProjectTag of={p} />}\n            />\n          ))}\n        </RowList>\n      </Card>\n    </Stack>\n  </Container>\n</AppShell>",
+  "looks": "M3 navigation bar/rail by window size class; Carbon UI shell",
+  "principles": [
+    "P29",
+    "P59",
+    "P60"
+  ],
+  "notes": [
+    "The action bar is as wide as the page area it stands in."
+  ]
+}

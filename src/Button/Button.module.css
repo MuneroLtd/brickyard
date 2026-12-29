@@ -1,0 +1,338 @@
+/* Button: 44 px targets (WCAG 2.5.5), control boundaries in
+   border-control (>= 3:1), the focus ring in focus, pressed feedback at once, and only transform animating
+   (motion-state, 1 ms under reduced motion). Each variant keeps its colours in every state; hover changes the
+   secondary's and quiet's surface and underlines the filled and danger looks. Order: icon, label, detail (a quieter
+   qualifier), iconEnd. */
+@layer components {
+  .button {
+    --button-inset: var(--space-4);
+    --button-give: var(--space-2);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    /* No min-width: beside other items the button's smallest width is then its longest word, never more than its row
+       (Flexbox 4.5 caps the automatic minimum at max-width). The label keeps it 44 px wide. */
+    max-width: 100%;
+    min-height: var(--size-target);
+    padding: 0 var(--button-inset);
+    border: var(--button-border-width, var(--border-width-1)) solid var(--border-control);
+    border-radius: var(--button-radius, var(--radius-control));
+    background: var(--surface);
+    color: var(--ink);
+    font: var(--type-label);
+    font-size: var(--font-size-md);
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .button > * {
+    transition: transform var(--motion-state);
+  }
+
+  /* Labels wrap rather than truncate, so the whole label stays visible at 320 px and 400 % zoom (1.4.10). */
+  .label {
+    padding-block: var(--space-1-5);
+  }
+
+  .icon {
+    display: inline-flex;
+    flex: none;
+  }
+
+  /* A picture in the icon slot (a workspace's logo on a switcher) at the AppBar logo's size. */
+  .icon > img {
+    display: block;
+    width: calc(var(--size-icon) * 1.4);
+    height: calc(var(--size-icon) * 1.4);
+    border-radius: var(--radius-1);
+    object-fit: contain;
+  }
+
+  /* The label gives way first when room is short (it shrinks a thousand times faster), then the detail; both wrap
+     rather than truncate (1.4.10). They wrap between words: break-word, not the page's anywhere (base.css), so the
+     longest word counts in the button's smallest width. The label's min-width makes the shortest label ("A") a target
+     44 px wide. */
+  .label {
+    flex: 0 1000 auto;
+    min-width: calc(var(--size-target) - 2 * (var(--button-inset) + var(--button-border-width, var(--border-width-1))));
+    overflow-wrap: break-word;
+  }
+
+  /* Beside a detail the label stops at its longest word, and the detail gives way next. Never wider than the button. */
+  .label:has(+ .detail) {
+    min-width: auto;
+    max-width: 100%;
+  }
+
+  /* A word too long to keep whole on a phone (internal/wholeWords.ts) breaks as page text does, so it never widens the
+     page (1.4.10); the button keeps a width that holds several letters to a line. */
+  .longWord {
+    min-width: min(100%, calc(4 * var(--size-target)));
+  }
+
+  .longWord .label,
+  .longWord .detail {
+    overflow-wrap: anywhere;
+  }
+
+  .detail {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-wrap: break-word;
+    padding-block: var(--space-1-5);
+    font-weight: var(--font-weight-regular);
+  }
+
+  /* lineClamp: one line, cut with an ellipsis, by the same rule as a Row's lineClamp. The text may break at any letter,
+     so the button can shrink to a few letters and the cut falls where the room ends. The line is taller than the text by
+     4 px on each side: a tall accent stays whole, and one on the second line, which is still drawn, stays out of sight. */
+  .clamp .label,
+  .clamp .detail {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+    flex-shrink: 1;
+    margin-block: var(--space-0-5);
+    padding-block: 0;
+    line-height: calc(1.3em + 2 * var(--space-1));
+    word-break: break-all;
+  }
+
+  /* Never less than about three letters, with a detail beside it too: an ellipsis alone names nothing. */
+  .clamp .label {
+    min-width: max(2.5em, var(--size-target) - 2 * (var(--button-inset) + var(--button-border-width, var(--border-width-1))));
+  }
+
+  .secondary .detail,
+  .quiet .detail {
+    color: var(--ink-muted);
+  }
+
+  /* ", " between label and detail, for the accessible name only ("Harbour, Project"); the gap separates them on
+     screen. It ends the label's own text run and stays inline (no size, so nothing to see): browsers put a space
+     around the name of any child that is not inline, so a positioned (visually-hidden) separator, or one in the
+     detail, names the button "Harbour , Project". Under 30rem of the nearest container the detail is hidden visually
+     and the separator stays, so a narrow bar keeps the name. */
+  .separator {
+    font-size: 0;
+  }
+
+  @container (max-width: 30rem) {
+    .detail {
+      position: absolute;
+      width: 1px; /* token-exempt: the visually-hidden pattern */
+      height: 1px; /* token-exempt: the visually-hidden pattern */
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  .primary {
+    border-color: var(--action-edge);
+    background: var(--action);
+    color: var(--on-action);
+  }
+
+  /* Outlined: danger words and border on danger-soft, so it reads as the lower-emphasis action beside a primary. */
+  .danger {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  /* Quiet: no fill and a light border at rest, for toolbars and row actions where a row of outlined buttons is noise.
+     The 44 px target stays. */
+  .quiet {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .sm {
+    --button-inset: var(--space-2-5);
+    --button-give: calc(0.7 * var(--button-inset));
+
+    font-size: var(--font-size-sm);
+  }
+
+  .full {
+    width: 100%;
+  }
+
+  /* A refused or pending button (aria-disabled) shows no hover change: hover invites a press it refuses. */
+  @media (hover: hover) {
+    .secondary[data-hovered]:not([aria-disabled='true']) {
+      background: var(--surface-raised);
+    }
+
+    .quiet[data-hovered]:not([aria-disabled='true']) {
+      border-color: var(--border-control);
+    }
+
+    .primary[data-hovered]:not([aria-disabled='true']) .label,
+    .danger[data-hovered]:not([aria-disabled='true']) .label {
+      text-decoration: underline;
+      text-underline-offset: var(--underline-offset);
+    }
+  }
+
+  /* What is inside moves, never the box: a box that shrinks leaves the pointer at its edge, and the press is lost. */
+  .button[data-pressed] > * {
+    transform: scale(0.95);
+  }
+
+  .button[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* isDisabled: out of the tab order and exempt from contrast (1.4.3), so the whole element dims. */
+  .button[data-disabled] {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  /* Refused (disabledReason) and pending both carry aria-disabled and keep focus, so the element is never faded as a
+     whole: opacity would fade its focus ring (2.4.13) and its label, which is read. The fill and border carry the
+     dimming and the label stays at AAA: the primary, secondary and quiet in muted ink, the primary with no accent, danger
+     in its own words on a dimmed soft fill. */
+  .button[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  .primary[aria-disabled='true'] {
+    border-color: var(--border);
+    background: var(--surface-raised);
+    color: var(--ink-muted);
+  }
+
+  .secondary[aria-disabled='true'],
+  .quiet[aria-disabled='true'] {
+    color: var(--ink-muted);
+  }
+
+  .secondary[aria-disabled='true'] {
+    border-color: color-mix(in srgb, var(--border-control) 55%, var(--surface));
+  }
+
+  .danger[aria-disabled='true'] {
+    border-color: color-mix(in srgb, var(--danger) 55%, var(--surface));
+    background: color-mix(in srgb, var(--danger-soft) 55%, var(--surface));
+  }
+
+  /* Waiting (isPending): the button keeps its own colours, so it never looks refused, and a ring turns before the
+     words. */
+  .primary[data-pending] {
+    border-color: var(--action-edge);
+    background: var(--action);
+    color: var(--on-action);
+  }
+
+  .danger[data-pending] {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  .secondary[data-pending],
+  .quiet[data-pending] {
+    color: var(--ink);
+  }
+
+  .secondary[data-pending] {
+    border-color: var(--border-control);
+  }
+
+  /* The ring (src/internal/WaitingRing). */
+  .waiting {
+    flex: none;
+    width: var(--size-icon-xs);
+    height: var(--size-icon-xs);
+    animation: button-waiting var(--motion-pulse);
+  }
+
+  /* The button keeps its width. With an icon, the ring stands on the icon's place; without one, a smaller ring takes
+     its room from the padding on both sides. */
+  .iconWaiting {
+    position: relative;
+  }
+
+  .iconWaiting > :not(.waiting) {
+    visibility: hidden;
+  }
+
+  .iconWaiting > .waiting {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+  }
+
+  /* The ring, its gap to the label (space-1) and nothing else come out of the padding: --button-give from each side. */
+  .button > .waiting {
+    width: calc(2 * var(--button-give) - var(--space-1));
+    height: calc(2 * var(--button-give) - var(--space-1));
+    margin-inline-end: calc(var(--space-1) - var(--space-2));
+  }
+
+  .button:has(> .waiting) {
+    padding-inline: calc(var(--button-inset) - var(--button-give));
+  }
+
+  @keyframes button-waiting {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  /* The reason (disabledReason): a line of its own under the row (flex-basis 100%; order 1 keeps every reason after
+     every button when a row refuses more than one), taking the row's justification, so it starts at a start-aligned
+     row's start and ends at an end-aligned row's end, under the buttons. Outside a flex row it is a block under the
+     button. Switch's reason look, never dimmed with the button (1.4.6 exempts the inactive button, not its reason),
+     capped at the reading measure. */
+  .reasonLine {
+    display: flex;
+    flex-basis: 100%;
+    order: 1;
+    justify-content: inherit;
+    min-width: 0;
+    margin-block-start: var(--space-1);
+  }
+
+  .reason {
+    min-width: 0;
+    max-inline-size: var(--size-measure);
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  /* After a refused press: "Not yet:" before the reason, in body ink, semibold, until the reason is met. */
+  .reason[data-attention] {
+    color: var(--ink);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .button[data-disabled][data-pressed] > *,
+  .button[data-pending][data-pressed] > *,
+  .button[aria-disabled='true'][data-pressed] > * {
+    transform: none;
+  }
+
+  @media (forced-colors: active) {
+    .button {
+      border-color: ButtonText;
+    }
+
+    .button[data-disabled],
+    .button[aria-disabled='true']:not([data-pending]) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}

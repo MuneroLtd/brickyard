@@ -1,0 +1,138 @@
+{
+  "name": "TagInput",
+  "family": "Form controls",
+  "summary": "Several short values of a person's own, each checked as it is added: addresses, labels, codes.",
+  "aliases": [
+    "token field",
+    "tokens",
+    "multiple values",
+    "email list"
+  ],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "Several short values that a person types or pastes: recipients, labels, order codes."
+  ],
+  "whenNot": [
+    {
+      "use": "CheckboxGroup",
+      "when": "Several choices from a fixed list"
+    },
+    {
+      "use": "TagGroup",
+      "when": "Values that can only be removed, such as active filters"
+    },
+    {
+      "use": "TextField (multiline)",
+      "when": "Free text, even with commas in it"
+    }
+  ],
+  "variants": {},
+  "dataState": [
+    "idle",
+    "error",
+    "disabled"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the field"
+    },
+    {
+      "part": "label",
+      "element": "the label"
+    },
+    {
+      "part": "description",
+      "element": "hint"
+    },
+    {
+      "part": "tag",
+      "element": "each tag (data-key is its position, from 0)"
+    },
+    {
+      "part": "remove",
+      "element": "each tag's remove button (data-key is its position)"
+    },
+    {
+      "part": "input",
+      "element": "the text box"
+    },
+    {
+      "part": "error",
+      "element": "the reason a value was refused, or the field's error"
+    },
+    {
+      "part": "status",
+      "element": "the polite live region that says what was added, removed or refused"
+    }
+  ],
+  "roles": [
+    "textbox",
+    "grid (the tags)",
+    "row (each tag)",
+    "group (the tags, when disabled)",
+    "button (remove)",
+    "status"
+  ],
+  "a11y": [
+    "Adding and removing are announced (`addedLabel`, `removedLabel` and the value). A refusal is announced and read with the box, and the value stays there to be put right (WCAG 3.3.1).",
+    "Backspace in the empty box moves to the last tag and does not remove it. Held down, it removes nothing, and Delete held down removes one.",
+    "After a removal focus goes to the next tag, then the box, never to the top of the page.",
+    "What is typed and not yet added is not lost: Enter adds it and does not submit, and a submit by its button is refused, saying what to do.",
+    "Tags and their remove buttons are at least 44 px. Each button is named with its tag: Remove ada@example.com."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "In the box, adds what is typed. In the empty box, submits the form."
+    },
+    {
+      "key": ",",
+      "action": "Adds what is typed before it (or another of `separators`)."
+    },
+    {
+      "key": "Backspace",
+      "action": "In the empty box, moves to the last tag. On a tag, removes it."
+    },
+    {
+      "key": "Delete",
+      "action": "On a tag, removes it."
+    },
+    {
+      "key": "ArrowLeft",
+      "action": "On a tag, moves to the tag before."
+    },
+    {
+      "key": "ArrowRight",
+      "action": "On a tag, moves to the next tag."
+    }
+  ],
+  "playwright": [
+    "const box = page.getByRole('textbox', { name: 'Recipients' })",
+    "await box.fill('grace@example.com')",
+    "await box.press('Enter')",
+    "await expect(page.getByTestId('order.to.tag')).toHaveCount(2)",
+    "await page.getByRole('button', { name: 'Remove ada@example.com' }).click()",
+    "await expect(page.getByTestId('order.to.tag')).toHaveText('grace@example.com')"
+  ],
+  "example": "<TagInput\n  name=\"to\"\n  label=\"Recipients\"\n  description=\"Press Enter after each one.\"\n  defaultValue={['ada@example.com']}\n  maxTags={5}\n  testId=\"order.to\"\n/>",
+  "principles": [
+    "P13",
+    "P14",
+    "P17",
+    "P27",
+    "P30"
+  ],
+  "states": {
+    "error": "a value was refused, or isInvalid, isRequired on a failed submit, words not yet added on a submit, or a server error."
+  },
+  "notes": [
+    "In a form each tag is submitted under `name`: read them with `formData.getAll(name)`.",
+    "`maxTags` and `maxTagLength` are plain numbers, so a server component can set them. `validate` and `onChange` need a client component.",
+    "`validate` gets the value without the spaces round it and returns the reason in words, or null. Do not repeat the value in the reason.",
+    "Refuse a value through `validate`, not by leaving it out of a controlled `value`: that change is still announced as added.",
+    "The same value twice is refused. Capitals count: Gift and gift are two values.",
+    "Pasting text with a comma or a new line in it adds each part. Parts that are refused stay in the box."
+  ]
+}

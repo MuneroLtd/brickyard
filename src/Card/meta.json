@@ -1,0 +1,148 @@
+{
+  "name": "Card",
+  "family": "Content",
+  "exports": [
+    "Card",
+    "CardSection"
+  ],
+  "summary": "One kind of content under a heading, with optional status, sections and actions. With `href`, the whole card is a link.",
+  "aliases": ["panel", "tile"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "A region of a page that holds one kind of content (Recent orders, Stats, Files).",
+    "With `status`: a short fact about the whole card beside its heading, such as an overdue or linked Tag.",
+    "With `href`: a tile in a picker or grid that goes to one place (a workspace).",
+    "With `region`: one of the few sections a person jumps between (a settings section), so a screen reader lists it and a test finds it by name.",
+    "With `footer`: the actions that close the card (Save, Invite someone), under a rule after the body and sections, so they keep a padded place under a flush RowList or Table.",
+    "With CardSection: a card in a few ruled parts that are always open (a billing address, then the payment), each with its own heading or none."
+  ],
+  "whenNot": [
+    {
+      "use": "nothing (no card in a card)",
+      "when": "Inside another Card: cards never nest (refused in development)"
+    },
+    {
+      "use": "Notice",
+      "when": "A message rather than content"
+    },
+    {
+      "use": "Disclosure (section variant)",
+      "when": "A part that folds open and shut: a CardSection is always open and headed; both are direct children of the card, never a Disclosure inside a CardSection"
+    }
+  ],
+  "variants": {
+    "padding": [
+      "md",
+      "none"
+    ],
+    "as": [
+      "section",
+      "article",
+      "div"
+    ],
+    "headingLevel": [
+      "2",
+      "3",
+      "4"
+    ],
+    "region": [
+      "false",
+      "true"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "loading"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "section/article/div"
+    },
+    {
+      "part": "header",
+      "element": "the header row"
+    },
+    {
+      "part": "title",
+      "element": "the heading"
+    },
+    {
+      "part": "link",
+      "element": "the title link (with href)"
+    },
+    {
+      "part": "status",
+      "element": "the status right after the heading, outside it (also with href, where it describes the link)"
+    },
+    {
+      "part": "sub",
+      "element": "the mono sub-line"
+    },
+    {
+      "part": "actions",
+      "element": "header actions"
+    },
+    {
+      "part": "body",
+      "element": "the body"
+    },
+    {
+      "part": "footer",
+      "element": "the footer row of actions (a div holding a wrapping Cluster; not rendered with href)"
+    },
+    {
+      "part": "section",
+      "element": "each CardSection (a div with data-key; its own testId replaces this one)"
+    }
+  ],
+  "roles": [
+    "region (with `region`: the section named by its heading; otherwise an unnamed section)",
+    "article",
+    "heading",
+    "link"
+  ],
+  "a11y": [
+    "Pick `headingLevel` so the page outline stays right (2.4.10).",
+    "A whole-card link is one link named by the title; it holds no other interactive element.",
+    "`status` sits outside the heading, so the heading, a `region` and a Table named through `headingId` keep the title alone as their name. With `href` the link is described by the status (aria-describedby), so it is read after the title. A link or a button in the status is refused in development.",
+    "Busy cards are aria-busy; show Skeletons in the body.",
+    "`href` without `title` throws: the title is the link and its name.",
+    "Landmark-free by default: `region` names the section by its heading (aria-labelledby), so it is a region landmark. Use it for the few sections a person moves between; a grid of named cards buries the landmarks that matter.",
+    "`headingId` gives the heading an id, so a RowList or Table inside is named by it (`labelledBy`). A Table named this way is itself a region (its scroll region), so leave `region` off that card: two regions with one name are a duplicate landmark.",
+    "Bare paragraphs in the body sit the paragraph gap apart, at most the reading measure wide (1.4.8).",
+    "A card inside a card is refused in development (an error in the dev server and tests, nothing in a production build).",
+    "The footer is a div, never a footer element: a footer outside sectioning content is a contentinfo landmark, so `as=\"div\"` could have added one.",
+    "A CardSection's title is a heading one level below the card's (an h3 in an h2 card, up to h5), so the outline stays right (2.4.10). A section is a div with its heading, never a named section landmark.",
+    "Footer actions wrap start-aligned while the card is narrower than 30rem of its own width and sit in one end-aligned row at 30rem and wider; every Button stays 44 px tall, and a narrow card never scrolls sideways (1.4.10).",
+    "A StatusLine in a footer is `variant=\"plain\"`: the footer already pads it. Put it first, so the status reads just before the action it reports on.",
+    "`isBusy` marks the whole card, body, sections and footer, busy; Card never changes the footer's buttons (the app owns their disabled and pending states).",
+    "A footer passed with `href` is not rendered, as `actions` is not: a whole-card link holds no other control. Sections are plain content and stay.",
+    "A CardSection is a direct child of the card (fragments are fine); one inside the body, inside another component or outside a card is refused in development."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "On a whole-card link (href), goes to its page."
+    }
+  ],
+  "playwright": [
+    "await page.getByRole('link', { name: 'North' }).click()",
+    "await expect(page.getByTestId('clients.northfield.status')).toHaveText('overdue')",
+    "await expect(page.getByTestId('dashboard.orders')).toHaveAttribute('data-state', 'idle')",
+    "await expect(page.getByRole('region', { name: 'Members' })).toBeVisible()",
+    "await expect(page.locator('[data-testid=\"billing.invoice.section\"][data-key=\"address\"]')).toContainText('Canal Wharf')",
+    "await page.getByTestId('billing.invoice.footer').getByRole('button', { name: 'Mark as paid' }).click()"
+  ],
+  "example": "<Card\n  title=\"Recent orders\"\n  sub=\"newest first\"\n  status={\n    <Tag tone=\"warning\">1 to pack</Tag>\n  }\n  actions={\n    <Button size=\"sm\">Export</Button>\n  }\n  padding=\"none\"\n  testId=\"dashboard.orders\"\n>\n  <RowList label=\"Recent orders\">\n    <Row\n      id=\"1042\"\n      title=\"Order 1042\"\n      meta=\"Mira Okafor · 3 items\"\n    />\n    <Row\n      id=\"1041\"\n      title=\"Order 1041\"\n      meta=\"Harbour Lane · 12 items\"\n    />\n  </RowList>\n</Card>",
+  "principles": [
+    "P2",
+    "P5",
+    "P8",
+    "P54"
+  ],
+  "notes": [
+    "Fills its container, also in a parent that sizes its children to fit, such as a grid with `justify-items: start`. For a narrower card, give it a narrower parent or a `max-inline-size`."
+  ]
+}

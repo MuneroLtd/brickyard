@@ -1,0 +1,31 @@
+/* Tooltip: a line or two on surface-overlay, with the panels' `border` and overlay shadow (P71), at most as wide as a
+   Popover. Arrives with motion-enter (opacity), leaves with motion-exit. */
+@layer components {
+  .tooltip {
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(var(--size-popover), calc(100vw - 2 * var(--space-4)));
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--surface-overlay);
+    color: var(--ink);
+    box-shadow: var(--shadow-overlay);
+    font: var(--type-caption);
+    overflow-wrap: anywhere;
+  }
+
+  .tooltip[data-entering] {
+    animation: tooltip-enter var(--motion-enter);
+  }
+
+  .tooltip[data-exiting] {
+    animation: tooltip-enter var(--motion-exit) reverse forwards;
+  }
+
+  @keyframes tooltip-enter {
+    from {
+      opacity: 0;
+    }
+  }
+}

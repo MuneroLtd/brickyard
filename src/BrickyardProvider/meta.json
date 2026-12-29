@@ -1,0 +1,69 @@
+{
+  "name": "BrickyardProvider",
+  "family": "Foundations",
+  "exports": [
+    "BrickyardProvider",
+    "useBrickyard"
+  ],
+  "summary": "Wraps the whole app and sets its theme, light or dark, density, language, router and test mode.",
+  "aliases": ["theme provider"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Once, at the app root. In tests and screenshot runs, with `testMode`.",
+    "Set `locale` when the app knows the page's language (a user setting, a route prefix): React Aria then formats and reads in that locale and right-to-left languages flip the layout.",
+    "Pass `themes` when the app has a theme of its own: its id, label and breakpoints, as `npx @munero/brickyard theme` prints them (docs/THEMING.md → Making a theme). `<Theme>` and AppShell's `mainTheme` read the same list."
+  ],
+  "whenNot": [],
+  "variants": {
+    "colorScheme": [
+      "light",
+      "dark",
+      "system"
+    ],
+    "testMode": [
+      "false",
+      "true",
+      "{ now, seed }"
+    ],
+    "reduceMotion": [
+      "true",
+      "false"
+    ],
+    "locale": [
+      "unset (browser language)",
+      "\"en-GB\"",
+      "\"de\"",
+      "\"ar\" (right to left)"
+    ]
+  },
+  "dataState": [
+    "(none: sets data-theme, data-test-mode and data-reduce-motion on <html>, and lang and dir when locale is set)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "no element of its own; attributes go on <html> so portalled overlays share them"
+    }
+  ],
+  "roles": [],
+  "a11y": [
+    "`reduceMotion` is the app-level reduce-motion setting (2.3.3) on top of prefers-reduced-motion.",
+    "Test mode turns off every animation and transition, so Playwright never waits on motion.",
+    "`locale` sets `lang` and `dir` on `<html>` (WCAG 3.1.1 Language of Page), so screen readers pick the right voice and right-to-left scripts lay out from the right; components use logical CSS properties, so they mirror with it."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "// Render the app with <BrickyardProvider testMode> in test builds, then:",
+    "await expect(page.locator('html')).toHaveAttribute('data-test-mode', '')"
+  ],
+  "example": "import '@munero/brickyard/styles.css'\n\n<BrickyardProvider\n  colorScheme={scheme}\n  navigate={router.navigate}\n  testMode={\n    import.meta.env.MODE === 'test'\n  }\n>\n  <Card\n    title=\"Your app\"\n    actions={\n      <Button variant=\"primary\">\n        Save\n      </Button>\n    }\n  >\n    <p>\n      Everything inside takes the theme,\n      the language and the router from the\n      provider.\n    </p>\n  </Card>\n</BrickyardProvider>",
+  "principles": [
+    "P22",
+    "P37",
+    "P42"
+  ],
+  "notes": [
+    "Keep the `themes` array outside the component, so it is the same array on every render."
+  ]
+}

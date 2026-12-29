@@ -1,0 +1,80 @@
+{
+  "name": "TypedConfirm",
+  "family": "Overlays",
+  "summary": "A typed-word confirmation for an action that must never happen in one click; the body and actions of a Dialog.",
+  "aliases": ["delete confirmation"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Irreversible, bulk or dangerous actions: purge data, close an account, delete a workspace."
+  ],
+  "whenNot": [
+    {
+      "use": "Dialog (alertdialog)",
+      "when": "A single undoable-or-small deletion: a plain confirm is enough"
+    }
+  ],
+  "variants": {},
+  "dataState": [
+    "idle (until and after the word matches; the confirm part is aria-disabled until it does)",
+    "error (refused)",
+    "pending"
+  ],
+  "states": {
+    "idle": "the action is refused with Button's `disabledReason` \"Enabled once the box says WORD.\" (still focusable, `aria-disabled`, `data-state=\"disabled\"` on the confirm part): a line under the actions, ending under the buttons, that describes it. A press on it before the word matches is answered by the box (marked invalid, the alert says what to type, focus back in the box), through Button's `onRefusedPress`, not by Button's \"Not yet:\".",
+    "error": "a submit before the word matches: nothing confirmed, the box invalid with what to type, focus back in it.",
+    "pending": "the action says what is happening, takes no second press; the box is read-only."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "the form"
+    },
+    {
+      "part": "input",
+      "element": "the word box"
+    },
+    {
+      "part": "error",
+      "element": "the refusal message"
+    },
+    {
+      "part": "cancel",
+      "element": "Cancel"
+    },
+    {
+      "part": "confirm",
+      "element": "the danger action"
+    },
+    {
+      "part": "confirm.reason",
+      "element": "the line saying why the action waits (\"Enabled once the box says WORD.\"), under the actions; Button's `reason` part"
+    }
+  ],
+  "roles": [
+    "textbox",
+    "button"
+  ],
+  "a11y": [
+    "Error prevention for legal, financial or data-loss actions (3.3.6, AAA).",
+    "The box takes focus when the dialog opens (or Cancel does, with initialFocus=\"cancel\", for a confirm that is hard to undo; APG Dialog (Modal)); the reason the action waits is read with it.",
+    "Outside a dialog (the body in a page) pass initialFocus=\"none\": nothing takes focus on mount, so a keyboard or screen-reader user starts at the top of the page, not in the box (2.4.3).",
+    "defaultValue fills the box; equal to the word, the action is enabled at once."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "In the box, confirms once the word matches; before that it does nothing."
+    }
+  ],
+  "playwright": [
+    "await page.getByRole('textbox', { name: 'Type PURGE to confirm' }).fill('PURGE')",
+    "await page.getByTestId('data.purge.confirm').click()",
+    "await expect(page.getByTestId('data.purge')).toHaveAttribute('data-state', 'pending')"
+  ],
+  "example": "<TypedConfirm\n  word=\"PURGE\"\n  actionLabel=\"Purge records\"\n  pendingLabel=\"Purging…\"\n  pending={busy}\n  onConfirm={purge}\n  onCancel={close}\n  testId=\"data.purge\"\n>\n  <p>\n    Every record before 1 March is deleted.\n  </p>\n</TypedConfirm>",
+  "principles": [
+    "P12",
+    "P16"
+  ]
+}

@@ -1,0 +1,103 @@
+/* Figure: the media box at a fixed aspect ratio with the card radius and a 1 px `border`, the picture contained (or
+   covering) on its ground; the caption under it in the caption type, muted. Fixed grounds keep their colour in both
+   schemes: light is near-white, dark is the theme's scrim. Checkers show a transparent picture's edges. */
+@layer components {
+  .figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .media {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface-raised);
+  }
+
+  .media[data-ratio='16/9'] {
+    aspect-ratio: 16 / 9;
+  }
+
+  .media[data-ratio='4/3'] {
+    aspect-ratio: 4 / 3;
+  }
+
+  .media[data-ratio='3/2'] {
+    aspect-ratio: 3 / 2;
+  }
+
+  .media[data-ratio='1/1'] {
+    aspect-ratio: 1;
+  }
+
+  .media[data-ratio='9/16'] {
+    aspect-ratio: 9 / 16;
+  }
+
+  .media > :is(img, video, canvas, iframe, svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: contain;
+  }
+
+  /* An embedded page (often cross-origin and GPU-drawn, so composited on its own) is not an opaque occluder: Chrome
+     otherwise skips painting what lies beneath it, and the rounded clip then leaves the corners unpainted
+     (transparent holes; 138 pixels on one measured review page). will-change: opacity keeps it composited
+     without changing how it looks. */
+  .media > iframe {
+    will-change: opacity;
+  }
+
+  .media[data-fit='cover'] > :is(img, video) {
+    object-fit: cover;
+  }
+
+  .auto > :is(img, video, canvas, svg) {
+    height: auto;
+  }
+
+  /* An embed has no size of its own to follow, so with ratio auto it takes the height the app knows
+     (--by-figure-media-height, from mediaHeight or the app's CSS), else 16:9. */
+  .auto > iframe {
+    height: var(--by-figure-media-height, auto);
+    aspect-ratio: 16 / 9;
+  }
+
+  /* Fixed grounds: not theme tones, because the picture was drawn for them (a logo made for a light ground vanishes
+     on a dark-mode surface). */
+  .media[data-ground='light'] {
+    background: color-mix(in srgb, white 94%, var(--scrim));
+  }
+
+  .media[data-ground='dark'] {
+    background: var(--scrim);
+  }
+
+  .media[data-ground='checker-light'] {
+    background: repeating-conic-gradient(white 0 25%, color-mix(in srgb, white 88%, var(--scrim)) 0 50%) 0 0 / var(--space-5) var(--space-5);
+  }
+
+  .media[data-ground='checker-dark'] {
+    background: repeating-conic-gradient(var(--scrim) 0 25%, color-mix(in srgb, var(--scrim) 82%, white) 0 50%) 0 0 / var(--space-5) var(--space-5);
+  }
+
+  .caption {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  @media (forced-colors: active) {
+    .media {
+      border-color: CanvasText;
+    }
+  }
+}

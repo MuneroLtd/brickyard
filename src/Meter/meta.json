@@ -1,0 +1,69 @@
+{
+  "name": "Meter",
+  "family": "Feedback",
+  "summary": "A level within a known range, with its number beside the bar. Thresholds turn it to a warning or a danger.",
+  "aliases": ["gauge", "quota"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Storage used, a quota against its limit, an audio level (with `instant`)."
+  ],
+  "whenNot": [
+    {
+      "use": "Progress",
+      "when": "How far a task has got"
+    }
+  ],
+  "variants": {
+    "tone (from thresholds)": [
+      "info",
+      "warning",
+      "danger",
+      "unknown"
+    ],
+    "instant": [
+      "false",
+      "true"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "empty (the value is unknown, said in words)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the meter (data-tone)"
+    },
+    {
+      "part": "value",
+      "element": "the value in words"
+    },
+    {
+      "part": "label",
+      "element": "the label"
+    },
+    {
+      "part": "fill",
+      "element": "the bar's fill (absent while the level is unknown)"
+    }
+  ],
+  "roles": [
+    "meter"
+  ],
+  "a11y": [
+    "The level is put in words after the value (\"39 of 40 GB, full\"): thresholds take warningText and dangerText (defaults \"high\", \"very high\").",
+    "Unknown is said in words, not an empty bar.",
+    "The fill eases to a new level (motion-state); `instant` moves it with no transition for a level that updates many times a second (an audio level). Only transform changes either way."
+  ],
+  "keyboard": [],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/meter/",
+  "playwright": [
+    "await expect(page.getByTestId('system.storage')).toHaveAttribute('data-tone', 'danger')"
+  ],
+  "example": "<Meter\n  label=\"Storage used\"\n  value={38}\n  maxValue={40}\n  valueText=\"38 of 40 GB\"\n  thresholds={{ warning: 30, danger: 38 }}\n  testId=\"system.storage\"\n/>",
+  "principles": [
+    "P32",
+    "P30"
+  ]
+}

@@ -1,0 +1,191 @@
+/* Table: full width, collapsed borders, 0.86rem; headers 600 0.78rem muted;
+   cells 9/14 px with `border` dividers; numbers right-aligned mono tabular. Scrolls in its own region on a narrow
+   screen, each end that hides columns fading (internal/edgeFade); the region shows the focus ring when focused by keyboard. Stacked (narrowLayout="stack", the region under
+   its stackBelow class, set by Table.tsx as .stack): each body row a block divided by the table's rule, its row header
+   the first line, then one line per cell with a muted label beside the value. */
+@layer components {
+  /* The region scrolls, so its radius clips what is inside it: never rounder than a card, or a theme whose control
+     radius is a pill cuts the caption and the corner cells off. Positioned, so it is the containing block of whatever
+     is absolutely positioned inside it (the stacked header row, a visually hidden record name in an action): without
+     it those boxes escape its scroll box and widen the page. */
+  .wrap {
+    /* Where the container pads, the cells at the ends have no inset, so the region keeps room for a control's ring. */
+    --table-ring: max(0px, var(--focus-width) + var(--focus-offset) - var(--content-inset, var(--space-4)));
+
+    position: relative;
+    margin-inline: calc(-1 * var(--table-ring));
+    padding-inline: var(--table-ring);
+    overflow-x: auto;
+    border-radius: min(var(--radius-control), var(--radius-card));
+  }
+
+  /* The region's ring is drawn round the frame: the fade that marks more columns would cut it on the region. */
+  .frame {
+    min-width: 0;
+    max-width: 100%;
+    border-radius: min(var(--radius-control), var(--radius-card));
+  }
+
+  .wrap:focus-visible {
+    outline: none;
+  }
+
+  .frame:has(> .wrap:focus-visible) {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Cells keep whole words and the region scrolls instead (data tables are exempt from reflow, WCAG 1.4.10);
+     `break-word` still breaks a word wider than the column the table settles on. */
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow-wrap: break-word;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+  }
+
+  .caption {
+    padding: 0 var(--content-inset, var(--space-4)) var(--space-2);
+    font: var(--type-label);
+    text-align: start;
+  }
+
+  .table th {
+    padding: var(--space-2) var(--space-4);
+    border-bottom: var(--border-width-1) solid var(--border);
+    color: var(--ink-muted);
+    font: var(--font-weight-semibold) var(--font-size-xs)/var(--leading-snug) var(--font-body);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  .table td,
+  .table .rowHeader {
+    padding: var(--space-2-5) var(--space-4);
+    border-bottom: var(--border-width-1) solid var(--border);
+    vertical-align: middle;
+  }
+
+  .table .rowHeader {
+    color: var(--ink);
+    font: var(--font-weight-semibold) var(--font-size-sm)/var(--leading-body) var(--font-body);
+    white-space: normal;
+  }
+
+  .table tr > :first-child {
+    padding-inline-start: var(--content-inset, var(--space-4));
+  }
+
+  .table tr > :last-child {
+    padding-inline-end: var(--content-inset, var(--space-4));
+  }
+
+  .compact td,
+  .compact .rowHeader {
+    padding-block: var(--space-1-5);
+  }
+
+  .table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  .table .num {
+    font-family: var(--font-mono);
+    font-variant-ligatures: no-contextual;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .empty {
+    color: var(--ink-muted);
+  }
+
+  /* Skeleton lines under the loading words. */
+  .lines {
+    padding-block: var(--space-2);
+  }
+
+  /* A visible caption stands clear of the failure over it. */
+  .afterFailure {
+    padding-block-start: var(--space-2);
+  }
+
+  /* The failure brings its own inset. */
+  .table tr > .failed,
+  .stack .table tbody .failed {
+    padding: 0;
+  }
+
+  /* An isAction column: a row's controls in one row that wraps, never touching, in either layout. */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* Stacked. Roles are restated on the real elements by Table.tsx, so these display changes cannot drop the table's
+     semantics in any engine; never display: contents, which still does. The header row is hidden by Table.tsx with
+     .by-visually-hidden, never display: none, so each cell keeps its column header. */
+  .stack .table,
+  .stack .table caption,
+  .stack .table tbody,
+  .stack .table tbody tr,
+  .stack .table tbody td,
+  .stack .table tbody th {
+    display: block;
+  }
+
+  /* Rows divided by the table's own rule, with no border or background per row: a table in a Card is never cards in a card. */
+  .stack .table tbody tr {
+    padding-block: var(--space-2);
+    border-bottom: var(--border-width-1) solid var(--border);
+  }
+
+  .stack .table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  /* One line per cell; numbers keep their tabular figures, set at the start of the value column like every value. */
+  .stack .table tbody tr > * {
+    padding: var(--space-1) var(--content-inset, var(--space-4));
+    border-bottom: 0;
+    text-align: start;
+  }
+
+  /* The row header: the card's first line, across its whole width. */
+  .stack .table .rowHeader {
+    padding-block-end: var(--space-1-5);
+  }
+
+  /* The label beside its value: a label column at least 6rem and 40% of the card; a longer label wraps under itself. */
+  .stack .table .labelled {
+    display: grid;
+    grid-template-columns: max(6rem, 40%) minmax(0, 1fr); /* token-exempt: the designed label column, a floor in rem that grows with the text, not a theme choice */
+    align-items: baseline;
+    column-gap: var(--space-3);
+  }
+
+  .cellLabel {
+    color: var(--ink-muted);
+    font: var(--font-weight-semibold) var(--font-size-xs)/var(--leading-snug) var(--font-body);
+  }
+
+  .cellValue {
+    min-width: 0;
+  }
+
+  /* An action cell: no label, the card's whole width, a little apart from the facts above it. */
+  .stack .table .action {
+    padding-block-start: var(--space-2);
+  }
+
+  .stack .compact tbody tr {
+    padding-block: var(--space-1-5);
+  }
+
+  .stack .compact tbody tr > * {
+    padding-block: var(--space-0-5);
+  }
+}

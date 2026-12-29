@@ -1,0 +1,144 @@
+/* Dialog: below 1000 px a sheet held to the bottom of the window,
+   full width, rounded at the top; from 1000 px a centred panel. The scrim is the theme's `scrim` (dark in both
+   modes) at 45 %; the sheet is surface-overlay with the modal shadow (P71). Arrives with motion-overlay on opacity and a rise of motion-travel; leaves with
+   motion-overlay-exit. The overlay is fixed to the viewport, so its breakpoint is a media query (P29). */
+@layer components {
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: color-mix(in srgb, var(--scrim) 55%, transparent);
+  }
+
+  .scrim[data-entering] {
+    animation: dialog-fade var(--motion-overlay);
+  }
+
+  .scrim[data-exiting] {
+    animation: dialog-fade var(--motion-overlay-exit) reverse forwards;
+  }
+
+  .modal {
+    display: flex;
+    width: 100%;
+    max-height: 100dvh;
+    outline: none;
+  }
+
+  .modal[data-entering] {
+    animation: dialog-rise var(--motion-overlay);
+  }
+
+  .modal[data-exiting] {
+    animation: dialog-rise var(--motion-overlay-exit) reverse forwards;
+  }
+
+  .dialog {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: 100dvh;
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    background: var(--surface-overlay);
+    box-shadow: var(--shadow-modal);
+    color: var(--ink);
+    outline: none;
+    overflow: hidden;
+  }
+
+  .title {
+    margin: 0;
+    padding: var(--space-4) var(--space-4-5);
+    border-bottom: var(--border-width-1) solid var(--border);
+    font: var(--type-display-l);
+    font-stretch: var(--type-display-l-stretch);
+    font-size: var(--font-size-xl);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-height: 0;
+    padding: var(--space-4) var(--space-4-5);
+    --content-inset: 0px;
+    overflow: auto;
+    /* Scrolling a focused control into view leaves room for its ring, so the scroller never cuts it (2.4.13). */
+    scroll-padding-block: calc(var(--focus-width) + var(--focus-offset));
+    line-height: 1.5;
+  }
+
+  /* When the body scrolls it takes focus; the ring sits inside it, since the sheet is as wide as the screen and an
+     outer ring would run off it (2.4.13). */
+  .body:focus-visible {
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .body > p {
+    margin: 0;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4-5);
+    border-top: var(--border-width-1) solid var(--border);
+  }
+
+  @media (min-width: 1000px) {
+    .scrim {
+      align-items: center;
+    }
+
+    .md {
+      width: var(--size-dialog-md);
+    }
+
+    .lg {
+      width: var(--size-dialog-lg);
+    }
+
+    .modal,
+    .dialog {
+      max-height: calc(100dvh - 2 * var(--space-6));
+    }
+
+    .dialog {
+      border-radius: var(--radius-card);
+    }
+  }
+
+  /* Short viewports (400 % zoom, landscape phones): the whole panel scrolls, so the actions are never clipped (1.4.10). */
+  @media (max-height: 30em) {
+    .dialog {
+      overflow-y: auto;
+      /* Scrolling a focused control into view leaves room for its ring, so the scroller never cuts it (2.4.13). */
+      scroll-padding-block: calc(var(--focus-width) + var(--focus-offset));
+    }
+
+    .body {
+      min-height: auto;
+      overflow: visible;
+    }
+  }
+
+  @keyframes dialog-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dialog-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-travel));
+    }
+  }
+}

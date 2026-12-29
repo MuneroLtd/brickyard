@@ -1,0 +1,58 @@
+/* JsonView: Tree's rows (internal/treeRow) in the code face. Names are bold, sizes muted; the kind of a value is told by
+   how it is written, never by colour. */
+@layer components {
+  .root {
+    min-width: 0;
+  }
+
+  .tree {
+    outline: none;
+    font: var(--font-weight-regular) var(--font-size-sm)/var(--leading-body) var(--font-mono);
+    /* The mono face joins signs such as </ and != into one: data is shown as it is. After `font`, which resets it. */
+    font-variant-ligatures: no-contextual;
+  }
+
+  .entry,
+  .text,
+  .range {
+    flex: 1;
+    min-width: 0;
+    padding-block: var(--space-1-5);
+    overflow-wrap: anywhere;
+  }
+
+  .name {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* As written: runs of spaces and line breaks are part of the data. */
+  .name,
+  .value,
+  .text {
+    white-space: pre-wrap;
+  }
+
+  .colon,
+  .size {
+    color: var(--ink-muted);
+  }
+
+  .size,
+  .range {
+    font-family: var(--font-body);
+  }
+
+  /* JSON is read left to right in every language; it stands at the tree's own start. */
+  .tree:dir(rtl) .entry {
+    direction: ltr;
+    text-align: right;
+  }
+
+  .size {
+    unicode-bidi: isolate;
+  }
+
+  .text {
+    unicode-bidi: plaintext;
+  }
+}

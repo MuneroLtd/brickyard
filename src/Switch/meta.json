@@ -1,0 +1,81 @@
+{
+  "name": "Switch",
+  "family": "Form controls",
+  "summary": "A setting that acts at once, with pending (no second press) and failed (reason announced) states.",
+  "aliases": ["toggle", "on/off"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "A setting that takes effect immediately: email alerts, a morning summary."
+  ],
+  "whenNot": [
+    {
+      "use": "Checkbox",
+      "when": "A value submitted with a form"
+    }
+  ],
+  "variants": {},
+  "dataState": [
+    "idle",
+    "pending",
+    "disabled",
+    "error"
+  ],
+  "states": {
+    "checked": "read aria-checked on the switch (getByRole(\"switch\") toBeChecked); the control part also has React Aria's data-selected.",
+    "pending": "`isPending`: no second press; \"Saving…\" (pendingLabel) in a polite status region that describes the switch; full contrast kept.",
+    "error": "the caller puts the value back and passes `errorMessage`; it is announced from an alert region that is always in the page; change `errorKey` to announce the same words again.",
+    "disabled": "with `disabledReason` shown and described."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "the wrapper (data-state)"
+    },
+    {
+      "part": "control",
+      "element": "the switch"
+    },
+    {
+      "part": "reason",
+      "element": "the disabled reason (only while disabled)"
+    },
+    {
+      "part": "status",
+      "element": "the pending status region"
+    },
+    {
+      "part": "error",
+      "element": "the alert region"
+    }
+  ],
+  "roles": [
+    "switch",
+    "status",
+    "alert"
+  ],
+  "a11y": [
+    "The label says what is on.",
+    "The thumb travels with motion-state (transform only); 1 ms under reduced motion.",
+    "The track and its label are the target: at least 44 px high, ending with the words, so blank space beside them does nothing. The native input, at least 44 px each way, lies over the track (the box axe's target-size measures) and takes a press found by role.",
+    "Read-only (isReadOnly) keeps the label at full contrast and the track unfilled: the thumb is solid when on and a ring when off, a padlock follows the label and the root has data-readonly. Disabled fades the whole control. Pending looks like neither."
+  ],
+  "keyboard": [
+    {
+      "key": "Space",
+      "action": "Turns the setting on or off."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/",
+  "playwright": [
+    "await page.getByRole('switch', { name: 'Send me a summary each morning' }).click()",
+    "await expect(page.getByRole('switch', { name: 'Send me a summary each morning' })).toBeChecked()",
+    "await expect(page.getByTestId('settings.backup.reason')).toHaveText('Connect a storage account first.')"
+  ],
+  "example": "<Switch\n  isSelected={on}\n  onChange={setOn}\n  testId=\"settings.summary\"\n>\n  Send me a summary each morning\n</Switch>",
+  "principles": [
+    "P12",
+    "P17",
+    "P30"
+  ]
+}

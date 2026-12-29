@@ -1,0 +1,106 @@
+{
+  "name": "RadioGroup",
+  "family": "Form controls",
+  "summary": "One of several options: a list with explanations, or a segmented control for a few short choices.",
+  "aliases": ["radio button", "single choice", "segmented control"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "`list`: options that need a sentence each (AI provider, what to delete).",
+    "`segmented`: up to five short options (theme, a source filter, One / All)."
+  ],
+  "whenNot": [
+    {
+      "use": "Select",
+      "when": "More than five options, or long labels"
+    },
+    {
+      "use": "Checkbox",
+      "when": "Any number of options may be on"
+    },
+    {
+      "use": "Tabs",
+      "when": "Switching between views of one thing"
+    }
+  ],
+  "variants": {
+    "variant": [
+      "list",
+      "segmented"
+    ],
+    "orientation": [
+      "vertical",
+      "horizontal"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "error",
+    "disabled"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the radiogroup"
+    },
+    {
+      "part": "description",
+      "element": "the group's hint; it describes the radiogroup"
+    },
+    {
+      "part": "option",
+      "element": "each option (with `data-key` = its value): list, the option's field (its radio and its explanation); segmented, the segment"
+    },
+    {
+      "part": "error",
+      "element": "the error message"
+    }
+  ],
+  "roles": [
+    "radiogroup",
+    "radio"
+  ],
+  "a11y": [
+    "Always labelled; `labelVisibility=\"hidden\"` keeps the name for assistive tech when the context shows it.",
+    "list: an option is named by its label alone; its explanation describes it (read after the name, never inside it).",
+    "The group's description describes the radiogroup.",
+    "Arrow keys move and choose; Tab enters and leaves the group (APG Radio Group).",
+    "React Aria's other group props pass through: isReadOnly (aria-readonly; the choice stays), validate (its words in the error), aria-describedby.",
+    "Words on every segment, never icons alone; each option's target ≥ 44 px each way however short its label (a list option's button gets a centred hit extension, nothing moves), with its native input, at least 44 px each way, over the circle or the whole segment (the box axe's target-size measures).",
+    "Read-only (isReadOnly) keeps the label at full contrast and draws the mark in ink with no fill, with a padlock by the group's label and data-readonly on the root; disabled fades the whole control."
+  ],
+  "keyboard": [
+    {
+      "key": "ArrowDown",
+      "action": "Moves to the next option and chooses it, from the last back to the first."
+    },
+    {
+      "key": "ArrowRight",
+      "action": "Moves to the next option and chooses it (the previous one, right to left)."
+    },
+    {
+      "key": "ArrowUp",
+      "action": "Moves to the previous option and chooses it, from the first back to the last."
+    },
+    {
+      "key": "ArrowLeft",
+      "action": "Moves to the previous option and chooses it (the next one, right to left)."
+    },
+    {
+      "key": "Space",
+      "action": "Chooses the focused option when none is chosen yet."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/radio/",
+  "playwright": [
+    "await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Dark' }).check()",
+    "await expect(page.locator('[data-testid=\"settings.theme.option\"][data-key=\"dark\"] input')).toBeChecked()",
+    "await expect(page.getByRole('radio', { name: 'Older than 30 days' })).toHaveAccessibleDescription('Keeps the last month.')"
+  ],
+  "example": "<RadioGroup\n  label=\"Theme\"\n  variant=\"segmented\"\n  options={[\n    { value: 'light', label: 'Light' },\n    { value: 'dark', label: 'Dark' },\n    { value: 'system', label: 'System' },\n  ]}\n  value={theme}\n  onChange={setTheme}\n  testId=\"settings.theme\"\n/>",
+  "principles": [
+    "P3",
+    "P6",
+    "P30"
+  ]
+}

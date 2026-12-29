@@ -1,0 +1,134 @@
+/* Tabs: a row of 44 px tabs, 600 0.88rem, ink-muted; the selected one accent with a 3 px accent
+   underline; a `border` rule under the row. A link tab (an <a>) looks the same as a button tab: no text underline. The row scrolls sideways; a label longer than the row itself wraps
+   inside its tab, so no tab is wider than the screen and its focus ring is never cut by the scroller. */
+@layer components {
+  .tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    /* The row inside is an inline-size container, as wide as if it were empty: both take their parent's width. */
+    inline-size: 100%;
+    min-width: 0;
+  }
+
+  .scroller {
+    container-type: inline-size;
+    inline-size: 100%;
+    overflow-x: auto;
+    border-bottom: var(--border-width-1) solid var(--border);
+    scrollbar-width: thin;
+  }
+
+  /* edgeFade: each end of the row that hides tabs fades on its own, one target wide, switched by data-more-start /
+     data-more-end on the list (Tabs.tsx). A static mask (Baseline widely available; no scroll-driven animation, README
+     CSS features rule), drawn only while an end hides something. The second layer keeps the 1 px rule under the row
+     whole at the faded ends. scroll-padding-inline is the fade's width, so a tab brought into view or focused stops
+     clear of it (WCAG 2.4.12). */
+  .fade {
+    --tabs-fade-start: 0%;
+    --tabs-fade-end: 0%;
+    --tabs-fade-direction: to right;
+    scroll-padding-inline: var(--size-target);
+  }
+
+  .fade:dir(rtl) {
+    --tabs-fade-direction: to left;
+  }
+
+  .fade:has(> [data-more-start]) {
+    --tabs-fade-start: var(--size-target);
+  }
+
+  .fade:has(> [data-more-end]) {
+    --tabs-fade-end: var(--size-target);
+  }
+
+  .fade:has(> [data-more-start], > [data-more-end]) {
+    mask-image:
+      linear-gradient(var(--tabs-fade-direction), transparent, black var(--tabs-fade-start), black calc(100% - var(--tabs-fade-end)), transparent),
+      linear-gradient(black, black);
+    mask-size:
+      100% 100%,
+      100% var(--border-width-1);
+    mask-position:
+      0 0,
+      0 100%;
+    mask-repeat: no-repeat;
+  }
+
+  .list {
+    display: flex;
+    gap: var(--space-0-5);
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    min-width: var(--size-target);
+    min-height: var(--size-target);
+    padding: 0 var(--space-3);
+    border-bottom: var(--border-width-3) solid transparent;
+    color: var(--ink-muted);
+    text-decoration: none;
+    /* It may shrink, so that the row counts a capped tab at its cap and not at its unwrapped width (Flexbox 9.9.1). The
+       row is as wide as its tabs, so none does shrink. */
+    flex: 0 1 auto;
+    /* A tab as wide as the row stops short of its edges, so the scroller never cuts its ring. */
+    max-inline-size: calc(100cqi - 2 * var(--space-0-5));
+    overflow-wrap: break-word;
+    font: var(--font-weight-semibold) var(--font-size-md)/var(--leading-tight) var(--font-body);
+    cursor: pointer;
+    transition: transform var(--motion-state);
+  }
+
+  @media (hover: hover) {
+    .tab[data-hovered]:not([data-selected]) {
+      color: var(--ink);
+      border-bottom-color: var(--border-control);
+    }
+  }
+
+  .tab[data-selected] {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab[data-focus-visible] {
+    border-radius: var(--radius-control) var(--radius-control) 0 0;
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .tab[data-disabled] {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  .badge {
+    padding: 0 var(--space-1-5);
+    border-radius: var(--radius-pill);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: var(--type-chip);
+    font-variant-ligatures: no-contextual;
+  }
+
+  .panel {
+    min-width: 0;
+    border-radius: var(--radius-control);
+  }
+
+  .panel[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (forced-colors: active) {
+    .tab[data-selected] {
+      border-bottom-color: var(--system-selected, Highlight);
+    }
+  }
+}

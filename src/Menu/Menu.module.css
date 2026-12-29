@@ -1,0 +1,125 @@
+/* Menu: the panel of a Popover (surface-overlay, `border`, radius-card, the overlay shadow; P71) around items of 44 px. The
+   focused item is on surface-raised with a ring inside it. The menu scrolls, the panel does not. Arrives with
+   motion-enter, leaves with motion-exit. */
+@layer components {
+  .popover {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(var(--size-popover), calc(100vw - 2 * var(--space-4)));
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface-overlay);
+    color: var(--ink);
+    box-shadow: var(--shadow-overlay);
+    outline: none;
+  }
+
+  .popover[data-entering] {
+    animation: menu-enter var(--motion-enter);
+  }
+
+  .popover[data-exiting] {
+    animation: menu-enter var(--motion-exit) reverse forwards;
+  }
+
+  .menu {
+    min-height: 0;
+    overflow: auto;
+    padding: var(--space-1);
+    /* An item scrolled into view keeps the menu's own padding around it. */
+    scroll-padding-block: var(--space-1);
+    outline: none;
+  }
+
+  .section {
+    margin-block-start: var(--space-1);
+    padding-block-start: var(--space-1);
+    border-block-start: var(--border-width-1) solid var(--border);
+  }
+
+  .section:first-child {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .title {
+    padding: var(--space-2) var(--space-2-5) var(--space-1);
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .item {
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-height: var(--size-target);
+    padding: var(--space-3) var(--space-2-5);
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    font: var(--font-weight-regular) var(--font-size-base)/var(--leading-snug) var(--font-body);
+    text-decoration: none;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .item[data-focused] {
+    background: var(--surface-raised);
+  }
+
+  .item[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .item[data-tone='danger'] {
+    color: var(--danger);
+  }
+
+  /* Not faded: its words, the reason among them, are there to be read (1.4.6). */
+  .item[aria-disabled='true'] {
+    color: var(--ink-muted);
+    cursor: default;
+  }
+
+  .icon {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .words {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .description {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  @keyframes menu-enter {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--motion-travel)));
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* Focused: a ring, under the pointer too. */
+    .item[data-focused] {
+      outline: var(--focus-width) solid CanvasText;
+      outline-offset: calc(-1 * var(--focus-width));
+    }
+
+    .item[aria-disabled='true'],
+    .item[aria-disabled='true'] .description {
+      color: GrayText;
+    }
+  }
+}

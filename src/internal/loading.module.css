@@ -1,0 +1,71 @@
+/* What a list draws while it loads, refreshes or has failed to, the same in RowList, Table, ChapterList and StepList.
+   Refreshing (data-refreshing on the root, its content still on screen): a striped bar over the top edge, the stripes
+   Progress draws for an amount it does not know. It takes no room, so nothing under it moves, and it is stuck to the
+   start edge, so a region that scrolls sideways keeps it in view. Under a table's visible caption (underCaption) it
+   sits in the gap below the words, not across them. It fades in and out (opacity only); under reduced
+   motion and in test mode it stands still. A failed refresh: a danger strip before the content. */
+@layer components {
+  .refreshable[data-refreshing]::before,
+  .underCaption::after {
+    content: '';
+    z-index: 1;
+    display: block;
+    block-size: var(--size-stripe);
+    background: repeating-linear-gradient(135deg, var(--selected) 0 var(--space-1-5), var(--surface-raised) var(--space-1-5) var(--space-3));
+    pointer-events: none;
+    animation: loading-refresh var(--motion-pulse);
+  }
+
+  .refreshable[data-refreshing]::before {
+    position: sticky;
+    inset-inline-start: 0;
+    /* A flex column's gap after the bar is taken back too (StepList sets it). */
+    margin-block-end: calc(-1 * var(--size-stripe) - var(--refresh-gap, 0px));
+  }
+
+  .underCaption {
+    position: relative;
+  }
+
+  .underCaption::after {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+  }
+
+  @keyframes loading-refresh {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+
+    50% {
+      opacity: 1;
+    }
+  }
+
+  /* Skeleton lines under the loading words. */
+  .ghosts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  /* In a padded container the words stay on its text edge and the strip reaches past them, as a failed row's tint does. */
+  .failedOver {
+    --strip-outset: max(0px, var(--space-2) - var(--content-inset, var(--space-4)));
+
+    margin-inline: calc(-1 * var(--strip-outset));
+    padding-inline: var(--strip-outset);
+    border-block-end: var(--border-width-1) solid var(--danger);
+    background: var(--danger-soft);
+  }
+
+  @media (forced-colors: active) {
+    .refreshable[data-refreshing]::before,
+    .underCaption::after {
+      forced-color-adjust: none;
+      background: repeating-linear-gradient(135deg, var(--system-selected, Highlight) 0 var(--space-1-5), Canvas var(--space-1-5) var(--space-3));
+    }
+  }
+}

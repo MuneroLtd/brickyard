@@ -1,0 +1,259 @@
+/* DataTable: over Table's own look, a bar with the caption, the number selected and the actions on it; header buttons that
+   sort; and a tint on the rows selected, whose checkbox says it too. Stacked, the sort buttons and Select all stand
+   above the rows, and a row's checkbox stands at the end of its first line. The rules on Table's cells carry the root's
+   class, so they win over Table's whichever stylesheet comes first. */
+@layer components {
+  .root {
+    position: relative;
+    min-width: 0;
+  }
+
+  .bar,
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding-inline: var(--content-inset, var(--space-4));
+  }
+
+  .bar {
+    padding-block-end: var(--space-2);
+  }
+
+  /* As high with actions as without, so the table does not move when they come. */
+  .tall {
+    min-height: calc(var(--size-target) + var(--space-2));
+  }
+
+  .caption {
+    min-width: 0;
+    margin-inline-end: auto;
+    font: var(--type-label);
+  }
+
+  .status {
+    border-radius: var(--radius-control);
+    color: var(--ink-muted);
+    font: var(--type-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .controls {
+    padding-block-end: var(--space-2);
+  }
+
+  .sorts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .sortBy {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: var(--size-target);
+    min-height: var(--size-target);
+    /* The words stay on the column's edge; the room round them is for the ring, and no more than a narrow cell's padding,
+       or the region that scrolls cuts it. */
+    margin-inline: calc(-1 * var(--space-1));
+    padding-inline: var(--space-1);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sort[data-direction] {
+    color: var(--ink);
+  }
+
+  @media (hover: hover) {
+    .sort[data-hovered] {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: var(--underline-offset);
+    }
+  }
+
+  /* Inside: the region that scrolls would cut a ring outside. */
+  .sort[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .boxed {
+    margin-inline: 0;
+    padding-inline: var(--space-2-5);
+    border: var(--border-width-1) solid var(--border-control);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font: var(--font-weight-semibold) var(--font-size-sm)/var(--leading-snug) var(--font-body);
+  }
+
+  .boxed[data-direction] {
+    border-color: var(--selected);
+    background: var(--selected-soft);
+  }
+
+  .arrows {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .root thead th {
+    height: var(--size-target);
+    padding-block: 0;
+  }
+
+  /* The first column is the checkboxes' own: a checkbox's 44 px target is its cell, and leaves room enough before the next
+     column. A row that says the table is empty or loading has one cell across them all. */
+  .selectable:not(.stacked) tr > :first-child:not([colspan]) {
+    width: var(--size-target);
+    padding-block: 0;
+    padding-inline-end: 0;
+  }
+
+  /* A checkbox alone in its cell has its ring round the box: round its whole 44 px target, the region that scrolls would
+     cut it. */
+  .root .select label[data-focus-visible] > span {
+    outline: none;
+  }
+
+  .select label[data-focus-visible] [aria-hidden] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* A row's checkbox, as Checkbox draws it. The input lies unseen over its whole 44 px target. */
+  .check {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: var(--size-target);
+    min-height: var(--size-target);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .check[data-disabled] {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  .check > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    appearance: none;
+    border-radius: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .box {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    border: var(--border-width-2) solid var(--border-control);
+    border-radius: var(--checkbox-radius, 3px);
+    background: var(--surface);
+    color: var(--on-selected);
+    pointer-events: none;
+    transition: transform var(--motion-state);
+  }
+
+  .check[data-selected] > .box {
+    border-color: var(--selected);
+    background: var(--selected);
+  }
+
+  .check > input:active + .box {
+    transform: scale(0.92);
+  }
+
+  .check > input:focus-visible + .box {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .root tbody tr[data-selected] {
+    background: var(--selected-soft);
+  }
+
+  .selectable:not(.stacked) tr > :nth-child(2) {
+    padding-inline-start: 0;
+  }
+
+  .reason {
+    display: block;
+    color: var(--ink-muted);
+    font: var(--type-caption);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .stacked tbody tr {
+    position: relative;
+  }
+
+  .selectable.stacked tbody tr > :nth-child(2) {
+    padding: 0;
+  }
+
+  /* The checkbox is after the row's name in the page, and at the end of its line on screen. Its box stands at the start
+     of its target elsewhere; here it stands at the end, under the end of the bar. */
+  .stacked tbody tr > * > .select {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: max(0px, var(--content-inset, var(--space-4)) - var(--space-3));
+  }
+
+  .stacked tbody .check {
+    justify-content: flex-end;
+    padding-inline-end: var(--space-3);
+  }
+
+  .stacked.selectable tbody tr[data-key] > th {
+    padding-inline-end: calc(var(--content-inset, var(--space-4)) + var(--size-target) + var(--space-2));
+  }
+
+  @media (forced-colors: active) {
+    .sort[data-direction] {
+      border-color: Highlight;
+    }
+
+    .check[data-selected] > .box {
+      border-color: var(--system-selected, Highlight);
+      background: var(--system-selected, Highlight);
+      color: var(--system-on-selected, HighlightText);
+    }
+  }
+}

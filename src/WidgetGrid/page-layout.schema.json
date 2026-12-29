@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://brickyard.munero.co.uk/components/page-layout.schema.json",
+  "title": "Brickyard page layout",
+  "description": "A user-designable page as data (docs/PRINCIPLES.md P63): which widgets, where, how big. Positions and sizes are in cells of the expanded grid (columns.expanded wide); narrower size classes flow the same widgets in reading order (y, then x). The app stores it; Brickyard validates and renders it.",
+  "type": "object",
+  "required": ["version", "page", "columns", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1, "description": "Schema version. Older versions are migrated on load (migrateLayout)." },
+    "page": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,80}$", "description": "The page this layout is for, e.g. sales.dashboard." },
+    "columns": {
+      "type": "object",
+      "description": "Grid columns per size class.",
+      "required": ["compact", "medium", "expanded"],
+      "additionalProperties": false,
+      "properties": {
+        "compact": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "medium": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "expanded": { "type": "integer", "minimum": 1, "maximum": 24 }
+      }
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "x", "y", "w", "h"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,40}$", "description": "Stable instance id; the test id is <page>.widget.<id>." },
+          "type": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,60}$", "description": "A widget type id from the app's registry." },
+          "config": { "type": "object", "description": "Validated against the widget type's configSchema." },
+          "x": { "type": "integer", "minimum": 0, "maximum": 23 },
+          "y": { "type": "integer", "minimum": 0, "maximum": 500 },
+          "w": { "type": "integer", "minimum": 1, "maximum": 24 },
+          "h": { "type": "integer", "minimum": 1, "maximum": 24 }
+        }
+      }
+    }
+  }
+}

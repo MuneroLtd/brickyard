@@ -1,0 +1,46 @@
+/* ScheduleField: a FieldGroup's boxes, then what they come to: the schedule in a sentence, which leads, and the next runs
+   under it, quieter. The time's box is as wide as a time. */
+@layer components {
+  .time {
+    max-width: calc(2 * var(--size-target) + 1.5rem + 0.6 * var(--corner)); /* token-exempt: as wide as a time (P15) */
+  }
+
+  .plan {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-width: var(--size-measure);
+    padding-inline-start: var(--space-3);
+    border-inline-start: var(--border-width-2) solid var(--border);
+  }
+
+  .plan > * {
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .sentence {
+    font: var(--type-label);
+  }
+
+  .heading {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .runs {
+    padding: 0;
+    list-style: none;
+    font: var(--type-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .moved {
+    font: var(--type-body);
+  }
+
+  /* Before the browser has said what time it is: their room, so that nothing under the field moves when they come. */
+  .coming {
+    visibility: hidden;
+  }
+}

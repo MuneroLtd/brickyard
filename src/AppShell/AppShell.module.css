@@ -1,0 +1,192 @@
+/* AppShell: a grid of named areas; data-layout (stacked | rail | rail-aside) is set from the shell's own width and the
+   theme's breakpoints, so there are no media queries. The tab bar sticks to the bottom of the viewport: sticky, so it
+   never covers the end of the page, and scroll-padding (below) stops a focused control scrolling in under it. The
+   rail sticks to the top and scrolls on its own when it is taller than the window. */
+@layer components {
+  .shell {
+    display: grid;
+    min-height: 100dvh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-areas: 'header' 'main' 'aside' 'nav';
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .skip {
+    position: absolute;
+    z-index: 10;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    /* A target like any other once focused: at least the 44 px target size tall (WCAG 2.5.5), the label centred. */
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--size-target);
+    padding: var(--space-2-5) var(--space-4);
+    border-radius: var(--radius-control);
+    background: var(--accent);
+    color: var(--on-accent);
+    font: var(--type-label);
+    transform: translateY(-200%);
+  }
+
+  .skip:focus-visible {
+    transform: none;
+  }
+
+  .header {
+    grid-area: header;
+    min-width: 0;
+    border-bottom: var(--border-width-1) solid var(--border);
+    background: var(--surface);
+  }
+
+  .nav {
+    grid-area: nav;
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    min-width: 0;
+  }
+
+  .main {
+    grid-area: main;
+    min-width: 0;
+    padding-block: var(--space-section);
+    outline: none;
+  }
+
+  /* mainTheme: the main area wears another theme, so it paints that theme's ground. */
+  .main[data-by-theme] {
+    background: var(--bg);
+  }
+
+  .aside {
+    grid-area: aside;
+    min-width: 0;
+    padding: 0 var(--space-gutter) var(--space-section);
+  }
+
+  /* Rail layouts. The header is a full-width top bar over the rail and main (headerSpan full, the default: the
+     app's mark and workspace switcher sit above everything they scope), or sits over main only beside a full-height
+     rail (headerSpan main). The nav column paints the full height of the page and draws its rule; the rail inside
+     it sticks to the top of the window. Under a full-width header the rail starts the header's height down the page,
+     so it is that much shorter than the window (--by-shell-header, measured by AppShell.tsx): its last items are on
+     screen, or reachable by scrolling the rail, before the page is scrolled at all. */
+  .shell[data-layout='rail'][data-has-nav] {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: 'header header' 'nav main' 'nav aside';
+  }
+
+  .shell[data-layout='rail'][data-has-nav][data-header-span='main'] {
+    grid-template-areas: 'nav header' 'nav main' 'nav aside';
+  }
+
+  .shell[data-layout='rail-aside'] {
+    grid-template-columns: minmax(0, 1fr) var(--size-aside);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'header header' 'main aside';
+  }
+
+  .shell[data-layout='rail-aside'][data-has-nav] {
+    grid-template-columns: auto minmax(0, 1fr) var(--size-aside);
+    grid-template-areas: 'header header header' 'nav main aside';
+  }
+
+  .shell[data-layout='rail-aside'][data-has-nav][data-header-span='main'] {
+    grid-template-areas: 'nav header header' 'nav main aside';
+  }
+
+  .shell[data-layout='rail-aside'] .aside {
+    padding: var(--space-section) var(--space-gutter);
+    border-inline-start: var(--border-width-1) solid var(--border);
+  }
+
+  .shell:is([data-layout='rail'], [data-layout='rail-aside']) .nav {
+    position: static;
+    border-inline-end: var(--border-width-1) solid var(--border);
+    background: var(--surface);
+  }
+
+  .shell:is([data-layout='rail'], [data-layout='rail-aside']) .nav > * {
+    position: sticky;
+    top: 0;
+    height: auto;
+    max-height: calc(100dvh - var(--by-shell-header, 0px));
+  }
+
+  /* Stacked with a tab bar: the bar is stuck to the bottom of the window, so scrolling a focused control into view
+     stops above it, never under it, with room for the focus ring (WCAG 2.4.11, 2.4.12; Technique C43). AppShell.tsx
+     measures the bar (its labels, a phone's home-indicator inset) plus the ring as --by-shell-tabbar; until it has,
+     the nav item size, the inset and the ring stand in. The action bar, while it sticks, is added to the same measure
+     (with no tab bar, the measure is the bar's alone). */
+  :global(html):has(.shell[data-layout='stacked'][data-has-nav]),
+  :global(html):has(.shell[data-has-action-bar]) {
+    scroll-padding-bottom: var(--by-shell-tabbar, calc(var(--size-nav-item) + env(safe-area-inset-bottom, 0px) + var(--focus-width) + var(--focus-offset)));
+  }
+
+  /* The action bar (actionBar): a named section after the aside in the DOM, in its own grid row after the aside's, so
+     the reading order and the layout agree. Stacked it spans the page above the tab bar; with a rail it sits under the
+     aside, beside the rail; from large (the aside beside main) it spans main only and the aside keeps its full height. */
+  .shell[data-has-action-bar] {
+    grid-template-rows: auto 1fr auto auto auto;
+    grid-template-areas: 'header' 'main' 'aside' 'bar' 'nav';
+  }
+
+  .shell[data-layout='rail'][data-has-nav][data-has-action-bar] {
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-areas: 'header header' 'nav main' 'nav aside' 'nav bar';
+  }
+
+  .shell[data-layout='rail'][data-has-nav][data-header-span='main'][data-has-action-bar] {
+    grid-template-areas: 'nav header' 'nav main' 'nav aside' 'nav bar';
+  }
+
+  .shell[data-layout='rail-aside'][data-has-action-bar] {
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: 'header header' 'main aside' 'bar aside';
+  }
+
+  .shell[data-layout='rail-aside'][data-has-nav][data-has-action-bar] {
+    grid-template-areas: 'header header header' 'nav main aside' 'nav bar aside';
+  }
+
+  .shell[data-layout='rail-aside'][data-has-nav][data-header-span='main'][data-has-action-bar] {
+    grid-template-areas: 'nav header header' 'nav main aside' 'nav bar aside';
+  }
+
+  /* Stuck to the bottom of the window. Stacked with a tab bar it sits directly on the tab bar, offset by the tab bar's
+     exact measured height (--by-shell-tabbar-height, AppShell.tsx): a rounded offset left a seam the page showed
+     through. With no tab bar below it (a rail, or no nav) it takes the bottom edge and pads itself clear of a phone's
+     home indicator, as the tab bar does. An inline-size container, so the app's content can keep the bar to one row
+     (a line beside the action leaves where it cannot share the row). */
+  .actionBar {
+    grid-area: bar;
+    position: sticky;
+    z-index: 2;
+    bottom: var(--by-shell-tabbar-height, 0px);
+    /* An inline-size container is as wide as if it were empty: it stretches across its area. */
+    justify-self: stretch;
+    min-width: 0;
+    container-type: inline-size;
+    padding: var(--space-3) var(--space-gutter);
+    border-block-start: var(--border-width-1) solid var(--border);
+    background: var(--surface);
+  }
+
+  .shell:not([data-layout='stacked'][data-has-nav]) .actionBar {
+    padding-block-end: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* A short window (under 30rem tall: the compact-height class, 480 px at the default text size; a phone held
+     sideways, or 400% zoom): two bottom bands would cover most of it, so the bar stops sticking and sits in its DOM
+     place at the end of the page. One media query on the window's height, no script: the bar is a band bound to the
+     window, the case P29 keeps media queries for. The tab bar keeps sticking; AppShell.tsx reads the bar's computed
+     position, so the scroll-padding stops counting it. */
+  @media (height < 30rem) {
+    .actionBar {
+      position: static;
+    }
+  }
+}

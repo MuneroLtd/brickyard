@@ -1,0 +1,260 @@
+{
+  "name": "ChangeSet",
+  "family": "Feedback",
+  "summary": "Reviews many proposed changes together: a person opens each one, marks it to approve or to reject, and sends the marks.",
+  "aliases": [
+    "batch approval",
+    "bulk review",
+    "proposed changes",
+    "agent plan"
+  ],
+  "status": "experimental",
+  "addedIn": "0.14.1",
+  "whenToUse": [
+    "An agent, an import or a colleague proposes several changes, and a person must decide on each before any of them runs.",
+    "The changes depend on each other or differ in risk."
+  ],
+  "whenNot": [
+    {
+      "use": "ActionReview",
+      "when": "There is one action to decide on"
+    },
+    {
+      "use": "DiffView",
+      "when": "The person only reads what changed. A DiffView can be the `details` of a change"
+    },
+    {
+      "use": "DataTable",
+      "when": "The person picks rows to act on, and nothing was proposed"
+    }
+  ],
+  "variants": {
+    "ifOneFails": [
+      "stops",
+      "continues",
+      "undoes-all",
+      "unknown"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "pending",
+    "error",
+    "success",
+    "empty"
+  ],
+  "states": {
+    "pending": "The decisions are being sent (`isSending`, or a promise from `onSend`), or a change is being applied.",
+    "error": "The decisions were not taken (`error`), or a change has failed (`statusDetail` says why).",
+    "success": "At least one change was applied, and every change was applied or rejected.",
+    "empty": "`changes` is empty."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "the set, a group"
+    },
+    {
+      "part": "summary",
+      "element": "how many changes there are, and how many are not opened"
+    },
+    {
+      "part": "change",
+      "element": "one change, with data-key, `data-status`, `data-choice` (undecided, approve, reject), `data-opened` and `data-risk`"
+    },
+    {
+      "part": "open",
+      "element": "a change's row, a Disclosure; `open.trigger` is its button"
+    },
+    {
+      "part": "status",
+      "element": "where a change stands"
+    },
+    {
+      "part": "target",
+      "element": "what the change is done to"
+    },
+    {
+      "part": "effects",
+      "element": "its effects"
+    },
+    {
+      "part": "requested-by",
+      "element": "who asks for it"
+    },
+    {
+      "part": "needs",
+      "element": "the changes it needs, each with where it stands"
+    },
+    {
+      "part": "open-need",
+      "element": "the button that opens a change it needs"
+    },
+    {
+      "part": "risk",
+      "element": "a risk that is high or not known, with its reason"
+    },
+    {
+      "part": "reversibility",
+      "element": "whether it can be undone"
+    },
+    {
+      "part": "details",
+      "element": "the change itself, from `details`"
+    },
+    {
+      "part": "partial",
+      "element": "says that a part of the change is not shown"
+    },
+    {
+      "part": "new-version",
+      "element": "the button that shows an open change's new version"
+    },
+    {
+      "part": "choice",
+      "element": "the three choices: Not decided, Reject, Approve"
+    },
+    {
+      "part": "next",
+      "element": "the button that opens the next undecided change"
+    },
+    {
+      "part": "status-detail",
+      "element": "the line under a change"
+    },
+    {
+      "part": "retry",
+      "element": "Try again, on a change that failed"
+    },
+    {
+      "part": "foot",
+      "element": "what is under the list"
+    },
+    {
+      "part": "more",
+      "element": "the button that draws more changes"
+    },
+    {
+      "part": "result",
+      "element": "how many were applied, failed, not run and rejected"
+    },
+    {
+      "part": "approve-all",
+      "element": "marks the opened changes that may be approved together"
+    },
+    {
+      "part": "left-out",
+      "element": "what the button above leaves out, and why"
+    },
+    {
+      "part": "reject-all",
+      "element": "marks every undecided change to reject"
+    },
+    {
+      "part": "clear",
+      "element": "takes every mark away"
+    },
+    {
+      "part": "to-send",
+      "element": "the titles that are about to be approved"
+    },
+    {
+      "part": "more-titles",
+      "element": "the button that lists the rest"
+    },
+    {
+      "part": "tally",
+      "element": "how many are marked"
+    },
+    {
+      "part": "error",
+      "element": "the alert region for `error`"
+    },
+    {
+      "part": "send",
+      "element": "the Send button"
+    },
+    {
+      "part": "announced",
+      "element": "the polite live region"
+    },
+    {
+      "part": "announced-failure",
+      "element": "the live region for a change that fails"
+    }
+  ],
+  "roles": [
+    "group",
+    "list",
+    "listitem",
+    "heading",
+    "button",
+    "radiogroup",
+    "radio",
+    "status",
+    "alert"
+  ],
+  "a11y": [
+    "A change counts as opened when its button was pressed and all of it was then in the page. The press is the same for a mouse, a finger, a key and a screen reader; it does not depend on scrolling, focus or time (WCAG 2.2.3).",
+    "Nothing leaves the page before Send, so a wrong press can be taken back (WCAG 3.3.6). What will be approved is listed by title before it is sent.",
+    "The three choices are described by the risk and by whether the change can be undone.",
+    "When a control that has focus goes, focus moves to its change, then to the next one, or to the result. Opening the next change moves focus to its button.",
+    "A result is announced politely once the work has ended, not at each change. A failure is announced at once (WCAG 4.1.3).",
+    "Every risk, choice and status is said in words, never by colour alone (WCAG 1.4.1)."
+  ],
+  "keyboard": [
+    {
+      "key": "Tab",
+      "action": "Moves through the changes' buttons, the controls of an open change, and the buttons under the list."
+    },
+    {
+      "key": "Enter",
+      "action": "Opens or closes the focused change, or presses the focused button."
+    },
+    {
+      "key": "Space",
+      "action": "Opens or closes the focused change, or presses the focused button."
+    },
+    {
+      "key": "ArrowDown",
+      "action": "Chooses the next of Not decided, Reject and Approve."
+    },
+    {
+      "key": "ArrowRight",
+      "action": "Chooses the next of Not decided, Reject and Approve (the previous one, right to left)."
+    },
+    {
+      "key": "ArrowUp",
+      "action": "Chooses the previous of Not decided, Reject and Approve."
+    },
+    {
+      "key": "ArrowLeft",
+      "action": "Chooses the previous of Not decided, Reject and Approve (the next one, right to left)."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
+  "playwright": [
+    "const set = page.getByRole('group', { name: 'Changes to the spring price list' })",
+    "await set.getByRole('button', { name: 'Raise the price of 12 products' }).click()",
+    "await set.getByRole('radio', { name: 'Approve' }).check()",
+    "await set.getByRole('button', { name: 'Send decisions' }).click()",
+    "await expect(set.locator('[data-key=\"prices\"]')).toHaveAttribute('data-status', 'applied')"
+  ],
+  "example": "<ChangeSet\n  label=\"Changes to the spring price list\"\n  changes={changes}\n  ifOneFails=\"stops\"\n  onSend={(decisions) => send(decisions)}\n  testId=\"prices.changes\"\n/>",
+  "notes": [
+    "A change is `{ id, revision, title, target, effects, reversibility, risk, requestedBy?, dependsOn?, details?, status? }`: `{ id: 'email', revision: '2', title: 'Email 340 customers', target: 'Customers with an open order', effects: ['Each one gets the new prices.'], reversibility: 'permanent', risk: { level: 'high', reason: 'An email cannot be called back.' }, dependsOn: ['prices'] }`.",
+    "The server enforces who may approve and what runs. This component only shows changes and collects choices.",
+    "On the server, check who may approve, compare each `revision` with the stored one, check `dependsOn` again, and run the stored change, never one sent by the browser. Treat a decision that comes twice as one.",
+    "Change `revision` whenever anything a person reads in a change is different, its `details` included. A new revision takes the mark away.",
+    "`data-opened` means that the change was opened, not that anyone read it. Do not record it as proof.",
+    "Approve all marks waiting changes that were opened in full, have a standard risk, can be undone, and have what they need. It names what it leaves out.",
+    "A DiffView in `details` says by itself when lines are left out. For other content that is cut, set `isDetailsPartial`.",
+    "Pass `unknown` to `ifOneFails` if you are not sure what your server does.",
+    "Write `effects`, `risk` and `reversibility` from what your system knows, not from what the requester says."
+  ],
+  "principles": [
+    "P11",
+    "P16",
+    "P32"
+  ]
+}

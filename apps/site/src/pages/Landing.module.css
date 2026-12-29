@@ -1,0 +1,76 @@
+/* The sections of the front page between the first view and the Install band: a heading, its text, then what it is about.
+   Every headline of the page is in the body face, as the first view's is; the display face is the states' alone. */
+@layer app {
+  .page {
+    --headline: var(--font-weight-bold) clamp(1.625rem, 1.1rem + 2.1vi, 2.5rem) / 1.12 var(--font-body);
+  }
+
+  .section {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: var(--space-6);
+  }
+
+  /* The heading of the pair below it, and the caveat under that. */
+  .lead {
+    padding-block-end: var(--space-6);
+  }
+
+  .check {
+    margin: 0;
+    padding-block: var(--space-3) 0;
+    font: var(--type-body);
+  }
+
+  .check a {
+    color: inherit;
+  }
+
+  .head {
+    display: grid;
+    gap: var(--space-3) var(--space-7);
+    align-items: end;
+  }
+
+  .title {
+    margin: 0;
+    font: var(--headline);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .text p {
+    margin: 0;
+    font: var(--type-body);
+    font-size: var(--font-size-lg);
+  }
+
+  @media (min-width: 840px) {
+    .section {
+      gap: var(--space-6);
+      padding-block: var(--space-8);
+    }
+
+    .lead {
+      padding-block-end: var(--space-6);
+    }
+
+    .head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  /* The live list is narrower than the page, so its states stand near their controls; the heading takes the rest. */
+  @media (min-width: 1040px) {
+    .beside {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-7);
+    }
+
+    .beside .head {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+    }
+  }
+}

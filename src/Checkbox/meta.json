@@ -1,0 +1,89 @@
+{
+  "name": "Checkbox",
+  "family": "Form controls",
+  "exports": [
+    "Checkbox",
+    "CheckboxGroup"
+  ],
+  "summary": "On/off choices inside a form or a filter; CheckboxGroup for several with one label and one error.",
+  "aliases": ["tick box", "multiple choice"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "A form value that is on or off (\"I have read the terms\").",
+    "Filters where any number can be on (CheckboxGroup)."
+  ],
+  "whenNot": [
+    {
+      "use": "Switch",
+      "when": "A setting that acts at once"
+    },
+    {
+      "use": "RadioGroup",
+      "when": "Exactly one of several"
+    }
+  ],
+  "variants": {
+    "isIndeterminate": [
+      "true",
+      "false"
+    ],
+    "CheckboxGroup orientation": [
+      "vertical",
+      "horizontal"
+    ]
+  },
+  "dataState": [
+    "idle (the checkbox's root; React Aria's data-selected and data-indeterminate on the same root say checked and mixed, aria-checked says it to assistive tech)",
+    "error (the checkbox's root, while invalid)",
+    "disabled (the checkbox's root)",
+    "idle / error / disabled (CheckboxGroup root, following validation)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the checkbox's field (data-state, data-selected; data-key = value in a group) or the group wrapper (CheckboxGroup)"
+    },
+    {
+      "part": "option",
+      "element": "each Checkbox in a group (data-key)"
+    },
+    {
+      "part": "description",
+      "element": "a checkbox's description, under its label; it describes the checkbox (not part of its name)"
+    },
+    {
+      "part": "error",
+      "element": "the error in words (a group's, or a single checkbox's with errorMessage)"
+    }
+  ],
+  "roles": [
+    "checkbox",
+    "group"
+  ],
+  "a11y": [
+    "The label and its box are the 44 × 44 px target.",
+    "The label alone names the checkbox; its description and its error describe it (read after the name, never inside it).",
+    "Indeterminate is exposed as mixed.",
+    "Invalid is said in words under it and describes the checkbox, never only a red border.",
+    "A group has one visible label and one error; Form's summary links to it and focuses the first checkbox.",
+    "Read-only (isReadOnly) keeps the label at full contrast and draws the mark in ink with no fill, with a padlock by the label (a group's own label) and data-readonly on the root; disabled fades the whole control."
+  ],
+  "keyboard": [
+    {
+      "key": "Space",
+      "action": "Checks or clears the focused checkbox."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/",
+  "playwright": [
+    "await page.getByRole('checkbox', { name: 'Show resolved notes' }).check()",
+    "await expect(page.getByRole('checkbox', { name: 'Show resolved notes' })).toHaveAccessibleDescription('Kept for 30 days.')",
+    "await expect(page.getByTestId('notes.show-resolved')).toHaveAttribute('data-selected', 'true')"
+  ],
+  "example": "<Checkbox\n  isSelected={showResolved}\n  onChange={setShowResolved}\n  testId=\"notes.show-resolved\"\n>\n  Show resolved notes\n</Checkbox>",
+  "principles": [
+    "P27",
+    "P30"
+  ]
+}

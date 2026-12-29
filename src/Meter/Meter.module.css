@@ -1,0 +1,82 @@
+/* Meter: a 10 px bar, radius 3, the level in info (warning, danger past the thresholds) over
+   surface-raised; the number in mono beside it. The fill scales from the start edge (transform only). */
+@layer components {
+  .meter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    min-width: 0;
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-0-5) var(--space-3);
+  }
+
+  .label {
+    font: var(--type-label);
+    font-size: var(--font-size-sm);
+  }
+
+  .value {
+    color: var(--ink-muted);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track {
+    position: relative;
+    display: block;
+    height: var(--size-meter);
+    overflow: hidden;
+    border-radius: var(--meter-radius, 3px);
+    background: var(--surface-raised);
+    box-shadow: inset 0 0 0 var(--border-width-1) var(--border);
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0;
+    background: var(--info);
+    transform-origin: left center;
+    transition: transform var(--motion-state);
+  }
+
+  /* instant: a level that updates many times a second jumps to each value; a transition would trail behind it. */
+  .instant .fill {
+    transition: none;
+  }
+
+  .fill:dir(rtl) {
+    transform-origin: right center;
+  }
+
+  .warning .fill {
+    background: var(--warning);
+  }
+
+  .danger .fill {
+    background: var(--danger);
+  }
+
+  .warning .value,
+  .danger .value {
+    color: var(--ink);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .info .track,
+  .unknown .track {
+    background: var(--surface-raised);
+  }
+
+  @media (forced-colors: active) {
+    .fill {
+      background: var(--system-selected, Highlight);
+    }
+  }
+}

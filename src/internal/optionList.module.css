@@ -1,0 +1,157 @@
+/* The list of options Select and Combobox open: surface-overlay, border, radius-2, the overlay shadow (P71); options
+   44 px, the focused one on surface-raised, the chosen one with a bar on its start edge, a tint and a check. Arrives with
+   motion-enter (opacity and 4 px), leaves with motion-exit. */
+@layer components {
+  .popover {
+    min-width: var(--trigger-width);
+    max-width: calc(100vw - 2 * var(--space-4));
+    overflow: auto;
+    /* Scrolling a focused control into view leaves room for its ring, so the scroller never cuts it (2.4.13). */
+    scroll-padding-block: calc(var(--focus-width) + var(--focus-offset));
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface-overlay);
+    color: var(--ink);
+    box-shadow: var(--shadow-overlay);
+    outline: none;
+  }
+
+  /* A list that stands in a panel of its own, with no popover round it. */
+  .scroller {
+    overflow: auto;
+    scroll-padding-block: calc(var(--focus-width) + var(--focus-offset));
+  }
+
+  .popover[data-entering] {
+    animation: option-list-enter var(--motion-enter);
+  }
+
+  .popover[data-exiting] {
+    animation: option-list-enter var(--motion-exit) reverse forwards;
+  }
+
+  .list {
+    padding: var(--space-1);
+    outline: none;
+  }
+
+  /* Loading more: the bar stays at the top while the list scrolls. */
+  .list[data-refreshing]::before {
+    inset-block-start: 0;
+  }
+
+  .option {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-height: var(--size-target);
+    padding: var(--space-3) var(--space-2-5) var(--space-3) var(--space-1-5);
+    border-radius: var(--radius-control);
+    font: var(--font-weight-regular) var(--font-size-base)/var(--leading-snug) var(--font-body);
+    cursor: pointer;
+  }
+
+  .option[data-focused] {
+    background: var(--surface-raised);
+  }
+
+  .option[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  /* Chosen: the bar a selected row has. The tint alone is near the list's own ground in dark. */
+  .option[data-selected] {
+    background: var(--selected-soft);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .option[data-selected]::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--border-width-3);
+    border-start-start-radius: var(--radius-control);
+    border-end-start-radius: var(--radius-control);
+    background: var(--selected);
+  }
+
+  .option[data-disabled] {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  /* Refuses the press, and its words must still be read. */
+  .option[aria-disabled='true']:not([data-disabled]) {
+    color: var(--ink-muted);
+    cursor: default;
+  }
+
+  .end {
+    flex: none;
+    max-width: 50%;
+    margin-inline-start: auto;
+  }
+
+  .check {
+    display: inline-flex;
+    flex: none;
+    width: var(--size-icon-xs);
+    margin-top: var(--space-0-5);
+    color: var(--selected);
+  }
+
+  .words {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    min-width: 0;
+  }
+
+  .optionDescription {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  @keyframes option-list-enter {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--motion-travel)));
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* Focused: a ring, under the pointer too. */
+    .option[data-focused] {
+      outline: var(--focus-width) solid CanvasText;
+      outline-offset: calc(-1 * var(--focus-width));
+    }
+
+    .option[aria-disabled='true']:not([data-disabled]),
+    .option[aria-disabled='true']:not([data-disabled]) .optionDescription {
+      color: GrayText;
+    }
+
+    /* Chromium paints Canvas behind forced text, which hides HighlightText on it: the chosen option sets its own colours. */
+    .option[data-selected] {
+      forced-color-adjust: none;
+      background: var(--system-selected, Highlight);
+      color: var(--system-on-selected, HighlightText);
+    }
+
+    .option[data-selected][data-focused] {
+      outline-color: var(--system-on-selected, HighlightText);
+      outline-offset: calc(-1 * var(--focus-width) - var(--focus-offset));
+    }
+
+    .option[data-selected]::before {
+      content: none;
+    }
+
+    .option[data-selected] :is(.check, .optionDescription) {
+      color: inherit;
+    }
+  }
+}

@@ -1,0 +1,26 @@
+/* Cluster: a wrapping flex row; the gap comes from internal/gap.module.css. */
+@layer components {
+  .cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    /* No min-width: 0. Beside long text the row then stops at its widest item's longest word (a Button's label). */
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cluster[data-nowrap] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .cluster[data-justify='center'] { justify-content: center; }
+  .cluster[data-justify='end'] { justify-content: flex-end; }
+  .cluster[data-justify='between'] { justify-content: space-between; }
+  .cluster[data-align='start'] { align-items: flex-start; }
+  .cluster[data-align='end'] { align-items: flex-end; }
+  .cluster[data-align='baseline'] { align-items: baseline; }
+  .cluster[data-align='stretch'] { align-items: stretch; }
+}

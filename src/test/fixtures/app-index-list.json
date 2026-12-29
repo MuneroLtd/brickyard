@@ -1,0 +1,20 @@
+{
+  "components": [
+    {
+      "name": "SaveButton",
+      "measured": {
+        "rootRoles": [
+          "button"
+        ]
+      }
+    },
+    {
+      "name": "Panel",
+      "measured": {
+        "rootRoles": [
+          "generic"
+        ]
+      }
+    }
+  ]
+}

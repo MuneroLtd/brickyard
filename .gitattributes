@@ -1,0 +1,5 @@
+# export-ignore: paths `git archive` leaves out. The staging deploy (./ctl.sh deploy --target staging) sends the merged
+# commit's archive to the staging host, which builds the Dockerfile from it; these paths are never served and never
+# read by the build (each is excluded from the build context in .dockerignore too; scripts/staging-image.test.mjs
+# checks it).
+/.forgejo/** export-ignore

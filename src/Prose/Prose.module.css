@@ -1,0 +1,157 @@
+/* Prose: at most the prose measure wide; body text in the body face, headings in the display face with more space
+   above than below (they belong to what follows); lists indented, quotes on a 3 px accent rule, inline code on
+   surface-raised, code blocks and wide tables scrolling (Prose.tsx makes them focusable while they overflow), tables
+   with hairline rows, links underlined in accent.
+
+   Rhythm (P25, WCAG 1.4.8): the line height is --by-prose-leading and the space between blocks is at least half of it
+   in em, so a paragraph break (one line plus the gap) is never under 1.5 × the line spacing, whatever the theme's
+   --space-paragraph.
+
+   Components inside keep their own look. Brickyard's components carry `by-<Component>-<class>` class names, so every
+   rule for the HTML Prose styles is written as  .prose :where(:is(<elements>):not(<inside a by- element>))  : it
+   matches plain HTML (CMS or Markdown output) only, never an element that is, or is inside, a component, and its
+   specificity stays (0,1,0). Only the flow rules (.prose > *) touch a component, and only its block margins.
+   Prose.test.tsx checks every rule here against components rendered inside Prose. */
+@layer components {
+  .prose {
+    --by-prose-leading: 1.6;
+
+    max-width: var(--size-prose);
+    color: var(--ink);
+    font: var(--type-body);
+    line-height: var(--by-prose-leading);
+  }
+
+  .prose[data-size='lg'] {
+    font-size: var(--font-size-lg);
+  }
+
+  .prose > * {
+    margin-block: 0;
+  }
+
+  .prose > * + * {
+    margin-block-start: max(var(--space-paragraph), calc(var(--by-prose-leading) * 0.5em));
+  }
+
+  .prose :where(:is(h2, h3, h4):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)) {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-stretch: var(--type-display-l-stretch);
+    line-height: var(--leading-tight);
+  }
+
+  .prose > h2 {
+    margin-block-start: var(--space-7);
+    font-size: var(--font-size-xl);
+  }
+
+  .prose > h3 {
+    margin-block-start: var(--space-6);
+    font-size: var(--font-size-lg);
+  }
+
+  .prose > h4 {
+    margin-block-start: var(--space-5);
+    font-size: var(--font-size-base);
+  }
+
+  .prose > :is(h2, h3, h4):first-child {
+    margin-block-start: 0;
+  }
+
+  .prose > :is(h2, h3, h4) + * {
+    margin-block-start: var(--space-2);
+  }
+
+  .prose :where(:is(ul, ol):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)) {
+    padding-inline-start: 1.4em;
+  }
+
+  .prose :where(:is(li + li):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)) {
+    margin-block-start: var(--space-1);
+  }
+
+  .prose :where(:is(a):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-width-1);
+    text-underline-offset: var(--underline-offset);
+    border-radius: var(--radius-1);
+  }
+
+  .prose :where(:is(a, pre, table):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)):focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .prose :where(:is(blockquote):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)) {
+    padding-inline-start: var(--space-4);
+    border-inline-start: var(--border-width-3) solid var(--accent);
+    color: var(--ink-muted);
+  }
+
+  .prose :where(:is(:not(pre) > code):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)) {
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-1);
+    background: var(--surface-raised);
+    font-family: var(--font-mono);
+    font-variant-ligatures: no-contextual;
+    /* 0.9em of the text around it, never under the smallest text size; the same value as the Code component */
+    font-size: max(0.9em, var(--font-size-xs));
+  }
+
+  .prose :where(:is(pre):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)) {
+    overflow-x: auto;
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface-raised);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+    line-height: var(--by-prose-leading);
+    overflow-wrap: normal;
+  }
+
+  .prose :where(:is(hr):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)) {
+    height: 0;
+    margin-block: var(--space-7);
+    border: 0;
+    border-top: var(--border-width-1) solid var(--border);
+  }
+
+  .prose :where(:is(table):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    /* Room for the focus ring of a link in a cell: a scroll container clips at its padding box and P28 draws the ring
+       outside the link (width plus offset), so the padding holds it at the edges and scroll-padding stops a link that
+       Tab scrolls into view with its ring still past the edge (css-overflow-3; css-scroll-snap-1). */
+    padding: calc(var(--focus-width) + var(--focus-offset));
+    scroll-padding: calc(var(--focus-width) + var(--focus-offset));
+    border-collapse: collapse;
+    font-size: var(--font-size-md);
+    overflow-wrap: normal;
+  }
+
+  .prose :where(:is(th, td):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)) {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: var(--border-width-1) solid var(--border);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .prose :where(:is(th):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)) {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .prose :where(:is(strong):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)) {
+    font-weight: var(--font-weight-bold);
+  }
+
+  @media (forced-colors: active) {
+    .prose :where(:is(blockquote):not(.prose [class^='by-'], .prose [class*=' by-'], .prose [class^='by-'] *, .prose [class*=' by-'] *)) {
+      border-color: CanvasText;
+    }
+  }
+}

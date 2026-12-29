@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+.env*
+!.env.example
+.DS_Store
+apps/catalog/dist/
+test-results/
+playwright-report/
+.scratch/
+
+# ./ctl.sh publish --tag writes the apps publish receiver's record here for ./ctl.sh release --tag (never committed)
+.publish-record
+# ./ctl.sh visual: the commit under test, and what the run leaves as evidence
+.visual-run/
+visual-evidence/
+visual-build/
+
+# Notes for one machine, never committed
+CLAUDE.local.md

@@ -1,0 +1,156 @@
+/* AccessGrant: a card like ActionReview's. The two questions follow who asks and why; what the ticks add up to stands with
+   the buttons, on the warning tint when a risk is in it. Once granted, the lists say what it may do and what was refused. */
+@layer components {
+  .grant {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+    inline-size: 100%;
+    padding: var(--space-4-5);
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+
+  .grant:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .heading {
+    max-width: var(--size-measure);
+    margin: 0;
+    font: var(--type-label);
+    font-size: var(--font-size-lg);
+  }
+
+  .form,
+  .result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .result {
+    gap: var(--space-2);
+  }
+
+  .line,
+  .risk {
+    display: block;
+    font: var(--type-caption);
+  }
+
+  .risk {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1-5);
+    color: var(--warning);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .risk > svg {
+    flex: none;
+    margin-block-start: var(--space-0-5);
+  }
+
+  .line:first-child {
+    padding-block-start: var(--space-1);
+  }
+
+  /* Clear of the focus ring round the period's name. */
+  .openEnded {
+    display: block;
+    padding-block-start: var(--space-2);
+  }
+
+  .question {
+    margin: 0;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: var(--size-measure);
+    margin: 0;
+    padding-inline-start: 1.2em;
+  }
+
+  .items .line {
+    color: var(--ink-muted);
+  }
+
+  .foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-block-start: var(--space-3);
+    border-block-start: var(--border-width-1) solid var(--border);
+  }
+
+  .error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1-5);
+    max-width: var(--size-measure);
+    color: var(--danger);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Empty, it is there for assistive technology and takes no gap. */
+  .error:empty {
+    margin-block-end: calc(-1 * var(--space-3));
+  }
+
+  .error > svg {
+    flex: none;
+    margin-block-start: var(--space-1);
+  }
+
+  .room {
+    visibility: hidden;
+  }
+
+  .status {
+    margin: 0;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .ends,
+  .detail,
+  .effect {
+    max-width: var(--size-measure);
+    margin: 0;
+  }
+
+  .detail,
+  .effect {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .revoke {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .effect {
+    flex: 1 1 12rem; /* token-exempt: under this width the line goes below the button */
+    min-width: 0;
+  }
+}

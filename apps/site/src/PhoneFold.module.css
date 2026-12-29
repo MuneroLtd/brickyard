@@ -1,0 +1,37 @@
+/* PhoneFold.tsx: a Disclosure on a phone, its content alone from 600 px. The Disclosure's parts are found by its own
+   structure (root, head, panel, inner), so nothing here depends on its class names. */
+@layer app {
+  .fold {
+    min-width: 0;
+  }
+
+  /* The page's own column is the inset. */
+  .fold > * > :first-child {
+    padding-inline: 0;
+  }
+
+  .fold > * > :last-child > * {
+    padding: var(--space-2) 0 0;
+  }
+
+  @media (min-width: 600px) {
+    .fold > * {
+      border: 0;
+    }
+
+    .fold > * > :first-child {
+      display: none;
+    }
+
+    .fold > * > :last-child > * {
+      padding: 0;
+    }
+  }
+
+  /* Before hydration a phone shows the head alone, as it will once the Disclosure has closed. */
+  @media (max-width: 599.98px) and (scripting: enabled) {
+    .fold:not([data-ready]) > * > :last-child {
+      display: none;
+    }
+  }
+}

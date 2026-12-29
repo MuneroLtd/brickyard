@@ -1,0 +1,93 @@
+{
+  "name": "Compare",
+  "family": "Content",
+  "summary": "Two pictures at one size and shape, each with its label: side by side when there is room, stacked when not.",
+  "aliases": ["before and after", "side by side"],
+  "status": "stable",
+  "addedIn": "0.9.0",
+  "whenToUse": [
+    "A design against its result, a reference against a render, an old version against a new one: both whole frames visible at once.",
+    "Two pictures that must be the same size and shape to compare: one ratio, fit and ground for both.",
+    "A pair in a column or a sidebar: the layout follows the pair's own width, not the screen's."
+  ],
+  "whenNot": [
+    {
+      "use": "Figure",
+      "when": "One picture with its caption"
+    },
+    {
+      "use": "Grid",
+      "when": "Many pictures of like things (a gallery), with no pairing"
+    }
+  ],
+  "variants": {
+    "layout": [
+      "auto (default)",
+      "side",
+      "stacked"
+    ],
+    "ratio": [
+      "16/9 (default)",
+      "4/3",
+      "3/2",
+      "1/1",
+      "9/16"
+    ],
+    "fit": [
+      "contain (default)",
+      "cover"
+    ],
+    "ground": [
+      "surface (default)",
+      "light",
+      "dark",
+      "checker-light",
+      "checker-dark"
+    ]
+  },
+  "dataState": [
+    "idle"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "figure (data-layout side or stacked)"
+    },
+    {
+      "part": "before",
+      "element": "the first Figure; its parts before.media and before.caption (the label)"
+    },
+    {
+      "part": "after",
+      "element": "the second Figure; its parts after.media and after.caption (the label)"
+    },
+    {
+      "part": "caption",
+      "element": "the pair's figcaption, under both frames"
+    }
+  ],
+  "roles": [
+    "figure (the pair, named by its caption)",
+    "figure (each frame, named by its label)",
+    "img (each picture, named by its alt)"
+  ],
+  "a11y": [
+    "alt is required on both pictures, in the types (CompareImage), so a missing alt fails tsc: say what each picture shows.",
+    "Each label is its frame's figcaption, under the picture and never over it, so it names that frame and is never covered.",
+    "Both frames share one ratio, fit and ground, so they are the same size.",
+    "The order is the reading order in both layouts: the first picture, then the second, then the pair's caption.",
+    "Both whole pictures are always visible, and nothing needs a drag (2.5.7).",
+    "Put a score or verdict in the caption, in words."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByRole('img', { name: 'Render of shot 12' })).toBeVisible()",
+    "await expect(page.getByTestId('review.compare')).toHaveAttribute('data-layout', 'side')",
+    "await expect(page.getByTestId('review.compare.after.caption')).toHaveText('Render')"
+  ],
+  "example": "<Compare\n  before={{\n    src: '/shots/12/sketch.png',\n    alt: 'Sketch of shot 12',\n  }}\n  after={{\n    src: '/shots/12/render.png',\n    alt: 'Render of shot 12',\n  }}\n  beforeLabel=\"Sketch\"\n  afterLabel=\"Render\"\n  caption=\"Shot 12, the bay at sunrise.\"\n  testId=\"review.compare\"\n/>",
+  "principles": [
+    "P19",
+    "P32"
+  ]
+}

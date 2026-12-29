@@ -1,0 +1,141 @@
+{
+  "name": "@munero/brickyard",
+  "version": "0.19.0",
+  "description": "React components built to WCAG 2.2 AAA that tests and AI agents can read: React Aria behaviour, CSS Modules on semantic design tokens.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MuneroLtd/brickyard.git"
+  },
+  "homepage": "https://brickyard.munero.co.uk/",
+  "bugs": {
+    "url": "https://github.com/MuneroLtd/brickyard/issues"
+  },
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "src",
+    "agent-docs",
+    "themes",
+    "scripts/brickyard.mjs",
+    "scripts/theme-lib.mjs",
+    "index.json",
+    "llms.txt",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "docs/CONTRIBUTING.md",
+    "docs/INVENTORY.md",
+    "docs/OVERVIEW.md",
+    "docs/PRINCIPLES.md",
+    "docs/THEMING.md"
+  ],
+  "bin": {
+    "brickyard": "scripts/brickyard.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./index.json": "./index.json",
+    "./llms.txt": "./llms.txt",
+    "./agent-docs/*": "./agent-docs/*",
+    "./visual-audit": {
+      "types": "./dist/visual-audit/audit.d.ts",
+      "import": "./dist/visual-audit/audit.js"
+    },
+    "./*": {
+      "types": "./dist/types/*/index.d.ts",
+      "import": "./dist/*.js"
+    },
+    "./modules/*": null
+  },
+  "scripts": {
+    "tokens": "node scripts/gen-tokens.mjs",
+    "tokens:check": "node scripts/gen-tokens.mjs --check",
+    "contrast": "node scripts/check-contrast.mjs",
+    "index": "UPDATE_INDEX=1 vitest run src/index.test.tsx",
+    "index:check": "vitest run src/index.test.tsx",
+    "accessibility:check": "node scripts/accessibility.mjs check",
+    "accessibility:record": "node scripts/accessibility.mjs record",
+    "llms": "node scripts/gen-agent-docs.mjs && node scripts/gen-llms-txt.mjs",
+    "llms:check": "node scripts/gen-agent-docs.mjs --check && node scripts/gen-llms-txt.mjs --check",
+    "llms:check:built": "node scripts/gen-llms-txt.mjs --check --built",
+    "copy:check": "node scripts/check-copy.mjs",
+    "copy:check:built": "node scripts/check-copy.mjs --built",
+    "pages:check:built": "node scripts/check-component-pages.mjs",
+    "typecheck": "node scripts/side-by-side.mjs typecheck:src typecheck:catalog typecheck:site typecheck:visual typecheck:types",
+    "typecheck:src": "tsc -p tsconfig.json --noEmit",
+    "typecheck:visual": "tsc -p tests/visual/tsconfig.json --noEmit",
+    "typecheck:types": "tsc -p tests/types/tsconfig.json --noEmit",
+    "typecheck:catalog": "tsc -p apps/catalog/tsconfig.json --noEmit",
+    "typecheck:site": "tsc -p apps/site/tsconfig.json --noEmit",
+    "test": "if [ -n \"$TEST_SINCE\" ]; then node scripts/test-changed.mjs \"$TEST_SINCE\"; else vitest run; fi",
+    "test:changed": "node scripts/test-changed.mjs",
+    "build": "npm run tokens:check && npm run contrast && npm run css:check && npm run client:check && vite build && node scripts/check-use-client.mjs --built && node scripts/build-styles.mjs && tsc -p tsconfig.build.json && tsc -p tsconfig.audit.json && node scripts/check-visual-audit.mjs && node scripts/check-eslint-plugin.mjs",
+    "catalog:dev": "npm run dev -w apps/catalog",
+    "catalog:build": "npm run build -w apps/catalog",
+    "site:dev": "npm run dev -w apps/site",
+    "site:build": "npm run build -w apps/site",
+    "check": "npm run check:static && npm test && npm run check:build && npm run check:packed",
+    "check:release": "npm run check:static && npm run test:changed && npm run build && node scripts/side-by-side.mjs site:build catalog:build && node scripts/side-by-side.mjs next:check package:check copy:check:built llms:check:built pages:check:built",
+    "check:static": "npm run tokens:check && npm run contrast && npm run css:check && npm run client:check && node scripts/side-by-side.mjs index:check typecheck:src lint typecheck:catalog typecheck:site typecheck:visual copy:check llms:check typecheck:types",
+    "check:packed": "node scripts/side-by-side.mjs package:check next:check",
+    "package:check": "node scripts/check-package.mjs",
+    "next:check": "node scripts/check-next.mjs",
+    "check:build": "npm run build && node scripts/side-by-side.mjs site:build catalog:build && node scripts/side-by-side.mjs copy:check:built llms:check:built pages:check:built",
+    "client:check": "node scripts/check-use-client.mjs",
+    "css:check": "node scripts/check-css-tokens.mjs",
+    "consumer:check": "node scripts/check-consumer-lock.mjs",
+    "lint": "eslint src apps",
+    "test:visual": "playwright test -c tests/visual/playwright.config.ts",
+    "test:visual:docker": "sh scripts/visual-docker.sh"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@internationalized/date": "^3.12.4",
+    "react-aria-components": "1.22.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/jest-dom": "^6.10.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@typescript-eslint/utils": "^8.74.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "ajv": "^8.20.0",
+    "axe-core": "^4.10.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "jiti": "^2.7.0",
+    "jsdom": "^27.4.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "valibot": "1.6.0",
+    "vite": "^8.0.0",
+    "vite-plugin-lib-inject-css": "^2.2.2",
+    "vitest": "^4.1.12",
+    "zod": "4.6.7"
+  }
+}

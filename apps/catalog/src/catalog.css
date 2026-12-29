@@ -1,0 +1,715 @@
+/* The catalogue's own layout (app layer: it wins over components without specificity fights). Tokens only. */
+@layer app {
+  /* A control scrolled in from above stops with room for its focus ring. */
+  html {
+    scroll-padding-top: calc(var(--focus-width) + var(--focus-offset));
+  }
+
+  body {
+    background: var(--bg);
+  }
+
+  /* The catalogue's own code (test IDs, prop names in its notes), never a component's: this layer wins over
+     components, so an unscoped rule would restyle Code and Prose's inline code on every page that shows them. */
+  code:not([class^='by-'], [class*=' by-'], [class^='by-Prose-'] code, [class*=' by-Prose-'] code) {
+    font: 400 0.86em var(--font-mono);
+    font-variant-ligatures: no-contextual;
+  }
+
+  /* The catalogue's own pages and switches, under the site's bar. */
+  .switches,
+  .intro {
+    max-width: calc(var(--size-container) + 2 * var(--space-gutter));
+    margin: 0 auto var(--space-5);
+    padding-inline: var(--space-gutter);
+  }
+
+  .switches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .framed {
+    display: block;
+    width: 100%;
+    height: 44rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2);
+    background: var(--bg);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* --- layout --- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    max-width: calc(var(--size-container) + 2 * var(--space-gutter));
+    margin: 0 auto;
+    padding-inline: var(--space-gutter);
+  }
+
+  .side {
+    display: none;
+  }
+
+  .jump {
+    max-width: 420px;
+  }
+
+  @media (min-width: 1000px) {
+    .layout {
+      grid-template-columns: var(--size-grid-sm) minmax(0, 1fr);
+      column-gap: var(--space-7);
+    }
+
+    .side {
+      position: sticky;
+      top: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      align-self: start;
+      max-height: calc(100dvh - 2 * var(--space-4));
+      overflow: auto;
+      padding-inline-end: var(--space-2);
+    }
+
+    .jump {
+      display: none;
+    }
+  }
+
+  .count {
+    margin: 0;
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .side-group h2 {
+    margin: var(--space-3) 0 2px;
+    color: var(--ink-muted);
+    font: 600 0.72rem var(--font-mono);
+    font-variant-ligatures: no-contextual;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .side-group ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .side-group a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-1);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+
+  .side-group a:hover {
+    background: var(--surface-raised);
+    text-decoration: underline;
+  }
+
+  .side-group a:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  .main {
+    min-width: 0;
+    outline: none;
+  }
+
+  .family-h {
+    margin: 28px 0 var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 2px solid var(--ink);
+    font: var(--type-display-l);
+    font-stretch: var(--type-display-l-stretch);
+  }
+
+  .family:first-child .family-h {
+    margin-top: 0;
+  }
+
+  .none {
+    color: var(--ink-muted);
+  }
+
+  /* --- a component --- */
+  .component {
+    margin: 0 0 36px;
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  /* The room kept for examples not drawn yet, near the middle height of a drawn component's. */
+  .not-drawn {
+    min-height: 1600px;
+  }
+
+  .component-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .component-title h2 {
+    margin: 0;
+    font: var(--type-display-l);
+    font-stretch: var(--type-display-l-stretch);
+  }
+
+  .component-title h2 a {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--size-target);
+    min-height: var(--size-target);
+    color: var(--ink);
+    text-decoration-thickness: var(--border-width-1);
+    text-underline-offset: var(--underline-offset);
+  }
+
+  .component-title h2 a:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .from {
+    color: var(--ink-muted);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+  }
+
+  .lede {
+    max-width: 75ch;
+    margin: var(--space-2) 0 var(--space-3);
+    font-size: 1rem;
+  }
+
+  .when {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-2) var(--space-5);
+    margin-bottom: var(--space-4);
+  }
+
+  .when h3,
+  .facts h3,
+  .when ul {
+    margin: 0;
+    padding-inline-start: 1.2em;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  /* --- the stage --- */
+  .stage {
+    margin: 0 calc(-1 * var(--space-5));
+    padding: var(--space-5);
+    border-block: 1px solid var(--border);
+    background:
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--border) 70%, transparent) 1px, transparent 0) 0 0 / 18px 18px,
+      var(--bg);
+  }
+
+  .stage-inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: var(--space-4);
+    margin: 0 auto;
+    container-type: inline-size;
+  }
+
+  .stage-phone .stage-inner {
+    max-width: 390px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .cell.wide {
+    grid-column: 1 / -1;
+  }
+
+  .cell figcaption {
+    color: var(--ink-muted);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+  }
+
+  .cell-body {
+    min-width: 0;
+  }
+
+  /* --- details --- */
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: var(--space-4) var(--space-6);
+  }
+
+  .facts h3 {
+    margin-top: var(--space-3);
+  }
+
+  .facts h3:first-child {
+    margin-top: 0;
+  }
+
+  .ids {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+
+  .ids th,
+  .ids td {
+    padding: 6px 8px 6px 0;
+    border-bottom: 1px solid var(--border);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .ids thead th {
+    color: var(--ink-muted);
+    font: 600 0.78rem var(--font-body);
+  }
+
+  /* Part names wrap, or a long one such as widget.<id>.arrange.<move-up|move-down|...> on one line makes the table,
+     and the page, 690-790 px wide on a phone; but only where IdName (App.tsx) allows: after a dot, after a | between
+     alternatives, at a space. Each run between those points is kept whole, so "root" never breaks as "ro/ot". */
+  .ids tbody th {
+    font: 600 0.82rem var(--font-mono);
+    font-variant-ligatures: no-contextual;
+  }
+
+  .ids .nobreak {
+    white-space: nowrap;
+  }
+
+  /* Under 352 px two long part names do not fit side by side in the card, so each test ID goes under its part. The roles
+     App.tsx writes on the table keep it a table to a screen reader when its rows are not laid out as one. */
+  @media (max-width: 22rem) {
+    .ids,
+    .ids tbody,
+    .ids tr,
+    .ids th,
+    .ids td {
+      display: block;
+    }
+
+    .ids thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .ids tbody th {
+      padding: 8px 0 0;
+      border-bottom: 0;
+    }
+
+    .ids td {
+      padding: 2px 0 8px;
+    }
+  }
+
+  /* The data-testid on its own line; code inside a part's description stays inline in its sentence. */
+  .ids td > code {
+    display: block;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ids .el {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .variants {
+    margin: 0;
+  }
+
+  .variants > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--space-2);
+    padding: 3px 0;
+    font-size: 0.86rem;
+  }
+
+  .variants dt {
+    font: 600 0.82rem var(--font-mono);
+    font-variant-ligatures: no-contextual;
+  }
+
+  .variants dd {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .roles {
+    margin: 0;
+    color: var(--ink-muted);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+  }
+
+  /* --- demo helpers --- */
+  .demo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .demo-end {
+    justify-content: flex-end;
+  }
+
+  .demo-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .demo-stack > * {
+    max-width: 100%;
+  }
+
+  /* Avatar demos: each mark before its name with an 8 px gap; in a Card heading the app's own wrapper puts the mark in
+     its own box, centred against the name, so a long title wraps under the name and a link underlines the name only. */
+  .demo-avatar-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .demo-avatar-list > li,
+  .demo-avatar-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .demo-avatar-mark {
+    display: block;
+    flex: none;
+    line-height: 0;
+  }
+
+  .demo-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-3);
+  }
+
+  .demo-note {
+    margin: 0;
+  }
+
+  /* A section heading inside an app-page demo (StepList's long run: the "Steps" heading above the list). */
+  .demo-heading {
+    margin: var(--space-4) 0 var(--space-2);
+    font: var(--type-label);
+    font-stretch: var(--type-label-stretch);
+  }
+
+  .demo-caption {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .demo-surface,
+  .demo-panel {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2);
+    background: var(--surface);
+  }
+
+  .demo-panel {
+    max-width: 560px;
+  }
+
+  .demo-mock {
+    display: grid;
+    place-items: center;
+    padding: var(--space-5);
+    border-radius: var(--radius-2);
+    background: color-mix(in srgb, var(--scrim) 45%, transparent);
+  }
+
+  .demo-mock-dialog {
+    width: min(100%, 420px);
+    padding: var(--space-4) 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2);
+    background: var(--surface);
+  }
+
+  .demo-mock-dialog h3 {
+    margin: 0 0 var(--space-2);
+    font: var(--type-display-l);
+    font-stretch: var(--type-display-l-stretch);
+    font-size: 1.35rem;
+  }
+
+  .demo-mock-dialog p {
+    margin: 0 0 var(--space-3);
+  }
+
+  .demo-rail {
+    height: 280px;
+    max-width: 240px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2);
+  }
+
+  .demo-tabbar {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2);
+  }
+
+  .demo-brand {
+    font: var(--type-wordmark);
+    font-stretch: var(--type-wordmark-stretch);
+    color: var(--ink);
+  }
+
+  /* --- theme switcher, pages, showcase (0.2.0) --- */
+  .controls {
+    align-items: flex-end;
+  }
+
+  .pages ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pages a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-target);
+    padding: 0 var(--space-3);
+    border-bottom: var(--border-width-3) solid transparent;
+    color: var(--ink-muted);
+    font: var(--type-label);
+    text-decoration: none;
+  }
+
+  .pages a[aria-current='page'] {
+    border-bottom-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .pages a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .pages a:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .showcase {
+    padding-block: var(--space-section);
+    outline: none;
+  }
+
+  .demo-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--size-target);
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width-1) dashed var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: var(--type-label);
+    text-align: center;
+  }
+
+  .demo-icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: var(--space-2) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .demo-icons li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+  }
+
+  .demo-shell {
+    height: 30rem;
+    overflow: auto;
+    resize: horizontal;
+    max-width: 100%;
+  }
+
+  .demo-shell-bar {
+    padding: var(--space-3) var(--space-4);
+    font: var(--type-label);
+  }
+
+  .demo-h {
+    margin: 0;
+    font: var(--type-display-l);
+    font-stretch: var(--type-display-l-stretch);
+  }
+
+  .demo-nest {
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .demo-shell-narrow {
+    width: 22.5rem;
+    height: 22rem;
+    resize: none;
+  }
+
+  /* the single-state view (?state=): one state on the page's ground, a gutter round it */
+  .state-page {
+    padding: var(--space-5);
+  }
+
+  .demo-frame {
+    display: block;
+    width: 100%;
+    height: 30rem;
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--bg);
+  }
+
+  .demo-frame[data-narrow] {
+    width: min(22.5rem, 100%);
+  }
+
+  /* The app page's page action (sites.tsx): the line beside the action in AppShell's action bar, and under it in a
+     pinned Split side. The bar keeps one row (AppShell README): it is an inline-size container, so under 22rem, where
+     the line cannot share the row with the button, the app leaves the line out. */
+  .demo-bar-line,
+  .demo-side-line {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  @container (width < 22rem) {
+    .demo-bar-line {
+      display: none;
+    }
+  }
+
+  /* --- the stress page (?page=stress): plain frames that never clip, so a failure is the component's own --- */
+  .stress-h {
+    margin: 0 0 var(--space-4);
+    font: var(--type-display-l);
+    font-stretch: var(--type-display-l-stretch);
+  }
+
+  /* A frame narrower than a phone at every page width: container queries under 22rem, wrapping text previews. */
+  .stress-narrow {
+    width: 100%;
+    max-width: 20rem;
+  }
+
+  /* Boxes around KeyValue's figure column thresholds (figures.spec.ts). */
+  .stress-w19 {
+    max-width: 19rem;
+  }
+
+  .stress-w20 {
+    max-width: 20rem;
+  }
+
+  .stress-w22 {
+    max-width: 22rem;
+  }
+
+  .stress-surface {
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-2);
+    background: var(--surface);
+  }
+
+  .stress-rail {
+    display: flex;
+    block-size: 17.5rem;
+    max-inline-size: 15rem;
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-2);
+  }
+
+  .stress-tabbar {
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-2);
+  }
+
+  /* On a phone the controls wrap to three rows: a sticky header that tall would cover focused content (2.4.11). */
+}

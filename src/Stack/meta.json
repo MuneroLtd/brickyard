@@ -1,0 +1,88 @@
+{
+  "name": "Stack",
+  "family": "Layout",
+  "exports": [
+    "Stack"
+  ],
+  "summary": "Blocks one under another, with an even gap from the theme's spacing.",
+  "aliases": ["vertical stack", "flex column"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "The sections of a page, the fields of a form, the cards in a column.",
+    "A list of like things laid out as a column (`as=\"ul\"`)."
+  ],
+  "whenNot": [
+    {
+      "use": "Cluster",
+      "when": "Things side by side that wrap"
+    },
+    {
+      "use": "RowList",
+      "when": "A list of rows with dividers and actions"
+    }
+  ],
+  "variants": {
+    "gap": [
+      "none",
+      "px",
+      "0-5",
+      "1",
+      "1-5",
+      "2",
+      "2-5",
+      "3",
+      "4",
+      "4-5",
+      "5",
+      "6",
+      "7",
+      "8",
+      "gutter",
+      "section"
+    ],
+    "align": [
+      "stretch",
+      "start",
+      "center",
+      "end"
+    ],
+    "as": [
+      "div",
+      "section",
+      "ul",
+      "ol",
+      "header",
+      "footer",
+      "form"
+    ]
+  },
+  "dataState": [
+    "idle (data-gap and data-align describe it)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the column"
+    }
+  ],
+  "roles": [
+    "none",
+    "list (as ul/ol)",
+    "region (as section with label)"
+  ],
+  "a11y": [
+    "Layout only: DOM order is reading order (no reordering with CSS).",
+    "Give `label` when `as=\"section\"` so the region has a name."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('dashboard.body')).toBeVisible()"
+  ],
+  "example": "<Stack gap=\"4\" testId=\"dashboard.body\">\n  <Card title=\"Next delivery\">\n    <p>Thursday, before noon.</p>\n  </Card>\n  <Card title=\"This week\">\n    <p>Three orders to pack.</p>\n  </Card>\n</Stack>",
+  "looks": "Every Layout \u2192 Stack",
+  "principles": [
+    "P54",
+    "P55"
+  ]
+}

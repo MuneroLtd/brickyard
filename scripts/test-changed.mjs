@@ -1,0 +1,101 @@
+// test-changed.mjs [since]: runs the tests of what changed since a commit, by default the last published release before HEAD.
+// ./ctl.sh test (npm run check:release) and a pull request (npm test with TEST_SINCE) use it.
+//
+// `vitest --changed` is not used: the tests read many files as text (READMEs, meta.json, stylesheets), so
+// vitest.config.ts has to answer a change to one of those with the whole suite, and every release changes some.
+//
+// The last published release, not the last tag: a tag whose release failed was never published, and what failed there or
+// never ran has to stay in the selection. npm's list of versions says which were published; no answer stops the run.
+// With no published tag before HEAD, the history's first commit is the base: this history begins at a published release.
+//
+// What runs:
+//   - a changed test file, and every test beside a changed file: in src/<Name>/ or src/eslint/, or named after it
+//   - for a changed file that components share (src/internal, src/testing...), the tests of the components importing it
+//   - the short tests that hold the whole repository's text to its rules (ALWAYS)
+// More than half of all test files is refused, and said: that is the whole suite under another name.
+// src/index.test.tsx is left out: npm run index:check runs it on its own.
+import { execFileSync, spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import { isMain } from './is-main.mjs'
+
+export const ALWAYS = [
+  'scripts/changelog.test.mjs',
+  'scripts/component-css.test.mjs',
+  'scripts/index-schema.test.mjs',
+  'scripts/index-words.test.mjs',
+  'scripts/package-contents.test.mjs',
+  'scripts/package-json.test.mjs',
+  'src/eslint/noInternalClass.test.ts',
+  'apps/site/src/docs/build.test.ts',
+]
+/** The largest share of the test files one change may run. */
+const MOST = 0.5
+const INDEX = 'src/index.test.tsx'
+const isTest = (file) => /\.test\.(?:tsx?|mjs)$/.test(file)
+const stem = (file) => path.posix.basename(file).replace(/(?:\.module)?\.[^.]+$/, '')
+
+/**
+ * The test files to run. `files` is every tracked file, `changed` the changed ones, `read(file)` a file's text.
+ */
+export function select({ files, changed, read }) {
+  const tests = files.filter((file) => isTest(file) && /^(?:src|scripts|apps\/site\/src)\//.test(file))
+  const chosen = new Set(ALWAYS)
+  const inFolder = (folder) => tests.filter((t) => t.startsWith(`${folder}/`)).forEach((t) => chosen.add(t))
+  const component = (file) => /^src\/([A-Z][^/]*|eslint|formSchema)\//.exec(file)?.[1]
+  for (const file of changed) {
+    if (isTest(file)) chosen.add(file)
+    const own = component(file)
+    if (own !== undefined) {
+      inFolder(`src/${own}`)
+      // The usage code on the component's page is held to its example.
+      if (/(?:meta\.json|\.catalogue\.tsx)$/.test(file)) chosen.add('apps/site/src/usage.test.tsx')
+      continue
+    }
+    const dir = path.posix.dirname(file)
+    for (const t of tests) if (path.posix.dirname(t) === dir && path.posix.basename(t).startsWith(`${stem(file)}.`)) chosen.add(t)
+    if (/^src\/.+\.(?:tsx?|css)$/.test(file) && !isTest(file) && stem(file) !== 'index') {
+      const importsIt = new RegExp(`from '\\.\\.?/(?:[^']*/)?${stem(file)}(?:\\.module\\.css)?'`)
+      for (const f of files) {
+        const user = component(f)
+        if (user !== undefined && /\.tsx?$/.test(f) && !isTest(f) && !f.includes('.catalogue.') && importsIt.test(read(f))) inFolder(`src/${user}`)
+      }
+    }
+    if (file === 'ctl.sh' || file.startsWith('.forgejo/')) chosen.add('scripts/ctl.test.mjs')
+    if (/^(?:Dockerfile|\.dockerignore|\.gitattributes|deploy\/.*)$/.test(file)) chosen.add('scripts/staging-image.test.mjs')
+  }
+  chosen.delete(INDEX)
+  const known = new Set(tests)
+  return [...chosen].filter((t) => known.has(t)).sort()
+}
+
+/** The newest tag whose version is published. `tags` is newest first. */
+export const lastPublished = (tags, versions) => tags.find((tag) => versions.includes(tag.slice(1)))
+
+const published = () => JSON.parse(execFileSync('npm', ['view', '@munero/brickyard', 'versions', '--json', '--registry', 'https://registry.npmjs.org', '--@munero:registry=https://registry.npmjs.org'], { encoding: 'utf8' }))
+
+/** The first commit, or undefined in a shallow clone, whose oldest commit is not the first. */
+const firstCommit = () => (git('rev-parse', '--is-shallow-repository') === 'true' ? undefined : git('rev-list', '--max-parents=0', 'HEAD').split('\n').at(-1))
+
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+
+function main(since) {
+  const base = since || lastPublished(git('tag', '--list', 'v[0-9]*', '--sort=-v:refname', '--no-contains', 'HEAD').split('\n'), published()) || firstCommit()
+  if (!base) {
+    console.error('test-changed: no published release tag to compare with in a shallow clone. Fetch the whole history, or name a commit: node scripts/test-changed.mjs <commit>')
+    return 1
+  }
+  const lines = (text) => text.split('\n').filter(Boolean)
+  const files = lines(git('ls-files')).filter((file) => fs.existsSync(file))
+  const changed = lines(git('diff', '--name-only', base, 'HEAD'))
+  const chosen = select({ files, changed, read: (file) => fs.readFileSync(file, 'utf8') })
+  const all = files.filter(isTest).length
+  console.log(`test-changed: ${changed.length} files changed since ${base}; ${chosen.length} of ${all} test files run:\n  ${chosen.join('\n  ')}`)
+  if (chosen.length > all * MOST) {
+    console.error('test-changed: refused: that is nearly the whole suite. Name a nearer commit: node scripts/test-changed.mjs <commit>')
+    return 1
+  }
+  return spawnSync('npx', ['vitest', 'run', ...chosen], { stdio: 'inherit' }).status ?? 1
+}
+
+if (isMain(import.meta.url)) process.exit(main(process.argv[2]))

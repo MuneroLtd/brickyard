@@ -1,0 +1,214 @@
+/* Card: surface, a border in `border`, radius-2, flat (no shadow: a card sits in the page, P71); the header a bold 0.95rem
+   heading, an optional status right after it, and its mono sub-line and actions pushed to the end as one group, a
+   divider under it; the body padded 12/14 px; then ruled sections and a ruled footer of actions. The card is a size
+   container: its footer reads the card's own width, and what goes inside makes its own queries; the card itself is
+   fluid (min-width 0, so it shrinks in grids). */
+@layer components {
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    border: var(--card-border-width, var(--border-width-1)) solid var(--border);
+    border-radius: var(--card-radius, var(--radius-card));
+    background: var(--surface);
+    color: var(--ink);
+    container-type: inline-size;
+    /* As wide as if it were empty, so it takes its width from its parent. */
+    inline-size: 100%;
+  }
+
+  .media {
+    overflow: hidden;
+    border-radius: calc(var(--card-radius, var(--radius-card)) - var(--card-border-width, var(--border-width-1))) calc(var(--card-radius, var(--radius-card)) - var(--card-border-width, var(--border-width-1))) 0 0;
+    background: var(--surface-raised);
+  }
+
+  .media > :is(img, video, svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    min-height: var(--size-target);
+    padding: var(--space-1-5) var(--space-4);
+    border-bottom: var(--border-width-1) solid var(--border);
+  }
+
+  .header:last-child {
+    border-bottom: 0;
+  }
+
+  .title {
+    margin: 0;
+    font: var(--type-label);
+    font-size: var(--font-size-lg);
+  }
+
+  /* The status: right after the heading, outside it. A heading too long for the line takes its own line and the status
+     follows it. */
+  .status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  /* Sub and actions as one end group: pushed to the end of the header and wrapping together, so a wrapped header never
+     leaves the actions alone at the start of a line. */
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-1) var(--space-2);
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+
+  .sub {
+    color: var(--ink-muted);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    /* Never wider than the card: a long word in a button breaks instead. */
+    max-width: 100%;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2-5);
+    min-width: 0;
+    padding: var(--space-3) var(--space-4);
+    /* This box pads, so what is inside does not: RowList, Table, KeyValue and EmptyState read --content-inset. */
+    --content-inset: 0px;
+  }
+
+  /* No padding here, so the same components keep the card's inset themselves, under its title. */
+  .flush {
+    padding: 0;
+    --content-inset: var(--space-4);
+  }
+
+  /* Bare paragraphs in the body: no margin of their own (the reset's would add to the gap and to the bottom padding),
+     at most the reading measure, and exactly the paragraph gap apart, the body's gap plus this margin (WCAG 1.4.8). */
+  .body > :where(p:not([class])),
+  .section > :where(p:not([class])) {
+    margin: 0;
+    max-width: var(--size-measure);
+  }
+
+  .body > :where(p:not([class])) + :where(p:not([class])),
+  .section > :where(p:not([class])) + :where(p:not([class])) {
+    margin-top: calc(var(--space-paragraph) - var(--space-2-5));
+  }
+
+  /* A section (CardSection): a ruled part after the body, padded as the body is, whatever the card's padding, so a
+     ruled part reads as part of the same card; its title one heading level below the card's, in the card title's type.
+     Straight under a header with no body it drops its rule, since the header draws one (no double rule). */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2-5);
+    min-width: 0;
+    padding: var(--space-3) var(--space-4);
+    --content-inset: 0px;
+    border-top: var(--border-width-1) solid var(--border);
+  }
+
+  .sectionTitle {
+    margin: 0;
+    font: var(--type-label);
+  }
+
+  /* The footer: a top rule and the header's inline padding, holding a wrapping Cluster of actions. The row starts
+     start-aligned and wraps; once the card is 30rem wide (Brickyard's narrow rule, PageHeader's and AppBar's) it sits
+     end-aligned. justify-content acts per flex line, so a wrapped row stays start-aligned. A fullWidth Button fills
+     the whole row while the card is narrow (its own width: 100%) and keeps its natural width at 30rem and wider. */
+  .footer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--size-target);
+    padding: var(--space-2) var(--space-4);
+    border-top: var(--border-width-1) solid var(--border);
+  }
+
+  .header + .section,
+  .header + .footer,
+  .card > .section:first-child,
+  .card > .footer:first-child {
+    border-top: 0;
+  }
+
+  @container (min-width: 30rem) {
+    .footer > * {
+      justify-content: flex-end;
+    }
+
+    .card .footer > * > * {
+      width: auto;
+    }
+  }
+
+  /* Whole-card link: the title link's hit area stretches over the card (one link, no nested controls). */
+  .link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--border-control);
+    text-underline-offset: var(--underline-offset);
+    outline: none;
+  }
+
+  .link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-card);
+  }
+
+  .interactive {
+    cursor: pointer;
+    transition: background-color var(--motion-state);
+  }
+
+  @media (hover: hover) {
+    .interactive:has(.link[data-hovered]) {
+      border-color: var(--border-control);
+    }
+
+    .interactive:has(.link[data-hovered]) .link {
+      text-decoration: underline;
+      text-underline-offset: var(--underline-offset);
+    }
+  }
+
+  .interactive:has(.link[data-pressed]) {
+    background: var(--surface-raised);
+  }
+
+  .interactive:has(.link[data-focus-visible]) {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (forced-colors: active) {
+    .card {
+      border-color: CanvasText;
+    }
+  }
+}

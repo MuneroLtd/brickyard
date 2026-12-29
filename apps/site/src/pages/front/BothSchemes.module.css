@@ -1,0 +1,118 @@
+/* The window in two equal halves, light and dark, each on its own scheme's ground; what is in each keeps to the page's
+   columns. */
+@layer app {
+  .halves {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-block: var(--border-width-1) solid var(--border);
+  }
+
+  .halves > * {
+    display: grid;
+    min-width: 0;
+  }
+
+  .panel {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-5) var(--space-gutter);
+    background: var(--surface);
+  }
+
+  .name {
+    margin: 0;
+    font: var(--font-weight-bold) var(--font-size-xl) / var(--leading-snug) var(--font-body);
+  }
+
+  /* Each pair is drawn in the two colours it measures (apps/site/theme-contrast.ts, SHOWN). */
+  .pairs {
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+  }
+
+  .pair {
+    padding: var(--space-2-5) var(--space-3);
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-1);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .pair[data-pair='on-action'] {
+    background: var(--action);
+    color: var(--on-action);
+  }
+
+  .pair[data-pair='success'] {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  .pair[data-pair='danger'] {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .pair dt {
+    font: var(--type-label);
+  }
+
+  .pair dd {
+    margin: 0;
+    font: var(--font-weight-bold) var(--font-size-xl) / var(--leading-snug) var(--font-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    align-items: end;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  @media (min-width: 840px) {
+    .halves {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .panel {
+      gap: var(--space-6);
+      padding-block: var(--space-7);
+    }
+
+    .halves > :first-child .panel {
+      padding-inline: max(var(--space-gutter), (100cqi - var(--size-container)) / 2) var(--space-7);
+    }
+
+    .halves > :last-child .panel {
+      padding-inline: var(--space-7) max(var(--space-gutter), (100cqi - var(--size-container)) / 2);
+    }
+
+    .pair {
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .pair dd {
+      font-size: 1.75rem;
+    }
+
+    .wide {
+      display: block;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .pairs {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}

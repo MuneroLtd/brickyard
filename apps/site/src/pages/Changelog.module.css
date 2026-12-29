@@ -1,0 +1,20 @@
+/* A release's summary line on /changelog/: its components side by side, each a link and its Tag, wrapping
+   on a narrow screen with no bullets; or the "No component changed" line, in the prose's body face. */
+@layer app {
+  .components {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .components li {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .none {
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,0 +1,87 @@
+# Brickyard components
+
+Before you use one, read its file: `<Name>.md`. Import it from `@munero/brickyard/<Name>`.
+
+- AccessGrant: Experimental. Asks a person what an agent or a person may do, to what, and until when, and lets them take it back.
+- ActionReview: Experimental. Asks a person to approve or reject one action before it runs: what it does, to what, and whether it can be undone.
+- ActivityTrail: Experimental. Shows what people, agents and rules did, to what and when, with an Undo where one is possible.
+- AppBar: The bar across the top of an app or site: the brand, where you are, and the actions at the end.
+- AppNav: The app's main navigation: a rail on a wide screen, a tab bar on a phone, each item an icon with its label.
+- AppShell: The frame of an app's page: header, navigation, main part and an optional aside, arranged by the room there is.
+- Avatar: A small mark beside a name: its initials or its picture. Screen readers skip it and read the name.
+- Breadcrumbs: Experimental. The pages above this one, each a link, and this page's name.
+- BrickyardProvider: Wraps the whole app and sets its theme, light or dark, density, language, router and test mode.
+- Button: Runs an action. Given `href`, it goes somewhere instead and renders a link with the same look.
+- Card: One kind of content under a heading, with optional status, sections and actions. With `href`, the whole card is a link.
+- ChangeSet: Experimental. Reviews many proposed changes together: a person opens each one, marks it to approve or to reject, and sends the marks.
+- ChapterList: The chapters of a video, podcast or course in one strip, with the current one marked. Choosing one goes to it.
+- Checkbox: On/off choices inside a form or a filter; CheckboxGroup for several with one label and one error.
+- Cluster: Buttons, tags or links side by side, going on to the next line when space runs out.
+- Code: A piece of computer code inside a sentence or a label: a command, a file name, a setting or a value as typed.
+- Combobox: Experimental. One choice from a long list, found by typing: a text box that opens a list of matching options.
+- CommandPalette: Experimental. The app's actions in a dialog, found by typing, each with its keyboard shortcut.
+- Compare: Two pictures at one size and shape, each with its label: side by side when there is room, stacked when not.
+- Container: A centred column with the theme's maximum width and gutters. `text` keeps running text to a readable measure.
+- CopyButton: Experimental. Copies a text to the clipboard and says beside the button whether it worked.
+- DataTable: Experimental. A table whose rows can be sorted and selected.
+- DateTimeField: Experimental. A date and a time, or a date alone, typed or picked from a calendar, in a time zone that is always named.
+- Dialog: Asks for a decision or a short task before the page goes on.
+- DiffView: Experimental. What changed between two texts, line by line.
+- Disclosure: A section, a row or a short answer that folds open and shut in place. DisclosureGroup holds several.
+- Drawer: Detail beside a list: a 560 px panel at the end edge on a window of 1000 px or more, a sheet from the bottom below that.
+- EmptyState: Nothing to show yet, or it failed to load: what happened, why, and at most one action.
+- FieldGroup: Experimental. Several fields that answer one question, under one legend, with one error for what is wrong between them.
+- Figure: A picture, video or embed in a box of fixed shape, on a chosen ground, with an optional caption.
+- FileField: Experimental. Choose one file or several, with the limits said first and each upload's progress.
+- FilterBar: Experimental. The filters of a list: a panel to set them, a chip for each one set, and the number of results.
+- Form: Wraps fields. A failed submit lists every error with a link to its field, and server errors land on the right one.
+- Grid: Columns that fit the space: as many as a minimum width allows, or a grid of 4, 8 or 12.
+- Icon: One glyph from Brickyard's named set, in the colour of the text around it. Decorative unless given a label.
+- IconButton: A square 44 px button holding only an icon; its `label` (the accessible name) is required.
+- InlineEdit: Experimental. A text with an Edit button that turns it into a box where it stands, with Cancel and Save.
+- JsonView: Experimental. JSON data to read, folded and opened by press or by keys.
+- Kbd: A keyboard key, or a key combination, named in help text.
+- KeyValue: Facts about one thing as labels and values. With `size="figure"`, a few large numbers.
+- Keymap: The app's keyboard shortcuts from one table. They wait while a person types or an overlay is open.
+- Link: Text that goes somewhere; routes through the provider's router.
+- LoadMore: Experimental. The button at the foot of a list that loads the next page, with its failure and the words for the end of the list.
+- LogView: Experimental. The lines of a log as they come, to follow, pause and search.
+- MediaTile: One file in a grid: its preview, name and facts, with a download.
+- Menu: Experimental. A button that opens a list of actions or links, such as rename and delete.
+- Meter: A level within a known range, with its number beside the bar. Thresholds turn it to a warning or a danger.
+- Notice: A message box: a screen-level banner, a note or alert inside a panel, or a muted one-liner.
+- NumberField: A number with its unit beside it (read with the label) and its range said in words.
+- PageHeader: The top of a page: its one h1, a mono sub-line, the page's actions and, on a sub-page, the back link.
+- Pagination: Experimental. The numbered pages of a long list, and which one this is.
+- Popover: A small panel anchored to its button, holding a few controls, such as an account menu.
+- Progress: How far an operation has got, in words and on a bar: running, done or stopped part-way.
+- Prose: Long text written as plain HTML, such as an article or Markdown output, set at a comfortable reading width.
+- RadioGroup: One of several options: a list with explanations, or a segmented control for a few short choices.
+- RowList: Like things, one to a row: orders, notes, devices. A row can be a link and can hold actions.
+- RunView: Experimental. Shows work that runs by itself: where it stands, who started it, what it cost, and Pause, Stop and Try again.
+- SaveBar: Experimental. Says what is not saved on a page, with Save and Discard, and stays on screen without covering what is being edited.
+- ScheduleField: Experimental. A schedule that repeats, said back as a sentence, with its time zone and its next five runs.
+- SearchField: A search field inside a search landmark: Enter submits, Esc clears, a 44 px clear button.
+- SecretField: Experimental. A masked box for a password or a key, with a button that shows it.
+- Select: One choice from a list too long for a segmented RadioGroup: a button that opens a listbox of 44 px options.
+- Skeleton: The shape of content that is still loading, as still lines or blocks.
+- Slider: A value set along a track, with its label before it and the value and unit after it.
+- Split: A side part beside the main part, stacked when the main part would have less than half the width.
+- Stack: Blocks one under another, with an even gap from the theme's spacing.
+- StatusLine: What the last action did, in one line that stays until the next.
+- StepList: The steps of one run in order, each with its state in words, under a line that says which step it is on.
+- Switch: A setting that acts at once, with pending (no second press) and failed (reason announced) states.
+- Table: Records in rows and columns, to compare across them.
+- Tabs: Views of one thing that share a page, as buttons or as links with their own addresses.
+- Tag: A short fact in words: a square `chip` on a record, or a round `pill` for the state of the whole app.
+- TagGroup: Tags a person can remove, such as active filters.
+- TagInput: Experimental. Several short values of a person's own, each checked as it is added: addresses, labels, codes.
+- TextField: A labelled text box (or `multiline` textarea) with its hint and its error in words.
+- Theme: Gives part of a page its own theme, colour scheme or density. What is not set is inherited.
+- Toast: Experimental. A message in a corner about work that ended after the person moved on. It stays until it is closed.
+- ToggleGroup: A named row of buttons with one pressed: a view, a mode or a device, changed at once.
+- Tooltip: Experimental. A short extra note on a button or link, shown on keyboard focus and mouse hover.
+- Tree: Experimental. Items inside items: branches that open and close.
+- TypedConfirm: A typed-word confirmation for an action that must never happen in one click; the body and actions of a Dialog.
+- Widget: One panel of a dashboard, with its loading, empty and error states.
+- WidgetGrid: A dashboard its users can rearrange: they add, remove, move and resize widgets, by pointer or keyboard.

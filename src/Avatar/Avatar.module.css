@@ -1,0 +1,43 @@
+/* Avatar: chip height and square, the theme's control radius; ink-muted on surface-raised (held at 7:1 by npm run
+   contrast) with a hairline in border, which keeps the square's shape on a tinted row, under hover and in forced
+   colours (a border stays a system colour there); the label type. No margin: the gap after the mark belongs to the
+   slot or wrapper that holds it. The picture covers the initials once it has loaded and is hidden until then and
+   after an error, so a broken picture shows no broken-image icon. */
+@layer components {
+  .avatar {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--size-chip);
+    block-size: var(--size-chip);
+    overflow: hidden;
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--surface-raised);
+    color: var(--ink-muted);
+    font: var(--type-label);
+    line-height: 1;
+    vertical-align: middle;
+    user-select: none;
+  }
+
+  /* The initials never grow past half the mark, so they still fit at 200% text size. */
+  .initials {
+    font-size: min(1em, calc(var(--size-chip) / 2));
+    white-space: nowrap;
+  }
+
+  .image {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .avatar:not([data-state='idle']) > .image {
+    visibility: hidden;
+  }
+}

@@ -1,0 +1,91 @@
+/* Two screens, the larger one in the page's own theme. On a phone each keeps what shows it best and leaves out the rest. */
+@layer app {
+  .screens {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .screens > * {
+    min-width: 0;
+  }
+
+  .screen {
+    --content-inset: 0px;
+
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--ink);
+    font: var(--type-body);
+  }
+
+  .cafe .screen {
+    background: var(--bg);
+  }
+
+  .cafe .screen > button {
+    justify-self: start;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .name {
+    margin: 0;
+    font: var(--font-weight-bold) var(--font-size-lg) / var(--leading-snug) var(--font-body);
+  }
+
+  .film {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Not on a phone, where some of what it names is left out. */
+  .names {
+    display: none;
+    margin: var(--space-3) 0 0;
+    font: var(--type-body);
+  }
+
+  .names a {
+    color: inherit;
+  }
+
+  .wide {
+    display: none;
+    min-width: 0;
+  }
+
+  @media (min-width: 840px) {
+    .wide,
+    .names {
+      display: block;
+    }
+
+    .screen {
+      padding: var(--space-5);
+    }
+
+    .film {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+
+  @media (min-width: 1040px) {
+    .screens {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+  }
+}

@@ -1,0 +1,204 @@
+/* KeyValue: grid = two columns of a 0.78rem muted label over a 600 mono value, each cell
+   divided by `border` (columns={4}: four columns in a wide list, below); rows = label left, value right; under 22rem the label sits over the value, both at the start. One column on a narrow container.
+   figure = label over a large value, 2 to 4 columns by the list's width (below). */
+@layer components {
+  .list {
+    margin: 0;
+    container-type: inline-size;
+    /* As wide as if it were empty, so it takes its width from its parent. */
+    inline-size: 100%;
+    min-width: 0;
+    /* In a parent that takes its width from its content, a size container offers none: it offers this. */
+    contain-intrinsic-inline-size: min(var(--size-grid-md), 60vw);
+  }
+
+  .item {
+    min-width: 0;
+    padding: var(--space-2-5) var(--content-inset, var(--space-4));
+    border-bottom: var(--border-width-1) solid var(--border);
+  }
+
+  .label {
+    color: var(--ink-muted);
+    font-size: var(--font-size-xs);
+    line-height: 1.5;
+  }
+
+  .value {
+    margin: 0;
+    font: var(--font-weight-semibold) var(--font-size-md)/var(--leading-body) var(--font-mono);
+    font-variant-ligatures: no-contextual;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose .value {
+    font-family: var(--font-body);
+    font-size: var(--font-size-base);
+  }
+
+  .missing {
+    color: var(--ink-muted);
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-regular);
+    font-style: italic;
+  }
+
+  /* In a padded container the columns still stand apart: each item keeps the space after its words. */
+  .grid .item,
+  .figure .item {
+    padding-inline-end: max(var(--content-inset, var(--space-4)), var(--space-4));
+  }
+
+  /* grid: facts in two columns once the list is 22rem wide, one below; with columns={4}, four from 62.5rem; never more
+     columns than items (the capN class). The items query the dl (their nearest container; an element cannot query
+     itself), as figures do, so the column count and the dividers follow the list's own width in any parent and never
+     disagree. A flex row of items at a fixed share each, stretched to the row's height, lays out as a grid does. The
+     dividers follow the column count: every item has one except those on the last row. */
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .grid .item {
+    --kv-columns: 1;
+
+    display: flex;
+    flex: 0 0 calc(100% / var(--kv-columns));
+    flex-direction: column;
+    gap: var(--space-px);
+  }
+
+  .rows .item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-0-5) var(--space-3);
+  }
+
+  .rows .value {
+    text-align: end;
+  }
+
+  /* Narrow: label over value, both from the start edge. A long value wrapped onto its own line and pushed to the end
+     edge reads as ragged. */
+  /* One flex line (nowrap), so the line is as wide as the item and the label and value stretch to it. A wrapping
+     column takes its width from its widest child's min-content instead, and WebKit measures a long number in Arabic
+     text without the overflow-wrap: anywhere breaks, so the value spilled out of its row (1.4.10). */
+  @container (max-width: 22rem) {
+    .rows .item {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+    }
+
+    .rows .value {
+      text-align: start;
+    }
+  }
+
+  .item:last-child,
+  .grid .item:nth-last-child(2):nth-child(odd) {
+    border-bottom: 0;
+  }
+
+  /* One column: the item before the last keeps its divider (the two-column last-row rule above does not hold). */
+  @container (width < 22rem) {
+    .grid .item:nth-last-child(2):nth-child(odd) {
+      border-bottom: var(--border-width-1) solid var(--border);
+    }
+  }
+
+  @container (min-width: 22rem) {
+    .cap2 .item,
+    .cap3 .item,
+    .cap4 .item {
+      --kv-columns: 2;
+    }
+  }
+
+  @container (min-width: 62.5rem) {
+    .cap3 .item {
+      --kv-columns: 3;
+      border-bottom: 0;
+    }
+
+    .cap4 .item {
+      --kv-columns: 4;
+    }
+
+    .cap4 .item:nth-last-child(2):nth-child(odd) {
+      border-bottom: var(--border-width-1) solid var(--border);
+    }
+
+    .cap4 .item:nth-child(4n + 1):nth-last-child(-n + 4),
+    .cap4 .item:nth-child(4n + 1):nth-last-child(-n + 4) ~ .item {
+      border-bottom: 0;
+    }
+  }
+
+  /* figure: large figures for a dashboard or a landing page. Label above, the value in the data-xl role with tabular
+     figures. The columns follow the list's own width: the items query the dl (their nearest container), so the
+     figures lay out the same in any parent. One column under 20rem, two from 20rem, three from 30rem, four from 38rem
+     (each step is about 10rem a column including the item inset), and never more columns than items: the maxN class
+     caps it. Four items stay two by two until four fit in one row, so they never break three and one. A figure is
+     never broken between its digits: an item is at least as wide as its value (min-width: fit-content, the label's
+     own width left out by size containment), so a figure too wide for its column takes a row of its own instead. A value wider than the whole list still wraps (base.css
+     overflow-wrap: anywhere; WCAG 1.4.10). Each figure keeps the item inset every KeyValue item has (.item), so in a
+     flush panel the figures line up with rows and a default KeyValue beside them, and that inset is the space between
+     figures; no dividers, because the column count changes with the width. */
+  .figure {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .figure .item {
+    --kv-columns: 1;
+
+    display: flex;
+    flex: 0 0 calc(100% / var(--kv-columns));
+    flex-direction: column;
+    min-width: fit-content;
+    gap: var(--space-1);
+    border-bottom: 0;
+  }
+
+  .figure .value {
+    font: var(--type-data-xl);
+    font-variant-ligatures: no-contextual;
+    font-stretch: var(--type-data-xl-stretch);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .figure .label {
+    contain: inline-size;
+  }
+
+  .figure .missing {
+    font: italic var(--font-weight-regular) var(--font-size-md)/var(--leading-body) var(--font-body);
+  }
+
+  .max1 .item {
+    --kv-columns: 1;
+  }
+
+  @container (min-width: 20rem) {
+    .max2 .item,
+    .max3 .item,
+    .max4 .item {
+      --kv-columns: 2;
+    }
+  }
+
+  @container (min-width: 30rem) {
+    .max3 .item {
+      --kv-columns: 3;
+    }
+  }
+
+  @container (min-width: 38rem) {
+    .max4 .item {
+      --kv-columns: 4;
+    }
+  }
+}

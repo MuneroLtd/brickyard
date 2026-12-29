@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "declarationMap": false,
+    "outDir": "dist/visual-audit",
+    "rootDir": "tests/visual",
+    "types": []
+  },
+  "include": ["tests/visual/audit.ts"]
+}

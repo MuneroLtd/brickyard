@@ -1,0 +1,37 @@
+name: Something is broken
+description: A component looks wrong, behaves wrong or fails with assistive technology.
+labels: [bug]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      placeholder: Select
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Brickyard version
+      placeholder: 0.19.0
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and code
+      description: The shortest code that shows the fault, and what to press. Leave out private data; this page is public.
+      render: tsx
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happens, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Browser, system and screen reader
+      placeholder: Safari on iOS, VoiceOver on

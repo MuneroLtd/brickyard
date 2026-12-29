@@ -1,0 +1,150 @@
+/* Switch: a 40 × 24 track with a border-control edge on surface-raised and a 16 px
+   ink-muted thumb; on = selected track and an on-selected thumb travelled 16 px (transform, motion-state). The label is
+   semibold; the track and label together are the 44 px target, which ends with the words, and the native input
+   lies over the track, unseen (internal/pressInput.module.css). */
+@layer components {
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+  }
+
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    /* As wide as the track and the words, not the column: blank space beside them is not the switch. */
+    align-self: flex-start;
+    gap: var(--space-2);
+    max-width: 100%;
+    min-height: var(--size-target);
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .track {
+    position: relative;
+    flex: none;
+    width: var(--switch-track-width, 40px);
+    height: var(--switch-track-height, 24px);
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-pill);
+    background: var(--surface-raised);
+  }
+
+  .thumb {
+    position: absolute;
+    top: var(--switch-thumb-inset, 3px);
+    inset-inline-start: var(--switch-thumb-inset, 3px);
+    width: var(--switch-thumb-size, 16px);
+    height: var(--switch-thumb-size, 16px);
+    border-radius: 50%;
+    background: var(--ink-muted);
+    transition: transform var(--motion-state);
+  }
+
+  .on {
+    border-color: var(--selected);
+    background: var(--selected);
+  }
+
+  .on .thumb {
+    background: var(--on-selected);
+    transform: translateX(var(--switch-thumb-travel, 16px));
+  }
+
+  .on .thumb:dir(rtl) {
+    transform: translateX(calc(-1 * var(--switch-thumb-travel, 16px)));
+  }
+
+  /* Beside the track, so a word wider than the rest of the row breaks instead of passing it.
+     One border more than the rest: a browser that rounds the widths would break the longest word otherwise. */
+  .label {
+    max-width: calc(100% - var(--switch-track-width, 40px) - var(--space-2) + var(--border-width-1));
+    font: var(--type-label);
+    font-size: var(--font-size-sm);
+  }
+
+  .switch[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .switch[data-disabled] {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  /* Read-only (never while pending): the fill goes and the thumb stays, solid in ink when on and a ring when off. */
+  .wrap[data-readonly] .switch {
+    cursor: default;
+  }
+
+  .wrap[data-readonly] .track {
+    border-color: var(--border-control);
+    background: var(--surface-raised);
+  }
+
+  .wrap[data-readonly] .thumb {
+    border: var(--border-width-2) solid var(--ink-muted);
+    background: transparent;
+  }
+
+  .wrap[data-readonly] .on .thumb {
+    border-color: var(--ink);
+    background: var(--ink);
+  }
+
+  /* Pending keeps full contrast (1.4.6); the words "Saving…" say it is busy, and the cursor says it will not act. */
+  .wrap[data-state='pending'] .switch {
+    cursor: progress;
+  }
+
+  .notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+  }
+
+  .description {
+    max-width: var(--size-measure);
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1-5);
+    color: var(--danger);
+    font: var(--type-caption);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .errorText {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--space-1-5);
+  }
+
+  @media (forced-colors: active) {
+    .on {
+      border-color: var(--system-selected, Highlight);
+      background: var(--system-selected, Highlight);
+    }
+
+    .thumb {
+      background: CanvasText;
+    }
+
+    .on .thumb {
+      background: var(--system-on-selected, HighlightText);
+    }
+
+    .wrap[data-readonly] .on .thumb {
+      background: CanvasText;
+    }
+  }
+}

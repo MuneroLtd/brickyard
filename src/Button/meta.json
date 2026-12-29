@@ -1,0 +1,114 @@
+{
+  "name": "Button",
+  "family": "Actions",
+  "summary": "Runs an action. Given `href`, it goes somewhere instead and renders a link with the same look.",
+  "aliases": ["call to action", "submit button"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "An action on this page: Save note, Delete file, Ask.",
+    "With `href`: a call to action that navigates (\"Open review\") and should look like a button.",
+    "With `href` and `download`: a file to save rather than open (a brand kit's logo PNG, an export); `download` takes a suggested file name.",
+    "With `detail` and `iconEnd`: a disclosure trigger that shows the thing it opens, as a workspace or project switcher does (picture, name, kind, chevron; AppBar README).",
+    "With `lineClamp={1}`: text the app does not write, such as a person's name on the button that opens their account menu.",
+    "With `disabledReason`: an action that cannot act yet and must say why (\"Waits for Finance to approve: 2 of 3 approvals so far.\"). It keeps its tab stop and refuses the press; the reason is a line under the row."
+  ],
+  "whenNot": [
+    {
+      "use": "Link",
+      "when": "Text that goes somewhere inside a sentence or a list"
+    },
+    {
+      "use": "IconButton",
+      "when": "The control holds only an icon"
+    },
+    {
+      "use": "Switch",
+      "when": "A setting that acts at once"
+    },
+    {
+      "use": "RadioGroup (segmented)",
+      "when": "One choice of a few"
+    }
+  ],
+  "variants": {
+    "variant": [
+      "primary",
+      "secondary",
+      "danger",
+      "quiet"
+    ],
+    "size": [
+      "md",
+      "sm"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "pending",
+    "disabled"
+  ],
+  "states": {
+    "pending": "`isPending`: keeps focus, refuses a second press, `aria-disabled=\"true\"`, in its own colours with a turning ring (on the icon's place, or before the label), at the same width; the ring stands still under reduced motion. Change the label to say what is happening (\"Saving note…\"). Pending wins over `disabledReason`: the reason is not shown while pending, so an app that sets both sees the row lose the line's height while pending and get it back if the action fails.",
+    "disabled": "With `disabledReason`: `aria-disabled=\"true\"`, keeps its tab stop, refuses a click, a tap, Enter, Space and a form submit (a `type=\"submit\"` button renders `type=\"button\"`), and runs none of its press handlers. The reason is part `reason`, a line of its own under the row in the buttons' order (it takes the row's justification: it starts at a start-aligned row's start and ends at an end-aligned row's end), capped at the reading measure, in muted ink at AAA, and its id joins the caller's `aria-describedby`. The button is never faded as a whole: its fill and border carry the dimming, its label stays at AAA, its focus ring paints at full strength, and hover changes nothing. A refused press points at the reason: the line gains \"Not yet:\" in body ink, semibold (`data-attention` on the part), and the same words go to a polite live region, until the reason is met. `onRefusedPress` replaces that answer. With `href`, it renders React Aria's `<span role=\"link\" aria-disabled=\"true\">` in the tab order, with no href, so it cannot be followed until the reason is met; when the reason comes or goes on a focused link, focus moves to the element that replaces it (2.4.3). Plain `isDisabled` (out of the tab order, dimmed as a whole) is for a control whose reason is already on screen; prefer `disabledReason` (P12)."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "`button` (`a` with href; `span` role link with href and disabledReason)"
+    },
+    {
+      "part": "detail",
+      "element": "the qualifier after the label (detail prop)"
+    },
+    {
+      "part": "icon-end",
+      "element": "the trailing icon (iconEnd prop), aria-hidden"
+    },
+    {
+      "part": "reason",
+      "element": "the line saying why it cannot act yet (disabledReason prop), after the button; `data-attention` after a refused press"
+    }
+  ],
+  "roles": [
+    "button",
+    "link"
+  ],
+  "a11y": [
+    "Named by its label: a verb that says what happens; never a bare \"OK\". One primary per panel.",
+    "44 × 44 px minimum target (2.5.5); the focus ring is 2 px, 2 px away, in Munero (2.4.13).",
+    "danger is outlined and never the primary; the safe choice sits beside it.",
+    "Pressed scale animates transform only; 1 ms under reduced motion and in test mode.",
+    "`icon` and `iconEnd` are decorative (`iconEnd` is aria-hidden); `detail` is part of the accessible name after a comma (\"Harbour, Project\"), and stays in it when it is hidden visually in a container under 30rem.",
+    "Label and detail wrap between words rather than truncate, and the label gives way first when room is short. Beside long text a button is never narrower than its longest word. A word of more than 20 characters may break inside the button, so it never widens the page (1.4.10).",
+    "`lineClamp={1}` cuts the label with an ellipsis on screen only: the accessible name keeps every word. Nothing on the button itself shows the rest, by pointer, touch or keyboard, so what it opens must (a Popover's `title`). Not for an action's own words, which wrap.",
+    "`disabledReason` is the description (`aria-describedby`, after the caller's ids); the reason line is read after its button and kept at AAA contrast, as is the refused label (WCAG 1.4.6 exempts an inactive control, not a focusable one whose label is read, nor its reason).",
+    "Where a row can refuse more than one button, start each reason with its action's name (\"Export PDF waits for the charts to finish rendering.\", \"Publish waits for Finance to approve.\"): every reason sits under the whole row, so on a narrow screen its nearest button may be another one."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "Presses it; with href, follows the link."
+    },
+    {
+      "key": "Space",
+      "action": "Presses it (a button without href)."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+  "playwright": [
+    "await page.getByRole('button', { name: 'Save note' }).click()",
+    "await expect(page.getByTestId('review.note-box.save')).toHaveAttribute('data-state', 'idle')",
+    "await expect(page.getByRole('button', { name: 'Harbour, Project' })).toHaveAttribute('aria-expanded', 'false')",
+    "await expect(page.getByRole('button', { name: 'Publish report' })).toHaveAttribute('aria-disabled', 'true')",
+    "await expect(page.getByTestId('report.actions.publish.reason')).toHaveText('Waits for Finance to approve: 2 of 3 approvals so far.')"
+  ],
+  "example": "<Button\n  variant=\"primary\"\n  testId=\"review.note-box.save\"\n  onPress={save}\n>\n  Save note\n</Button>",
+  "principles": [
+    "P8",
+    "P11",
+    "P12",
+    "P27",
+    "P28"
+  ]
+}

@@ -1,0 +1,19 @@
+#!/bin/bash
+# Refuses a push that would publish a secret or something internal (scripts/check-public.mjs). For maintainers: turn it
+# on with `git config core.hooksPath .githooks` and name the word list in INTERNAL_WORDS_FILE or in
+# `git config brickyard.internalWords <file>`. A missing list refuses the push.
+set -euo pipefail
+INTERNAL_WORDS_FILE="${INTERNAL_WORDS_FILE:-$(git config --path brickyard.internalWords || true)}"
+export INTERNAL_WORDS_FILE
+zero=0000000000000000000000000000000000000000
+while read -r _ sha ref have; do
+  [ "$sha" != "$zero" ] || continue
+  [ "$(git rev-parse "$sha^{commit}")" = "$(git rev-parse HEAD)" ] || { echo "pre-push: check out what you push, $ref" >&2; exit 1; }
+  range=(--all)
+  if [ "$have" != "$zero" ] && git cat-file -e "$have^{commit}" 2>/dev/null; then range=(--since "$have"); fi
+  case "$ref" in
+    refs/tags/*) name=(--tag "${ref#refs/tags/}") ;;
+    *) name=(--branch "${ref#refs/heads/}") ;;
+  esac
+  node scripts/check-public.mjs "${range[@]}" "${name[@]}"
+done

@@ -1,0 +1,86 @@
+{
+  "name": "Tooltip",
+  "family": "Overlays",
+  "summary": "A short extra note on a button or link, shown on keyboard focus and mouse hover.",
+  "aliases": ["hover card", "info tip", "hint"],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "A short extra on a control people can already use without it: when it last ran, a keyboard shortcut.",
+    "On a Button, an IconButton or a Link: something that takes focus."
+  ],
+  "whenNot": [
+    {
+      "use": "text on the page",
+      "when": "Anything people need to know. A finger never opens a tooltip"
+    },
+    {
+      "use": "the field's `description`",
+      "when": "How to fill in a field"
+    },
+    {
+      "use": "Button with `disabledReason`",
+      "when": "Why a button cannot act yet"
+    },
+    {
+      "use": "Popover",
+      "when": "A link, a control, or more than a sentence"
+    }
+  ],
+  "variants": {
+    "placement": [
+      "top (default)",
+      "bottom",
+      "start",
+      "end",
+      "…"
+    ]
+  },
+  "dataState": [
+    "idle"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "`role=\"tooltip\"`, while open"
+    }
+  ],
+  "roles": [
+    "tooltip"
+  ],
+  "a11y": [
+    "The trigger keeps its own name. The note is its description, whether the tooltip is open or not, so a screen reader has it on a touch screen too.",
+    "It stays while focus or the pointer is on the trigger, or the pointer is on the note (1.4.13). It is never timed.",
+    "Escape closes the note alone. The dialog around it, or the page's own Escape, waits for the next press."
+  ],
+  "keyboard": [
+    {
+      "key": "Tab",
+      "action": "Reaching the trigger opens the note; leaving it closes the note."
+    },
+    {
+      "key": "Escape",
+      "action": "Closes the note; focus stays on the trigger."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/",
+  "playwright": [
+    "await page.getByRole('button', { name: 'Export' }).focus()",
+    "await expect(page.getByRole('tooltip')).toHaveText('Runs every night at 02:00 too.')",
+    "await page.keyboard.press('Escape')",
+    "await expect(page.getByRole('tooltip')).toHaveCount(0)",
+    "await expect(page.getByRole('button', { name: 'Export' })).toHaveAccessibleDescription('Runs every night at 02:00 too.')"
+  ],
+  "example": "<Tooltip\n  trigger={\n    <IconButton\n      label=\"Export\"\n      icon={<Icon name=\"download\" />}\n    />\n  }\n  text=\"Runs every night at 02:00 too.\"\n  testId=\"reports.export-note\"\n/>",
+  "notes": [
+    "On a touch screen the note never shows. Put the same words on the page the button leads to, in a `description`, or in the text beside the button.",
+    "An IconButton's `label` stays its name: a tooltip adds to it and never replaces it. A button people cannot name from its icon needs words, so use a Button.",
+    "The mouse rests on the trigger for half a second before the note opens, so a pointer passing over opens nothing.",
+    "A button with `isDisabled` takes no focus, so its tooltip never opens."
+  ],
+  "principles": [
+    "P30",
+    "P32",
+    "P40"
+  ]
+}

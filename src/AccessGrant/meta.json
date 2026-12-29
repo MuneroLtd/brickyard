@@ -1,0 +1,182 @@
+{
+  "name": "AccessGrant",
+  "family": "Feedback",
+  "summary": "Asks a person what an agent or a person may do, to what, and until when, and lets them take it back.",
+  "aliases": [
+    "permission request",
+    "consent screen",
+    "authorize",
+    "access request",
+    "revoke access"
+  ],
+  "status": "experimental",
+  "addedIn": "0.14.1",
+  "whenToUse": [
+    "An agent, an app or a person asks for access, and a person decides which parts of it to allow.",
+    "Access that was granted is shown, and can be taken back."
+  ],
+  "whenNot": [
+    {
+      "use": "ActionReview",
+      "when": "One action waits for approval, not access that lasts"
+    },
+    {
+      "use": "ChangeSet",
+      "when": "Several changes are proposed and each needs a decision"
+    },
+    {
+      "use": "Switch",
+      "when": "A person changes a setting of their own and nobody asks for anything"
+    }
+  ],
+  "variants": {},
+  "dataState": [
+    "idle",
+    "pending",
+    "error",
+    "disabled"
+  ],
+  "states": {
+    "pending": "A choice is being sent.",
+    "error": "A choice was not taken: `error` says which and why.",
+    "disabled": "It was denied, has expired or was revoked: nothing is left to decide."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "the request or the grant, a group named by its heading, with `data-status` (waiting, granted, denied, expired, revoked)"
+    },
+    {
+      "part": "requested-by",
+      "element": "who asks, and the word for its kind"
+    },
+    {
+      "part": "reason",
+      "element": "why, from `reason`"
+    },
+    {
+      "part": "permissions",
+      "element": "holds the question of what is allowed"
+    },
+    {
+      "part": "permission",
+      "element": "the checkboxes, a group"
+    },
+    {
+      "part": "period",
+      "element": "the choice of until when, a radio group"
+    },
+    {
+      "part": "high-risk-count",
+      "element": "how many of the ticked permissions are a high risk, or not known"
+    },
+    {
+      "part": "deny",
+      "element": "the Deny button"
+    },
+    {
+      "part": "grant",
+      "element": "the Grant button"
+    },
+    {
+      "part": "granted",
+      "element": "what it may do, and what was not granted"
+    },
+    {
+      "part": "status",
+      "element": "the words for where it stands"
+    },
+    {
+      "part": "ends",
+      "element": "when it ends"
+    },
+    {
+      "part": "status-detail",
+      "element": "the line under it, from `statusDetail`"
+    },
+    {
+      "part": "revoke",
+      "element": "the Revoke button"
+    },
+    {
+      "part": "revoke-effect",
+      "element": "what revoking does, from `revokeEffect`"
+    },
+    {
+      "part": "error",
+      "element": "the live region that says a choice was not taken, and why"
+    },
+    {
+      "part": "announced",
+      "element": "the polite live region: the newest status"
+    }
+  ],
+  "roles": [
+    "group",
+    "heading",
+    "checkbox",
+    "radiogroup",
+    "radio",
+    "button",
+    "status",
+    "alert"
+  ],
+  "a11y": [
+    "A high risk is in the checkbox's name, with its reason under it, an icon and a colour (WCAG 1.4.1).",
+    "Grant with a question open is refused: what is missing is said beside it, and focus goes to the first open question (WCAG 3.3.1).",
+    "After a decision, focus moves to the grant itself, never to Revoke (WCAG 2.4.3).",
+    "A decision is announced politely; a choice that was not taken is announced at once (WCAG 4.1.3)."
+  ],
+  "keyboard": [
+    {
+      "key": "Tab",
+      "action": "Moves through the checkboxes, the period, Deny and Grant; or to Revoke."
+    },
+    {
+      "key": "Space",
+      "action": "Ticks a permission, chooses the focused period, or presses the focused button."
+    },
+    {
+      "key": "ArrowDown",
+      "action": "Chooses the next period."
+    },
+    {
+      "key": "ArrowRight",
+      "action": "Chooses the next period (the previous one, right to left)."
+    },
+    {
+      "key": "ArrowUp",
+      "action": "Chooses the previous period."
+    },
+    {
+      "key": "ArrowLeft",
+      "action": "Chooses the previous period (the next one, right to left)."
+    },
+    {
+      "key": "Enter",
+      "action": "Presses the focused button."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/",
+  "playwright": [
+    "const access = page.getByRole('group', { name: 'Refund helper asks for access' })",
+    "await access.getByRole('checkbox', { name: 'Read orders' }).check()",
+    "await access.getByRole('radio', { name: 'For 1 hour' }).check()",
+    "await access.getByRole('button', { name: 'Grant' }).click()",
+    "await expect(access).toHaveAttribute('data-status', 'granted')"
+  ],
+  "example": "<AccessGrant\n  requestedBy={{\n    kind: 'agent',\n    name: 'Refund helper',\n    onBehalfOf: 'Mira Novak',\n  }}\n  reason=\"To refund late parcels\"\n  permissions={[\n    {\n      id: 'read',\n      label: 'Read orders',\n      target: 'All orders',\n      risk: { level: 'standard' },\n    },\n    {\n      id: 'refund',\n      label: 'Refund orders',\n      target: 'Orders under £50',\n      risk: {\n        level: 'high',\n        reason: 'Money leaves the account.'\n      },\n    },\n  ]}\n  periods={[\n    { id: 'hour', label: 'For 1 hour' },\n    {\n      id: 'open',\n      label: 'Until I remove it',\n      isOpenEnded: true,\n    },\n  ]}\n  timeZone=\"Europe/London\"\n  revokeEffect={\n    'It ends at once. Past refunds stay.'\n  }\n  onGrant={({ permissions, period }) =>\n    grant(permissions, period)\n  }\n  onDeny={() => deny()}\n  onRevoke={() => revoke()}\n  testId=\"orders.access\"\n/>",
+  "notes": [
+    "The server enforces the grant. This component only asks and shows: the server checks each permission on every call and refuses a grant wider than what was asked for.",
+    "The server sets the end and ends the access. `endsAt` shows what it set; an end that has passed is not Expired until you set `status`.",
+    "Nothing is chosen at the start and no prop can choose. There is no button that allows everything.",
+    "Say in `revokeEffect` how soon access stops and what stays.",
+    "When a permission's words or its risk change, its tick is cleared, because the person agreed to the old words.",
+    "Set `granted` to what the server granted, not to what was ticked."
+  ],
+  "principles": [
+    "P11",
+    "P16",
+    "P32"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "name": "Avatar",
+  "family": "Labels",
+  "summary": "A small mark beside a name: its initials or its picture. Screen readers skip it and read the name.",
+  "aliases": ["profile picture", "user picture"],
+  "status": "stable",
+  "addedIn": "0.12.0",
+  "whenToUse": [
+    "Before the name of a person, team, place or supplier, to help the eye find it in a list or a heading.",
+    "In a RowList: pass it to Row's `start` slot, which holds it before the title and meta, centred against both, so a wrapped name and the meta line stay under the name.",
+    "In a Card heading: put it inside `title` in your own wrapper, a flex row with an 8 px gap (`gap: var(--space-2)`), the Avatar in its own box before the name, so a long title wraps under the name and a whole-card link underlines the name only. Card has no Avatar prop.",
+    "With `src` when the thing has a picture: the initials show until it loads and stay if it fails.",
+    "With a `src` your app chose or checked, never an address a user typed. Every viewer's browser requests it: an address on your own site is sent with the viewer's cookies, and another host learns who viewed the page and when. The request carries no referrer."
+  ],
+  "whenNot": [
+    {
+      "use": "Icon",
+      "when": "A named glyph (a file type, a section of the app)"
+    },
+    {
+      "use": "Figure",
+      "when": "A picture that is content, with its own alt text"
+    },
+    {
+      "use": "Tag",
+      "when": "A fact in words (a status, a role)"
+    }
+  ],
+  "dataState": [
+    "idle",
+    "loading",
+    "error"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "span (aria-hidden=\"true\")"
+    },
+    {
+      "part": "initials",
+      "element": "span with at most two graphemes of `initials`"
+    },
+    {
+      "part": "image",
+      "element": "img with alt=\"\", only with `src`; hidden until it has loaded and after an error"
+    }
+  ],
+  "roles": [
+    "none (aria-hidden)"
+  ],
+  "a11y": [
+    "Always decorative: the root is aria-hidden and the image has alt=\"\", so a screen reader reads only the name beside it. There is no label prop.",
+    "Never focusable and never a control; a row or a card link is named by its words, not the initials.",
+    "Initials are ink-muted on surface-raised, held at 7:1 in every theme and mode (1.4.6); the 1 px border keeps the square's shape on tinted rows and in forced colours.",
+    "The initials are capped at half the mark's height, so they fit at 200% text size (1.4.4)."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('people.mira-avatar.initials')).toHaveText('M')",
+    "await expect(page.getByTestId('places.harbour-avatar')).toHaveAttribute('data-state', 'idle')",
+    "await expect(page.getByTestId('places.kiln-avatar')).toHaveAttribute('data-state', 'error')"
+  ],
+  "example": "<RowList label=\"People and suppliers\">\n  <Row\n    id=\"mira\"\n    start={\n      <Avatar\n        initials=\"M\"\n        testId=\"people.mira-avatar\"\n      />\n    }\n    title=\"Mira\"\n    meta=\"Owner\"\n  />\n  <Row\n    id=\"harbour\"\n    start={\n      <Avatar\n        initials=\"HL\"\n        src=\"/pictures/harbour.png\"\n        testId=\"places.harbour-avatar\"\n      />\n    }\n    title=\"Harbour Lane\"\n    meta=\"Supplier\"\n  />\n</RowList>",
+  "principles": [
+    "P7",
+    "P23",
+    "P32"
+  ],
+  "states": {
+    "idle": "no `src`, or the picture has loaded and covers the initials.",
+    "loading": "`src` is set and the picture has not loaded yet: the initials show meanwhile.",
+    "error": "the picture failed, including a failure before hydration (read from the image once after mount): the initials stay, with no broken-image icon."
+  }
+}

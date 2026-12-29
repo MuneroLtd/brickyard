@@ -1,0 +1,93 @@
+{
+  "name": "Grid",
+  "family": "Layout",
+  "exports": [
+    "Grid",
+    "GridItem",
+    "useGrid"
+  ],
+  "summary": "Columns that fit the space: as many as a minimum width allows, or a grid of 4, 8 or 12.",
+  "aliases": ["columns"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Tiles of like things (products, project cards, files): `minItemWidth`.",
+    "A page of panels of different widths (main 8 + side 4 on desktop, full width on a phone): `GridItem span`."
+  ],
+  "whenNot": [
+    {
+      "use": "WidgetGrid",
+      "when": "The user can rearrange the panels"
+    },
+    {
+      "use": "Split",
+      "when": "Exactly a main part and a sidebar"
+    }
+  ],
+  "variants": {
+    "minItemWidth": [
+      "sm",
+      "md",
+      "lg",
+      "xl"
+    ],
+    "columns": [
+      "{ compact: 4, medium: 8, expanded: 12 } (default)",
+      "1\u201312, or per size class"
+    ],
+    "GridItem.span": [
+      "number",
+      "{ compact, medium, expanded, large, xlarge }"
+    ],
+    "gap": [
+      "none",
+      "px",
+      "0-5",
+      "1",
+      "1-5",
+      "2",
+      "2-5",
+      "3",
+      "4",
+      "4-5",
+      "5",
+      "6",
+      "7",
+      "8",
+      "gutter",
+      "section"
+    ]
+  },
+  "dataState": [
+    "idle (data-mode auto|span, data-bp compact|medium|expanded|large|xlarge, data-columns; items data-span)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the grid"
+    },
+    {
+      "part": "(GridItem testId)",
+      "element": "each item"
+    }
+  ],
+  "roles": [
+    "none",
+    "list (as ul/ol, items as li)"
+  ],
+  "a11y": [
+    "Items stay in DOM order at every size, so reading and focus order match what is seen (2.4.3).",
+    "Spans use data attributes, no inline styles."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('products.grid')).toHaveAttribute('data-bp', 'compact')"
+  ],
+  "example": "<Grid\n  minItemWidth=\"sm\"\n  gap=\"4\"\n  testId=\"products.grid\"\n>\n  <Card title=\"Orders\">\n    <p>12 to pack.</p>\n  </Card>\n  <Card title=\"Deliveries\">\n    <p>Two today.</p>\n  </Card>\n  <Card title=\"Returns\">\n    <p>One to check.</p>\n  </Card>\n  <Card title=\"Invoices\">\n    <p>All paid.</p>\n  </Card>\n</Grid>",
+  "looks": "web.dev one-line layouts (RAM); M3 window size classes",
+  "principles": [
+    "P57",
+    "P58",
+    "P59"
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "name": "TextField",
+  "family": "Form controls",
+  "summary": "A labelled text box (or `multiline` textarea) with its hint and its error in words.",
+  "aliases": ["input", "text box", "textarea"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Free text: a name, a title, a note (multiline), an id (mono).",
+    "A form of several short answers: `multiline grows rows={2} maxRows={8}`, so each box is as tall as its answer."
+  ],
+  "whenNot": [
+    {
+      "use": "NumberField",
+      "when": "A number, especially with a unit"
+    },
+    {
+      "use": "Select or RadioGroup",
+      "when": "The answer is one of a known set"
+    },
+    {
+      "use": "SearchField",
+      "when": "Searching"
+    }
+  ],
+  "variants": {
+    "variant": [
+      "text",
+      "mono"
+    ],
+    "multiline": [
+      "true",
+      "false"
+    ],
+    "grows": ["true", "false"],
+    "width": [
+      "full",
+      "xs",
+      "s",
+      "m",
+      "l"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "error",
+    "disabled"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the field wrapper"
+    },
+    {
+      "part": "input",
+      "element": "the box"
+    },
+    {
+      "part": "description",
+      "element": "the hint"
+    },
+    {
+      "part": "error",
+      "element": "the error in words (data-error-for = the input id)"
+    }
+  ],
+  "roles": [
+    "textbox"
+  ],
+  "a11y": [
+    "The label is always visible above the box; placeholder is never the label (Baymard, GOV.UK).",
+    "The hint sits between label and box and is part of the description; no links in hints.",
+    "Errors: in words that say what to do, with an icon, linked to the box (aria-describedby), aria-invalid on the box. In a Form an error appears and clears only on a submit attempt, never as the box is left or while typing, so nothing below the box moves under a pointer between pressing on the box and pressing Save (GOV.UK validation pattern). Outside a Form it shows as React Aria commits it: when the box is left, or as typed with validationBehavior=\"aria\".",
+    "Box at least 44 px; the theme's focus ring; invalid is a thicker danger border plus words, never colour alone.",
+    "`markOptional` adds \"(optional)\" to a field that is not required (GOV.UK marks the optional ones).",
+    "`mono` (ids, codes) sets spellcheck=\"false\": they are not words, so they are not marked as misspelt.",
+    "`grows` sizes the box with CSS `field-sizing` (Chrome 123, Safari 26.2, Firefox 152 and later). An older browser shows a box of `rows` rows that scrolls and can be resized by hand.",
+    "Read-only (isReadOnly) keeps the words at full contrast in a quiet box with a padlock by the label, and the root has data-readonly; disabled fades the box. An error with no words shows no icon."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('review.note-form.title.error')).toHaveText(/Enter a title/)",
+    "await page.getByRole('textbox', { name: 'Title' }).fill('Sign cut off')",
+    "await expect(page.getByTestId('settings.serial')).toHaveAttribute('data-readonly', 'true')"
+  ],
+  "example": "<TextField\n  name=\"title\"\n  label=\"Title\"\n  description=\"What is wrong, in short.\"\n  isRequired\n  errorMessage=\"Enter a title.\"\n  testId=\"review.note-form.title\"\n/>",
+  "principles": [
+    "P13",
+    "P14",
+    "P15"
+  ],
+  "states": {
+    "error": "the root follows the validation the field shows: isInvalid, a failed required/pattern/validate check, or a server error from the Form; in a Form, as of the latest submit attempt.",
+    "read-only": "isReadOnly: the box is focusable and keeps its value; the root carries data-readonly."
+  }
+}

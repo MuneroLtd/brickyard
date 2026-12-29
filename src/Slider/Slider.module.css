@@ -1,0 +1,145 @@
+/* Slider: label, track and value on one row (the label at its width, the track at least 4rem, the value at least its
+   minimum and at most 40% of the row; the value wraps under the track when they do not fit). The track
+   is the 44 px target height around a 2 px line in border-control, filled from the minimum by a 6 px bar in selected (transform only);
+   the thumb is the 44 px target around a 24 px selected knob that the filled part runs into, which grows to 1.15 on motion-state while
+   dragged. The value is the output, in data type, muted, wrapping only when a long unit does not fit. Disabled dims
+   the row to 0.55. Read-only has no knob: a thin marker on the line stands at the value. */
+@layer components {
+  /* One row: the label at its width, the track taking the rest, the value at its own width (at least its minimum, at
+     most 40% of the row). Where the three do not fit (a narrow container, a long unit, a theme's wider gaps) the
+     value wraps under the track, end-aligned, rather than pushing the row past its container (WCAG 1.4.10). The track
+     keeps a minimum, so a slider in a container that shrinks to its content still has a track to press. */
+  .slider {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2);
+    inline-size: 100%;
+    min-width: 0;
+  }
+
+  .label {
+    flex: 0 0 var(--slider-label-width, 84px);
+    min-width: 0;
+    color: var(--ink);
+    font: var(--type-caption);
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .track {
+    position: relative;
+    flex: 1 1 var(--slider-track-min-width, 4rem);
+    min-inline-size: var(--slider-track-min-width, 4rem);
+    height: var(--size-target);
+    margin-inline: var(--space-3);
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .rail {
+    position: absolute;
+    top: 50%;
+    inset-inline: 0;
+    height: var(--slider-rail-height, 6px);
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    transform: translateY(-50%);
+  }
+
+  /* A thin line for what is left, the full height for what is filled: told apart by shape, not hue (1.4.1). */
+  .rail::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: calc(50% - var(--border-width-2) / 2);
+    height: var(--border-width-2);
+    background: var(--border-control);
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0;
+    background: var(--selected);
+    transform-origin: left center;
+  }
+
+  .fill:dir(rtl) {
+    transform-origin: right center;
+  }
+
+  /* React Aria places the thumb: left at its percentage, translate(-50%, -50%) to centre it on that point, so top 50%
+     puts the point on the rail. */
+  .thumb {
+    top: 50%;
+    width: var(--size-target);
+    height: var(--size-target);
+  }
+
+  .knob {
+    position: absolute;
+    inset: calc((var(--size-target) - var(--slider-knob-size, 24px)) / 2);
+    border-radius: 50%;
+    background: var(--selected);
+    transition: transform var(--motion-state);
+  }
+
+  .thumb[data-dragging] .knob {
+    transform: scale(1.15);
+  }
+
+  .thumb[data-focus-visible] .knob {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* The value keeps to one line while it fits; a long unit wraps inside its 40% rather than widening the row. */
+  .value {
+    flex: 0 1 auto;
+    min-inline-size: var(--slider-value-width, 64px);
+    max-inline-size: var(--slider-value-max-width, 40%);
+    margin-inline-start: auto;
+    color: var(--ink-muted);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  .slider[data-disabled] {
+    opacity: 0.55;
+  }
+
+  .slider[data-disabled] .track {
+    cursor: default;
+  }
+
+  .slider[data-readonly] .track {
+    cursor: default;
+    touch-action: auto;
+  }
+
+  .slider[data-readonly] .knob {
+    inset-inline: calc((var(--size-target) - var(--space-1)) / 2);
+    border-radius: var(--radius-1);
+    background: var(--ink);
+    transform: none;
+  }
+
+  @media (forced-colors: active) {
+    /* Forced colours replace backgrounds: the line keeps the text's colour, and the fill is told apart by Highlight. */
+    .rail::before {
+      background: CanvasText;
+    }
+
+    .fill,
+    .knob {
+      background: var(--system-selected, Highlight);
+    }
+
+    .slider[data-readonly] .knob {
+      background: CanvasText;
+    }
+  }
+}

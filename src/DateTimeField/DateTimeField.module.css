@@ -1,0 +1,192 @@
+/* DateTimeField: the shared field box (internal/field.module.css) with the parts of a date in it (internal/DateParts.module.css), the calendar button at
+   its end, and the time zone in words under it. The
+   calendar is seven days across and fits a 320 px window. A chosen day is filled and
+   bold, today has a bar under it, a day outside the limits is crossed out: colour is never the only sign. */
+@layer components {
+  .box {
+    max-width: 26rem; /* token-exempt: as wide as a whole date, time and zone (P15) */
+  }
+
+  .day {
+    max-width: 14rem; /* token-exempt: as wide as a whole date (P15) */
+  }
+
+  .open {
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-self: stretch;
+    width: var(--size-target);
+    min-height: var(--size-target);
+    margin-block: calc(-1 * var(--border-width-1));
+    border: 0;
+    border-inline-start: var(--border-width-1) solid var(--border);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .open[data-hovered],
+  .step[data-hovered],
+  .cell[data-hovered] {
+    background: var(--surface-raised);
+  }
+
+  .open[data-disabled] {
+    cursor: default;
+  }
+
+  .open[data-focus-visible],
+  .step[data-focus-visible],
+  .cell[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .zone {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .popover {
+    overflow: auto;
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface-overlay);
+    color: var(--ink);
+    box-shadow: var(--shadow-overlay);
+    outline: none;
+  }
+
+  .popover[data-entering] {
+    animation: calendar-enter var(--motion-enter);
+  }
+
+  .popover[data-exiting] {
+    animation: calendar-enter var(--motion-exit) reverse forwards;
+  }
+
+  .dialog {
+    outline: none;
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-block-end: var(--border-width-1) solid var(--border);
+  }
+
+  .month {
+    margin: 0;
+    font: var(--type-label);
+  }
+
+  .step {
+    display: grid;
+    place-items: center;
+    width: var(--size-target);
+    height: var(--size-target);
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .step[data-disabled] {
+    color: var(--ink-muted);
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .on,
+  .back:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  .on:dir(rtl) {
+    transform: none;
+  }
+
+  .grid {
+    border-collapse: collapse;
+  }
+
+  .grid :is(td, th) {
+    padding: 0;
+  }
+
+  .weekday {
+    height: 2.5em;
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    /* A theme's larger target narrows on a small phone, never under 44 px, so seven days and the frame fit 320 px. */
+    width: min(var(--size-target), max(44px, (100vw - 12px) / 7)); /* token-exempt: the AAA target floor (2.5.5) and the window's own width */
+    height: var(--size-target);
+    border-radius: var(--radius-control);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .cell[data-outside-month] {
+    visibility: hidden;
+  }
+
+  /* A border, not a background, which forced colours would take away. */
+  .cell[data-today]::after {
+    position: absolute;
+    inset-block-end: var(--space-1-5);
+    width: 1em;
+    border-block-end: var(--border-width-2) solid currentcolor;
+    content: '';
+  }
+
+  .cell[data-selected] {
+    background: var(--selected);
+    color: var(--on-selected);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .cell[data-selected][data-focus-visible] {
+    outline-color: var(--on-selected);
+    outline-offset: calc(-1 * var(--space-1));
+  }
+
+  .cell[data-disabled] {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  @media (forced-colors: active) {
+    .cell[data-selected] {
+      background: var(--system-selected, Highlight);
+      color: var(--system-on-selected, HighlightText);
+      forced-color-adjust: none;
+    }
+
+    .cell[data-selected][data-focus-visible] {
+      outline-color: var(--system-on-selected, HighlightText);
+    }
+
+    .cell[data-disabled] {
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+
+  @keyframes calendar-enter {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--motion-travel)));
+    }
+  }
+}

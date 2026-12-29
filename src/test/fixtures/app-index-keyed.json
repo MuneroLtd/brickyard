@@ -1,0 +1,14 @@
+{
+  "components": {
+    "Toggle": {
+      "rootRoles": [
+        "switch"
+      ]
+    },
+    "Note": {
+      "rootRoles": [
+        "note"
+      ]
+    }
+  }
+}

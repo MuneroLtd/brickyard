@@ -1,0 +1,262 @@
+/* StepList, as designed. A summary line above
+   the unchanged list; each step a row of at least --size-row, divided like RowList's rows, with a marker column
+   joined by a line, the name, its state word on its own line under it, and the meta wrapping under that, the same
+   single column at every width. The current step is tinted with an accent edge at its start (its cue alone, so it
+   stands apart from a failed step's tint); a failed step is tinted in danger-soft, a stopped one raised; all three bold their name
+   and word.
+   Steps not started are muted. The words carry the status; the marker and the tint only repeat it. */
+@layer components {
+  .root {
+    --refresh-gap: var(--space-2);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The summary line: a plain paragraph, read in place (never announced), its first sentence semibold, a failed
+     step's sentence under it; the accent edge, or the danger edge while a step has failed. */
+  .summary {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: var(--border-width-3) solid var(--accent);
+    background: var(--surface-raised);
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .summary[data-failed] {
+    border-inline-start-color: var(--danger);
+  }
+
+  .more {
+    display: block;
+    font-weight: var(--font-weight-regular);
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--size-icon) minmax(0, 1fr);
+    gap: var(--space-0-5) var(--space-2-5);
+    min-height: var(--size-row);
+    padding: var(--space-2-5) var(--space-3);
+    border-bottom: var(--border-width-1) solid var(--border);
+  }
+
+  .step:last-child {
+    border-bottom: 0;
+  }
+
+  /* The line joining one marker to the next: decorative, behind the markers. */
+  .step::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--space-3) + (var(--size-icon) - var(--border-width-2)) / 2);
+    width: var(--border-width-2);
+    background: var(--border);
+    content: '';
+  }
+
+  .step:first-child::before {
+    inset-block-start: 50%;
+  }
+
+  .step:last-child::before {
+    inset-block-end: 50%;
+  }
+
+  .step:only-child::before {
+    display: none;
+  }
+
+  .step[data-status='current'] {
+    background: var(--selected-soft);
+    box-shadow: inset var(--border-width-3) 0 0 var(--accent);
+  }
+
+  /* The accent edge sits at the start in a right-to-left page too. */
+  .step[data-status='current']:dir(rtl) {
+    box-shadow: inset calc(-1 * var(--border-width-3)) 0 0 var(--accent);
+  }
+
+  .step[data-status='failed'] {
+    background: var(--danger-soft);
+  }
+
+  .step[data-status='stopped'] {
+    background: var(--surface-raised);
+  }
+
+  .marker {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--size-icon);
+    height: var(--size-icon);
+    margin-block-start: 0.1em;
+    border-radius: 50%;
+    background: var(--surface);
+  }
+
+  .step[data-status='done'] .marker {
+    background: var(--success);
+    color: var(--surface);
+  }
+
+  .step[data-status='current'] .marker {
+    border: var(--border-width-2) solid var(--accent);
+  }
+
+  .step[data-status='current'] .marker::after {
+    width: 45%;
+    height: 45%;
+    border-radius: 50%;
+    background: var(--accent);
+    content: '';
+  }
+
+  .step[data-status='next'] .marker {
+    border: var(--border-width-2) solid var(--border-control);
+  }
+
+  .step[data-status='failed'] .marker {
+    background: var(--danger);
+    color: var(--surface);
+  }
+
+  /* A square, as on a stop button: not the round dot of the step the run is on. */
+  .step[data-status='stopped'] .marker {
+    border: var(--border-width-2) solid var(--ink);
+  }
+
+  .step[data-status='stopped'] .marker::after {
+    width: 40%;
+    height: 40%;
+    background: currentColor;
+    content: '';
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    min-width: 0;
+  }
+
+  /* The state word on its own line under the name, on every step and at every width: one place to look. */
+  .head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-0-5);
+  }
+
+  /* A rem size, so the name grows with the reader's default font size as the word and the meta do. */
+  .name {
+    min-width: 0;
+    font-size: var(--font-size-base);
+    overflow-wrap: anywhere;
+  }
+
+  .step[data-status='current'] .name,
+  .step[data-status='failed'] .name,
+  .step[data-status='stopped'] .name {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .step[data-status='next'] .name {
+    color: var(--ink-muted);
+  }
+
+  /* The state word: always on screen, at the meta's size, so the status never rests on the marker or the tint. */
+  .state {
+    color: var(--ink-muted);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+    font-size: var(--font-size-sm);
+  }
+
+  .step[data-status='current'] .state,
+  .step[data-status='failed'] .state,
+  .step[data-status='stopped'] .state {
+    color: var(--ink);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    color: var(--ink-muted);
+    font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .meta > * {
+    margin: 0;
+  }
+
+  /* A link on its own line in the meta is the step's action: a 44 px target (P27), as a Button has. */
+  .meta > a {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    min-height: var(--size-target);
+  }
+
+  /* Empty: the words, as RowList's. */
+  .words {
+    margin: 0;
+    padding: var(--space-2-5) var(--space-3);
+    color: var(--ink-muted);
+  }
+
+  /* Busy with no steps: rows of the list's shape, hidden from assistive tech (the loading words say it). */
+  .skeleton {
+    display: grid;
+    grid-template-columns: var(--size-icon) minmax(0, 1fr);
+    gap: var(--space-2-5);
+    align-items: center;
+    min-height: var(--size-row);
+    padding: var(--space-2-5) var(--space-3);
+    border-bottom: var(--border-width-1) solid var(--border);
+  }
+
+  .skeleton:last-child {
+    border-bottom: 0;
+  }
+
+  .skeletonMark {
+    width: var(--size-icon);
+    height: var(--size-icon);
+    border-radius: 50%;
+    background: var(--border);
+  }
+
+  @media (forced-colors: active) {
+    .step[data-status='current'],
+    .step[data-status='failed'],
+    .step[data-status='stopped'] {
+      outline: var(--border-width-2) solid CanvasText;
+      outline-offset: calc(-1 * var(--border-width-2));
+    }
+
+    .marker {
+      border: var(--border-width-2) solid CanvasText;
+      background: Canvas;
+      color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}

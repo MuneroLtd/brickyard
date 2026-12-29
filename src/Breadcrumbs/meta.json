@@ -1,0 +1,96 @@
+{
+  "name": "Breadcrumbs",
+  "family": "Navigation",
+  "summary": "The pages above this one, each a link, and this page's name.",
+  "aliases": [
+    "breadcrumb trail",
+    "page path",
+    "you are here"
+  ],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "At the top of a page that sits two or more levels down, above its PageHeader."
+  ],
+  "whenNot": [
+    {
+      "use": "PageHeader",
+      "when": "One level up is all there is: its `back` link says so in less room"
+    },
+    {
+      "use": "AppNav",
+      "when": "The app's main pages, side by side"
+    },
+    {
+      "use": "StepList",
+      "when": "The steps of a task, in order"
+    }
+  ],
+  "variants": {},
+  "dataState": [
+    "idle"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the navigation landmark; `data-expanded` once the All levels button is pressed"
+    },
+    {
+      "part": "item",
+      "element": "the link to a page above; the step around it has its id as `data-key`"
+    },
+    {
+      "part": "current",
+      "element": "this page's name"
+    },
+    {
+      "part": "more",
+      "element": "the button that shows every level, in a narrow container"
+    }
+  ],
+  "roles": [
+    "navigation",
+    "list",
+    "listitem",
+    "link",
+    "button (two or more levels)"
+  ],
+  "a11y": [
+    "This page's name is text with `aria-current=\"page\"`, not a link.",
+    "Under 30rem of its own width the trail folds to the page above. A button brings back the other levels, so none is lost at 320 px or at 400% zoom (WCAG 1.4.10). A screen reader still reads this page's name there.",
+    "Names are never cut off: a long one wraps.",
+    "The chevrons are decorative, and point the other way in right-to-left text."
+  ],
+  "keyboard": [
+    {
+      "key": "Tab",
+      "action": "Moves to each link, then to the All levels button while it shows."
+    },
+    {
+      "key": "Enter",
+      "action": "Follows the link, or shows or hides the other levels."
+    },
+    {
+      "key": "Space",
+      "action": "On the All levels button, shows or hides the other levels."
+    }
+  ],
+  "playwright": [
+    "await expect(page.getByTestId('order.path.current')).toHaveText('Order 1042')",
+    "await page.getByRole('navigation', { name: 'Breadcrumbs' }).getByRole('link', { name: 'Orders' }).click()",
+    "await expect(page).toHaveURL(/orders$/)"
+  ],
+  "example": "<Breadcrumbs\n  items={[\n    {\n      id: 'home',\n      label: 'Home',\n      href: '/',\n    },\n    {\n      id: 'orders',\n      label: 'Orders',\n      href: '/orders',\n    },\n  ]}\n  current=\"Order 1042\"\n  testId=\"order.path\"\n/>",
+  "principles": [
+    "P7",
+    "P27",
+    "P29",
+    "P30",
+    "P55"
+  ],
+  "states": {},
+  "notes": [
+    "`current` is the page's own name, as its `h1` says it. `items` holds only the pages above.",
+    "Beside a PageHeader, leave out its `back` link: the trail already has it."
+  ]
+}

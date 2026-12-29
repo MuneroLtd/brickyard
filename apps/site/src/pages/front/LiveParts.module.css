@@ -1,0 +1,98 @@
+/* One part to a row, divided by rules. On a phone the control has the width and its test ID and state share the line
+   under it; with room, the state stands right beside its control. The rows keep their height whatever the parts say. */
+@layer app {
+  .parts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: var(--border-width-1) solid var(--border);
+  }
+
+  .part {
+    display: grid;
+    gap: var(--space-1) var(--space-5);
+    grid-template: 'live live' auto 'id state' auto / minmax(0, 1fr) auto;
+    align-items: center;
+    padding-block: var(--space-2);
+    border-block-end: var(--border-width-1) solid var(--border);
+  }
+
+  .live {
+    display: grid;
+    grid-area: live;
+    align-items: center;
+    min-width: 0;
+    min-block-size: var(--size-target);
+  }
+
+  /* A button is as wide as its words. */
+  .part[data-key='message.send'] .live {
+    justify-items: start;
+  }
+
+  /* Room for the error under the field, so that it can come and go. */
+  .part[data-key='message.text'] .live {
+    align-items: start;
+    min-block-size: 6.5rem;
+  }
+
+  .id {
+    grid-area: id;
+    min-width: 0;
+  }
+
+  .component {
+    display: none;
+    grid-area: component;
+  }
+
+  /* The state is the point of the row, so it is set in the face of the large word above. */
+  .says {
+    display: grid;
+    grid-area: state;
+    justify-items: end;
+  }
+
+  .also {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .state {
+    font: 800 var(--font-size-xl) / var(--leading-tight) var(--font-display);
+    font-stretch: 75%;
+    font-synthesis: none;
+  }
+
+  .state[data-shows='success'] {
+    color: var(--success);
+  }
+
+  .state[data-shows='error'] {
+    color: var(--danger);
+  }
+
+  .state[data-shows='disabled'],
+  .state[data-shows='empty'] {
+    color: var(--ink-muted);
+  }
+
+  @media (min-width: 600px) {
+    .part {
+      grid-template: 'live state id component' auto / minmax(0, 1fr) 9.5rem 10.5rem 5.5rem;
+      padding-block: var(--space-2-5);
+    }
+
+    .component {
+      display: block;
+    }
+
+    .says {
+      justify-items: start;
+    }
+
+    .state {
+      font-size: 2rem;
+    }
+  }
+}

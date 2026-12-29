@@ -1,0 +1,102 @@
+/* Toast: one panel on surface-overlay in the bottom corner at the reading end, a row for each message, over the page and
+   its dialogs and under their popovers. The padding of a row holds its buttons' focus rings, which the panel's scrolling
+   edge would cut. The panel is as wide as a Popover and never taller than 45 % of the window, so its place at the top and its
+   place at the bottom never overlap; past that it scrolls. On a phone it stands clear of AppShell's tab bar, whose
+   measured height is --by-shell-tabbar. */
+@layer components {
+  .region {
+    position: fixed;
+    inset-block: auto max(var(--space-4), calc(var(--by-shell-tabbar, 0px) + var(--space-2)));
+    inset-inline-end: var(--space-4);
+    z-index: 200;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(var(--size-popover), calc(100vw - 2 * var(--space-4)));
+    max-height: 45dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* What takes focus is scrolled into view with its ring. */
+    scroll-padding-block: calc(var(--focus-width) + var(--focus-offset));
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-card);
+    background: var(--surface-overlay);
+    box-shadow: var(--shadow-overlay);
+    color: var(--ink);
+    animation: toast-enter var(--motion-enter);
+  }
+
+  .region[data-edge='top'] {
+    inset-block: var(--space-4) auto;
+  }
+
+  .region:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .empty {
+    display: block;
+    width: 0;
+    height: 0;
+    border: 0;
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  .all {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--space-2);
+  }
+
+  .toast {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    padding-inline-start: var(--space-3);
+    /* The line between two rows; the first row's lies outside the panel's scrolling edge, which cuts it. */
+    margin-block-start: calc(-1 * var(--border-width-1));
+    border-block-start: var(--border-width-1) solid var(--border);
+    font: var(--type-caption);
+    animation: toast-enter var(--motion-enter);
+  }
+
+  .icon {
+    display: inline-flex;
+    flex: none;
+    padding-block: var(--space-3);
+    color: var(--ink-muted);
+  }
+
+  .success .icon {
+    color: var(--success);
+  }
+
+  .danger .icon {
+    color: var(--danger);
+  }
+
+  .words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    min-width: 0;
+    padding-block: var(--space-3);
+    overflow-wrap: anywhere;
+  }
+
+  .title {
+    font-weight: var(--font-weight-bold);
+  }
+
+  @keyframes toast-enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-travel));
+    }
+  }
+}

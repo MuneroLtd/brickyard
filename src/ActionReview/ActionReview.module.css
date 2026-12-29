@@ -1,0 +1,161 @@
+/* ActionReview: a card-like box, so a request stands off the page or the messages round it. The action is the heading;
+   the facts are label over value, and label beside value once the box is 30rem wide; whether it can be undone is a line
+   of its own, on the warning tint with an icon when it cannot, or when nobody knows. The foot says where the decision
+   stands and holds the two buttons: the safe one first, the approving one last. Every text wraps and none is cut. */
+@layer components {
+  .review {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    inline-size: 100%;
+    padding: var(--space-4-5);
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+
+  .review:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .action {
+    max-width: var(--size-measure);
+    margin: 0;
+    font: var(--type-label);
+    font-size: var(--font-size-lg);
+  }
+
+  .facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2-5);
+    margin: 0;
+  }
+
+  .fact > dt {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .fact > dd {
+    max-width: var(--size-measure);
+    margin: 0;
+  }
+
+  .effects {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding-inline-start: 1.2em;
+  }
+
+  .undo {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    max-width: none;
+    margin: 0;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .undo > svg {
+    flex: none;
+    margin-block-start: var(--space-0-5);
+  }
+
+  .heed {
+    padding: var(--space-2) var(--space-2-5);
+    border: var(--border-width-1) solid var(--warning);
+    border-radius: min(var(--radius-control), var(--radius-card));
+    background: var(--warning-soft);
+  }
+
+  .heed > svg {
+    color: var(--warning);
+  }
+
+  .error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1-5);
+    max-width: var(--size-measure);
+    color: var(--danger);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Empty, it is there for assistive technology and takes no gap. */
+  .error:empty {
+    margin-block-start: calc(-1 * var(--space-3));
+  }
+
+  .room {
+    visibility: hidden;
+  }
+
+  .error > svg {
+    flex: none;
+    margin-block-start: var(--space-1);
+  }
+
+  .foot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-block-start: var(--space-3);
+    border-block-start: var(--border-width-1) solid var(--border);
+  }
+
+  .decision {
+    min-width: 0;
+  }
+
+  .status {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1-5);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .status > svg {
+    flex: none;
+    margin-block-start: var(--space-0-5);
+  }
+
+  .detail {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  @container (min-width: 30rem) {
+    .fact {
+      display: grid;
+      grid-template-columns: 9rem minmax(0, 1fr); /* token-exempt: the label column, one width in every review so their values line up */
+      gap: var(--space-3);
+      align-items: baseline;
+    }
+
+    .foot {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .choices {
+      flex: none;
+      max-width: 60%;
+      justify-content: flex-end;
+    }
+  }
+}

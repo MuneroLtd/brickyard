@@ -1,0 +1,123 @@
+{
+  "name": "SaveBar",
+  "family": "Actions",
+  "summary": "Says what is not saved on a page, with Save and Discard, and stays on screen without covering what is being edited.",
+  "aliases": ["unsaved changes", "sticky save", "dirty form", "save discard"],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "A long page of settings or a long form that is saved as a whole: the changes and the Save button are always in reach.",
+    "In an AppShell, pass it as `actionBar`: it takes that place. Anywhere else, put it last in the element that holds the form: it sticks to the bottom of the window."
+  ],
+  "whenNot": [
+    {
+      "use": "Button",
+      "when": "A form short enough to see whole: a Save button at its end is enough"
+    },
+    {
+      "use": "InlineEdit",
+      "when": "One text that is saved by itself"
+    }
+  ],
+  "dataState": [
+    "idle",
+    "pending",
+    "error",
+    "success",
+    "empty"
+  ],
+  "states": {
+    "idle": "Something is not saved: the bar names it and has its buttons.",
+    "pending": "`isPending`: the save is under way, and neither button can be pressed.",
+    "error": "`error`: the save failed. The changes are still there and Save can be pressed again.",
+    "success": "The last save ended with nothing left to save.",
+    "empty": "Nothing to save."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "the bar, a group"
+    },
+    {
+      "part": "unsaved",
+      "element": "the line that names what is not saved"
+    },
+    {
+      "part": "nothing",
+      "element": "the line for nothing to save"
+    },
+    {
+      "part": "status",
+      "element": "the status region that announces the result"
+    },
+    {
+      "part": "error",
+      "element": "the alert region for a save that failed; empty until one does"
+    },
+    {
+      "part": "discard",
+      "element": "the Discard button"
+    },
+    {
+      "part": "save",
+      "element": "the Save button"
+    },
+    {
+      "part": "dialog",
+      "element": "the dialog that asks before discarding"
+    },
+    {
+      "part": "keep",
+      "element": "the dialog's safe choice"
+    },
+    {
+      "part": "confirm",
+      "element": "the dialog's button that discards"
+    }
+  ],
+  "roles": [
+    "group",
+    "button",
+    "status",
+    "alert",
+    "alertdialog"
+  ],
+  "a11y": [
+    "The bar never covers the focused control. It scrolls the control and its ring above itself when focus moves, by Tab or by script, and when the bar grows (WCAG 2.4.11, 2.4.12).",
+    "Keep it on the page when there is nothing to save. A bar that came with the first change could land on the box being typed in, and its result would not be announced.",
+    "Discard asks first and lists every change (WCAG 3.3.6). Focus opens on Keep editing.",
+    "The result is announced politely and a failure at once (WCAG 4.1.3). The names of changes are not announced while someone types.",
+    "When the buttons go, focus that was on one of them moves to the bar. Focus in the form stays there.",
+    "On a window under 30rem tall it stops sticking and stands at the end of the page."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "Presses the focused button."
+    },
+    {
+      "key": "Escape",
+      "action": "In the dialog that asks, keeps the changes and closes it."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/",
+  "playwright": [
+    "await page.getByRole('textbox', { name: 'Shop name' }).fill('Quay')",
+    "const bar = page.getByRole('group', { name: 'Changes' })",
+    "await expect(bar).toContainText('Not saved: Shop name')",
+    "await bar.getByRole('button', { name: 'Save' }).click()",
+    "await expect(bar.getByRole('status')).toHaveText('Saved')",
+    "await expect(page.getByTestId('shop.save')).toHaveAttribute('data-state', 'success')"
+  ],
+  "example": "<SaveBar\n  unsaved={['Shop name', 'Opening hours']}\n  form=\"settings\"\n  onDiscard={() => reset()}\n  testId=\"shop.save\"\n/>",
+  "notes": [
+    "Give it `form`, the id of the form that Save submits, so the form's own checks run. Without a form, use `onSave`.",
+    "Set `isPending` while the save is under way, also for a save that Enter in the form began. When it ends with nothing left in `unsaved` and no `error`, the bar says that it is saved. When it cannot tell that a save was asked for and has ended, it says nothing.",
+    "It does not stop someone leaving the page. That belongs to your router and to the browser's `beforeunload` event."
+  ],
+  "principles": [
+    "P16",
+    "P17",
+    "P18"
+  ]
+}

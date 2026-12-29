@@ -1,0 +1,119 @@
+/* Brickyard base: cascade layers, fonts, the theme, a small reset and test mode.
+   Apps import this once: `import '@munero/brickyard/styles.css'`. Their own CSS goes in `@layer app` (or
+   unlayered), so it always wins over components without specificity fights (docs/PRINCIPLES.md; docs/OVERVIEW.md → CSS). */
+@layer reset, tokens, components, app;
+@layer tokens.themes, tokens.overrides;
+
+/* The package ships the fonts once, in dist/fonts, where styles.css reads them. */
+@import './fonts/fonts.css';
+@import './themes.css';
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /* A word longer than its box (a code, a URL, a German compound, a long Arabic word) breaks rather than spilling
+     out or widening the page (WCAG 1.4.10 Reflow). `anywhere`, not `break-word`: only `anywhere` counts those
+     breaks in the min-content size, so flex and grid items shrink instead of overflowing (CSS Text 3 §5.5,
+     https://www.w3.org/TR/css-text-3/#overflow-wrap-property). Tables opt out (Table.module.css). */
+  body {
+    margin: 0;
+    overflow-wrap: anywhere;
+    background: var(--bg);
+    color: var(--ink);
+    font: var(--type-body);
+    -webkit-font-smoothing: antialiased;
+    text-size-adjust: 100%;
+  }
+
+  /* Code in the theme's mono face, a code block's code included: a browser's own sheet sets both elements in its
+     `monospace`. Bare code takes the size Code and Prose give inline code; in a block, the block sets the size. */
+  code,
+  pre {
+    font-family: var(--font-mono);
+    font-variant-ligatures: no-contextual;
+  }
+
+  :not(pre) > code {
+    font-size: max(0.9em, var(--font-size-xs));
+  }
+
+  /* Blocks of text: line height 1.5, a paragraph gap, never justified (WCAG 1.4.8, P25). */
+  p {
+    margin: 0 0 var(--space-paragraph);
+    max-width: var(--size-measure);
+  }
+
+  :focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* A React Aria element (data-rac) draws its own ring on [data-focus-visible], from the keyboard only. After Tab and
+     then a pointer press the browser still matches :focus-visible (a press that moves no focus keeps it; Selectors 4
+     §9.4 leaves the heuristics to the browser), while React Aria drops data-focus-visible on pointerdown, so the ring
+     above would draw where React Aria says none belongs (react-aria.adobe.com/useFocusRing). A component's own
+     :focus-visible ring (a text field's) sits in the components layer and still wins. */
+  [data-rac]:focus-visible:not([data-focus-visible]) {
+    outline: none;
+  }
+
+  /* A themed subtree (<Theme>) paints its own ground and type, so a nested theme or scheme reads as one. */
+  [data-by-theme] {
+    color: var(--ink);
+    font: var(--type-body);
+  }
+
+  .by-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Test mode (data-test-mode on <html>, set by BrickyardProvider or by the page before the app loads): nothing animates
+   or transitions and scrolling is instant, the page's own scrolling included, so a browser test sees every element at
+   its end state at once (P42). "none" stops motion outright rather than shortening it, so no motion token is
+   overridden. Reduced motion via the provider (data-reduce-motion) does the same for animation. */
+@layer components {
+  [data-test-mode],
+  [data-test-mode] *,
+  [data-test-mode] *::before,
+  [data-test-mode] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Forced colours: every focus ring is CanvasText, the one system colour the user's palette promises contrasts with
+   the Canvas a ring is drawn on (CSS Color 4 §6.2 pairs CanvasText with Canvas; Highlight is paired only with
+   HighlightText). Highlight is not safe on Canvas: Firefox's own palette paints it rgb(51, 153, 255) on white, 2.94:1,
+   and rgba(0, 221, 255, 0.306) on its dark Canvas, under 3:1 both (2.4.13, 1.4.11). Setting the token, not one
+   selector's outline-color, reaches every ring, whichever element and attribute draws it; unlayered, it wins over
+   every theme layer, nested themes included. */
+@media (forced-colors: active) {
+  :root,
+  [data-by-theme] {
+    --focus: CanvasText;
+    --system-selected: Highlight;
+    --system-on-selected: HighlightText;
+  }
+
+  /* What is chosen or filled is drawn in Highlight, but not in Firefox: its own dark palette paints Highlight
+     see-through, about 2:1 on Canvas, and in light both Highlight and SelectedItem hold their words at 2.94:1. There it
+     is drawn in the text and ground colours, reversed, the pair the user's palette promises to contrast. */
+  @supports (-moz-appearance: none) {
+    :root,
+    [data-by-theme] {
+      --system-selected: CanvasText;
+      --system-on-selected: Canvas;
+    }
+  }
+}

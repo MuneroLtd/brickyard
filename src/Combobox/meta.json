@@ -1,0 +1,175 @@
+{
+  "name": "Combobox",
+  "family": "Form controls",
+  "summary": "One choice from a long list, found by typing: a text box that opens a list of matching options.",
+  "aliases": [
+    "autocomplete",
+    "typeahead",
+    "searchable select"
+  ],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "One choice from a list too long to read through: a person, a product, a country.",
+    "One choice from records that a server searches."
+  ],
+  "whenNot": [
+    {
+      "use": "RadioGroup (segmented)",
+      "when": "Five or fewer short options"
+    },
+    {
+      "use": "Select",
+      "when": "A list short enough to read through"
+    },
+    {
+      "use": "SearchField",
+      "when": "Free search, whose words are not a choice"
+    }
+  ],
+  "variants": {
+    "filter": [
+      "contains",
+      "none"
+    ],
+    "width": [
+      "full",
+      "m",
+      "l"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "loading",
+    "error",
+    "disabled",
+    "empty (on the list part: nothing matches)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the field"
+    },
+    {
+      "part": "label",
+      "element": "the label"
+    },
+    {
+      "part": "description",
+      "element": "hint"
+    },
+    {
+      "part": "input",
+      "element": "the text box (role combobox; aria-expanded while the list is open)"
+    },
+    {
+      "part": "clear",
+      "element": "the button that empties the box, while there is something in it"
+    },
+    {
+      "part": "open",
+      "element": "the button that opens the list"
+    },
+    {
+      "part": "list",
+      "element": "the listbox, with a data-state of its own: idle, loading or empty"
+    },
+    {
+      "part": "option",
+      "element": "each option (data-key)"
+    },
+    {
+      "part": "loading",
+      "element": "the words in a list whose first options are loading"
+    },
+    {
+      "part": "empty",
+      "element": "the words in a list with nothing that matches"
+    },
+    {
+      "part": "status",
+      "element": "the polite live region that says loadingText and emptyText"
+    },
+    {
+      "part": "failure",
+      "element": "the failure (a LoadFailure), under the box"
+    },
+    {
+      "part": "error",
+      "element": "error"
+    }
+  ],
+  "roles": [
+    "combobox",
+    "listbox",
+    "option",
+    "button",
+    "status",
+    "alert (a failure)"
+  ],
+  "a11y": [
+    "Combobox pattern: focus stays in the box, and aria-activedescendant names the option the arrows are on.",
+    "React Aria announces the number of options, in its own words, in BrickyardProvider's `locale`. That it is loading, that nothing was found and that loading failed are announced in words of their own.",
+    "A failure stands under the box, not in the list: the list is not a tab stop, so its Try again button could not be reached there by keyboard. When a retry works, focus goes back to the box.",
+    "An option is named by all it shows: its label, then its description (WCAG 2.5.3).",
+    "While the list is open, React Aria hides the rest of the page from assistive technology with aria-hidden, and axe reports aria-hidden-focus on the controls there. Focus never lands on one: Tab, or a press outside, closes the list first.",
+    "Choosing an option neither submits the form nor navigates (WCAG 3.2.2). Enter submits only when the list is closed.",
+    "The clear and open buttons are at least 44 px and not tab stops: Escape and Arrow Down do the same from the box.",
+    "Words that are no option are taken out when the box is left, and the choice made before comes back, unless `allowsCustomValue` is set."
+  ],
+  "keyboard": [
+    {
+      "key": "Printable characters",
+      "action": "Open the list and narrow it."
+    },
+    {
+      "key": "ArrowDown",
+      "action": "Opens the list with every option, at the chosen one if there is one; in the list, moves to the next option."
+    },
+    {
+      "key": "ArrowUp",
+      "action": "Opens the list at its last option, or at the chosen one; in the list, moves to the previous option."
+    },
+    {
+      "key": "Enter",
+      "action": "In the list, chooses the option the arrows are on and closes the list. With the list closed, submits the form."
+    },
+    {
+      "key": "Tab",
+      "action": "Chooses the option the arrows are on, if there is one, and moves on."
+    },
+    {
+      "key": "Escape",
+      "action": "Closes the list and leaves the words; with the list closed, clears the box and the choice."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+  "playwright": [
+    "await page.getByRole('combobox', { name: 'Assignee' }).fill('gr')",
+    "await page.getByRole('option', { name: 'Grace Hopper' }).click()",
+    "await expect(page.getByTestId('task.assignee.input')).toHaveValue('Grace Hopper')",
+    "await page.getByTestId('task.assignee.clear').click()",
+    "await expect(page.getByTestId('task.assignee.input')).toHaveValue('')"
+  ],
+  "example": "<Combobox\n  name=\"assignee\"\n  label=\"Assignee\"\n  options={[\n    { id: 'ada', label: 'Ada Lovelace' },\n    { id: 'grace', label: 'Grace Hopper' },\n  ]}\n  emptyText=\"Nobody has that name.\"\n  testId=\"task.assignee\"\n/>",
+  "principles": [
+    "P13",
+    "P14",
+    "P19a",
+    "P27",
+    "P30"
+  ],
+  "states": {
+    "loading": "isBusy. On the list, options stay under a striped bar; with none yet, it says loadingText.",
+    "error": "from isInvalid, isRequired on a failed submit, a server error, or a failure in `error`.",
+    "empty": "on the list part: nothing matches what is typed."
+  },
+  "notes": [
+    "In a form it submits the chosen id under `name`. With `allowsCustomValue` it submits the words in the box, a chosen option's too.",
+    "Searching a server: set `filter=\"none\"`, search in `onInputChange`, and set `isBusy` from the first key, before any delay, or the list says that nothing was found before it has looked.",
+    "`onInputChange` also hears the words a choice puts in the box.",
+    "The chosen option must be in `options` once, or `valueLabel` must say its words. With neither the box is empty, and the choice is neither submitted nor enough for `isRequired`. Once the option is in `options`, its own words are used.",
+    "A choice keeps its words when later options no longer include it.",
+    "Fixed `options` can come from a server component. `onChange`, `onInputChange` and a retry need a client component."
+  ]
+}

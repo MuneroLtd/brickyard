@@ -1,0 +1,202 @@
+/* LogView: a bar with the search and the controls, a line of notes, and the lines in a box that scrolls. A line wraps, so
+   nothing runs off sideways. With room, its time, level and text stand side by side; in a narrow place the text goes
+   under them. A level is a word; an error and a warning also have a bar at their start. */
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    inline-size: 100%;
+    container-type: inline-size;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .search {
+    flex: 1 1 var(--size-grid-sm);
+    min-width: 0;
+  }
+
+  .follow {
+    display: inline-flex;
+    max-width: 100%;
+  }
+
+  /* As high when it is empty, so the lines do not move when a search starts. */
+  .notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    min-block-size: 1lh;
+    margin: 0;
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .new {
+    color: var(--ink);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .lines {
+    position: relative;
+    max-block-size: var(--logview-height, min(24rem, 60vh));
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* useLogWindow keeps the place itself. */
+    overflow-anchor: none;
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .list,
+  .ruler {
+    font: var(--type-data);
+    line-height: var(--leading-body);
+    /* The mono face joins signs such as </ and != into one: a line is shown as it is. After `font`, which resets it. */
+    font-variant-ligatures: no-contextual;
+  }
+
+  /* A stream keeps its height, so the page does not move as lines come. */
+  .lines[data-streaming] {
+    block-size: var(--logview-height, min(24rem, 60vh));
+  }
+
+  /* Inside the box: what is round it may be cut off. */
+  .lines:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .ruler {
+    position: absolute;
+    inline-size: 10ch;
+    block-size: 1lh;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .list {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1ch;
+    padding: var(--space-1) var(--space-3);
+    border-inline-start: var(--border-width-3) solid transparent;
+  }
+
+  .time,
+  .level {
+    flex: none;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .time {
+    color: var(--ink-muted);
+  }
+
+  .level {
+    color: var(--ink-muted);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .text {
+    flex: 1 0 100%;
+    min-width: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    tab-size: 4;
+  }
+
+  @container (inline-size >= 36rem) {
+    .line {
+      flex-wrap: nowrap;
+      padding-block: var(--space-px);
+    }
+
+    /* However long they are, the text keeps a fifth of the row. */
+    .time,
+    .level {
+      max-inline-size: 40%;
+    }
+
+    .level {
+      min-inline-size: 7ch;
+    }
+
+    .text {
+      flex: 1 1 0;
+    }
+  }
+
+  .info .level {
+    color: var(--info);
+  }
+
+  .warning {
+    border-inline-start-color: var(--warning);
+  }
+
+  .warning .level {
+    color: var(--warning);
+  }
+
+  .error {
+    border-inline-start-color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  .error .level {
+    color: var(--danger);
+  }
+
+  .line mark {
+    background: var(--selected-soft);
+    color: var(--ink);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+  }
+
+  .empty {
+    padding: var(--space-3) var(--space-4);
+    color: var(--ink-muted);
+    font: var(--type-body);
+  }
+
+  .ghosts {
+    padding-block: var(--space-2);
+  }
+
+  @media (forced-colors: active) {
+    .line {
+      border-inline-start-color: Canvas;
+    }
+
+    .warning,
+    .error {
+      border-inline-start-color: CanvasText;
+    }
+
+    .line mark {
+      background: Mark;
+      color: MarkText;
+    }
+  }
+}

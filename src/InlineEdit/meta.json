@@ -1,0 +1,120 @@
+{
+  "name": "InlineEdit",
+  "family": "Form controls",
+  "summary": "A text with an Edit button that turns it into a box where it stands, with Cancel and Save.",
+  "aliases": ["editable text", "edit in place", "click to edit", "rename"],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "One text on a page that is mostly read, changed now and then and saved by itself: a project's name, a note.",
+    "`multiline`: a text of several lines. Enter starts a new line and the Save button saves."
+  ],
+  "whenNot": [
+    {
+      "use": "TextField",
+      "when": "The text is one of several that are saved together in a form"
+    },
+    {
+      "use": "Dialog",
+      "when": "The edit needs more than one field"
+    }
+  ],
+  "variants": {
+    "multiline": [
+      "false",
+      "true"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "pending",
+    "error",
+    "disabled"
+  ],
+  "states": {
+    "idle": "Reading, or editing with nothing wrong. `data-editing` is on the root while the box is open.",
+    "pending": "`onSave` has not answered. The box is read-only and Save says so.",
+    "error": "`onSave` returned a reason or threw. The box is open with what was typed. The words go once it is changed."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "the group, named by the label"
+    },
+    {
+      "part": "value",
+      "element": "the saved text, while reading"
+    },
+    {
+      "part": "edit",
+      "element": "the Edit button"
+    },
+    {
+      "part": "field",
+      "element": "the TextField, while editing"
+    },
+    {
+      "part": "error",
+      "element": "the alert region for a save that was refused or failed; empty until one is"
+    },
+    {
+      "part": "save",
+      "element": "the Save button"
+    },
+    {
+      "part": "cancel",
+      "element": "the Cancel button"
+    },
+    {
+      "part": "status",
+      "element": "the status region that announces the save"
+    }
+  ],
+  "roles": [
+    "group",
+    "button",
+    "textbox",
+    "alert",
+    "status"
+  ],
+  "a11y": [
+    "Editing starts from a button, not from a press on the text, so it is found by keyboard and the text can be selected.",
+    "The button's name has the label in it, \"Edit Project name\", so several on one page can be told apart (WCAG 2.4.9).",
+    "Focus goes to the box, and back to Edit when it closes. Focus that has moved elsewhere during a save stays there.",
+    "The reason for a refused save is announced and describes the box (WCAG 3.3.1, 4.1.3).",
+    "Escape and Enter go no further than the box: a Dialog around it stays open and a Form is not submitted."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "On Edit, opens the box. In a box of one line, saves. In several lines, starts a new line."
+    },
+    {
+      "key": "Escape",
+      "action": "Closes the box without saving."
+    },
+    {
+      "key": "Tab",
+      "action": "Moves from the box to Cancel, then to Save."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+  "playwright": [
+    "const name = page.getByRole('group', { name: 'Project name' })",
+    "await name.getByRole('button', { name: 'Edit Project name' }).click()",
+    "await name.getByRole('textbox', { name: 'Project name' }).fill('Quay Street')",
+    "await name.getByRole('button', { name: 'Save' }).click()",
+    "await expect(page.getByTestId('project.name.value')).toHaveText('Quay Street')",
+    "await expect(name.getByRole('button', { name: 'Edit Project name' })).toBeFocused()"
+  ],
+  "example": "<InlineEdit\n  label=\"Project name\"\n  defaultValue=\"Harbour refit\"\n  onSave={(name) => rename(name)}\n  testId=\"project.name\"\n/>",
+  "notes": [
+    "`onSave` gets the new text, only when it has changed. Return nothing once it is saved. Return a string to refuse it: \"Another project has this name.\" If it throws, InlineEdit shows `words.failed` and does not pass the error on, so report it yourself.",
+    "In a form, the saved text is submitted under `name`. A draft that is not saved is never submitted."
+  ],
+  "principles": [
+    "P11",
+    "P13",
+    "P14"
+  ]
+}

@@ -1,0 +1,37 @@
+/* CopyButton: the button, and what a press came to in words at its end. The words go under the button where the two do not
+   fit side by side (1.4.10). */
+@layer components {
+  .copy {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    max-width: 100%;
+    vertical-align: middle;
+  }
+
+  /* Always in the page, so the message is announced when it lands. Empty, it takes no room. */
+  .status {
+    min-width: 0;
+    font: var(--type-caption);
+  }
+
+  .message {
+    display: block;
+    padding-inline-start: var(--space-2);
+    animation: copy-enter var(--motion-enter);
+  }
+
+  .copy[data-state='success'] .message {
+    color: var(--success);
+  }
+
+  .copy[data-state='error'] .message {
+    color: var(--danger);
+  }
+
+  @keyframes copy-enter {
+    from {
+      opacity: 0;
+    }
+  }
+}

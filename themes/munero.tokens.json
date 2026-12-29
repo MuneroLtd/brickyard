@@ -1,0 +1,1961 @@
+{
+  "$description": "Munero, Brickyard's default theme and the reference for every other: calm and dense, slate surfaces with an amber accent, every text pair AAA (>= 7:1) in light and dark.",
+  "$extensions": {
+    "brickyard": {
+      "id": "munero",
+      "label": "Munero",
+      "modes": [
+        "light",
+        "dark"
+      ],
+      "reducedMotion": {
+        "duration": "1ms",
+        "travel": "0px",
+        "loops": "none",
+        "usage": "Under prefers-reduced-motion: every finite motion token runs in 1ms (not 0, so end events still fire), the pulse does not run, and travel is zero: the same end states, by fade."
+      },
+      "description": "Calm, dense, data-first: slate and amber, condensed display type, small radii, no shadows at rest."
+    }
+  },
+  "primitive": {
+    "color": {
+      "white": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            1,
+            1
+          ],
+          "hex": "#ffffff"
+        }
+      },
+      "slate-50": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9529,
+            0.9608,
+            0.9686
+          ],
+          "hex": "#f3f5f7"
+        }
+      },
+      "slate-100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9098,
+            0.9294,
+            0.9451
+          ],
+          "hex": "#e8edf1"
+        }
+      },
+      "slate-200": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8039,
+            0.8392,
+            0.8706
+          ],
+          "hex": "#cdd6de"
+        }
+      },
+      "slate-400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6667,
+            0.7333,
+            0.7922
+          ],
+          "hex": "#aabbca"
+        }
+      },
+      "slate-600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2392,
+            0.302,
+            0.3608
+          ],
+          "hex": "#3d4d5c"
+        }
+      },
+      "slate-950": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0706,
+            0.1098,
+            0.149
+          ],
+          "hex": "#121c26"
+        }
+      },
+      "frost-100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8902,
+            0.9176,
+            0.9412
+          ],
+          "hex": "#e3eaf0"
+        }
+      },
+      "night-800": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1412,
+            0.1922,
+            0.251
+          ],
+          "hex": "#243140"
+        }
+      },
+      "night-810": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.1686,
+            0.2157
+          ],
+          "hex": "#1f2b37"
+        }
+      },
+      "night-825": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1098,
+            0.1529,
+            0.2
+          ],
+          "hex": "#1c2733"
+        }
+      },
+      "night-850": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0941,
+            0.1333,
+            0.1765
+          ],
+          "hex": "#18222d"
+        }
+      },
+      "night-900": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0667,
+            0.098,
+            0.1333
+          ],
+          "hex": "#111922"
+        }
+      },
+      "night-950": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0392,
+            0.0588,
+            0.0784
+          ],
+          "hex": "#0a0f14"
+        }
+      },
+      "amber-100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9686,
+            0.902,
+            0.8118
+          ],
+          "hex": "#f7e6cf"
+        }
+      },
+      "amber-400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9569,
+            0.6667,
+            0.2392
+          ],
+          "hex": "#f4aa3d"
+        }
+      },
+      "amber-700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.451,
+            0.2431,
+            0
+          ],
+          "hex": "#733e00"
+        }
+      },
+      "amber-900": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2275,
+            0.1647,
+            0.0706
+          ],
+          "hex": "#3a2a12"
+        }
+      },
+      "amber-950": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.102,
+            0.0706,
+            0.0196
+          ],
+          "hex": "#1a1205"
+        }
+      },
+      "teal-100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8314,
+            0.9255,
+            0.9333
+          ],
+          "hex": "#d4ecee"
+        }
+      },
+      "teal-300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3216,
+            0.7922,
+            0.8314
+          ],
+          "hex": "#52cad4"
+        }
+      },
+      "teal-700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0039,
+            0.3294,
+            0.3608
+          ],
+          "hex": "#01545c"
+        }
+      },
+      "teal-900": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0627,
+            0.1922,
+            0.2275
+          ],
+          "hex": "#10313a"
+        }
+      },
+      "red-100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9843,
+            0.8902,
+            0.8784
+          ],
+          "hex": "#fbe3e0"
+        }
+      },
+      "red-300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.6275,
+            0.5725
+          ],
+          "hex": "#ffa092"
+        }
+      },
+      "red-700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6118,
+            0.0118,
+            0
+          ],
+          "hex": "#9c0300"
+        }
+      },
+      "red-900": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2275,
+            0.0902,
+            0.0784
+          ],
+          "hex": "#3a1714"
+        }
+      },
+      "violet-100": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9216,
+            0.8941,
+            0.9804
+          ],
+          "hex": "#ebe4fa"
+        }
+      },
+      "violet-300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7608,
+            0.6784,
+            1
+          ],
+          "hex": "#c2adff"
+        }
+      },
+      "violet-600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3451,
+            0.1961,
+            0.651
+          ],
+          "hex": "#5832a6"
+        }
+      },
+      "violet-900": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.149,
+            0.1137,
+            0.251
+          ],
+          "hex": "#261d40"
+        }
+      },
+      "navy-975": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0196,
+            0.0314,
+            0.0471
+          ],
+          "hex": "#05080c"
+        }
+      },
+      "navy-800": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0549,
+            0.1647,
+            0.2784
+          ],
+          "hex": "#0e2a47"
+        }
+      },
+      "navy-shadow-18": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0588,
+            0.1137,
+            0.1647
+          ],
+          "hex": "#0f1d2a",
+          "alpha": 0.18
+        }
+      },
+      "navy-shadow-12": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0588,
+            0.1137,
+            0.1647
+          ],
+          "hex": "#0f1d2a",
+          "alpha": 0.12
+        }
+      },
+      "black-shadow-40": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0039,
+            0.0118,
+            0.0196
+          ],
+          "hex": "#010305",
+          "alpha": 0.4
+        }
+      },
+      "black-shadow-30": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0039,
+            0.0118,
+            0.0196
+          ],
+          "hex": "#010305",
+          "alpha": 0.3
+        }
+      },
+      "cyan-700": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0667,
+            0.4157,
+            0.4784
+          ],
+          "hex": "#116a7a"
+        }
+      },
+      "green-400": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2471,
+            0.7098,
+            0.5608
+          ],
+          "hex": "#3fb58f"
+        }
+      },
+      "gold-300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9137,
+            0.7529,
+            0.2902
+          ],
+          "hex": "#e9c04a"
+        }
+      },
+      "cream-50": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1,
+            0.9569,
+            0.8392
+          ],
+          "hex": "#fff4d6"
+        }
+      }
+    },
+    "duration": {
+      "1": {
+        "$type": "duration",
+        "$value": {
+          "value": 100,
+          "unit": "ms"
+        }
+      },
+      "2": {
+        "$type": "duration",
+        "$value": {
+          "value": 150,
+          "unit": "ms"
+        }
+      },
+      "3": {
+        "$type": "duration",
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        }
+      },
+      "4": {
+        "$type": "duration",
+        "$value": {
+          "value": 300,
+          "unit": "ms"
+        }
+      },
+      "pulse": {
+        "$type": "duration",
+        "$value": {
+          "value": 2000,
+          "unit": "ms"
+        }
+      }
+    },
+    "easing": {
+      "standard": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.2,
+          0,
+          0,
+          1
+        ]
+      },
+      "decelerate": {
+        "$type": "cubicBezier",
+        "$value": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "accelerate": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.3,
+          0,
+          1,
+          1
+        ]
+      },
+      "emphasized-decelerate": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.05,
+          0.7,
+          0.1,
+          1
+        ]
+      },
+      "pulse": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.42,
+          0,
+          0.58,
+          1
+        ]
+      }
+    }
+  },
+  "color": {
+    "light": {
+      "bg": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-50}",
+        "$description": "App background behind cards and panels."
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{primitive.color.white}",
+        "$description": "Cards, panels, top bar, navigation."
+      },
+      "surface-raised": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-100}",
+        "$description": "Inset areas, skeletons, hover on secondary controls."
+      },
+      "surface-overlay": {
+        "$type": "color",
+        "$value": "#ffffff",
+        "$description": "Popovers, menus, dialogs and drawers: what floats over the page. White in light mode, where the shadow lifts it."
+      },
+      "shadow-key": {
+        "$type": "color",
+        "$value": "{primitive.color.navy-shadow-18}",
+        "$description": "The tight key shadow under a floating surface: the ground's slate hue, not black, at 18%."
+      },
+      "shadow-ambient": {
+        "$type": "color",
+        "$value": "{primitive.color.navy-shadow-12}",
+        "$description": "The wide, soft ambient shadow around a floating surface: slate at 12%."
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-950}",
+        "$description": "Primary text and icons."
+      },
+      "ink-muted": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-600}",
+        "$description": "Secondary text: timestamps, units, captions, inactive navigation."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-200}",
+        "$description": "Decorative dividers and card outlines; never a control boundary."
+      },
+      "border-control": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-600}",
+        "$description": "Boundaries of inputs, selects and secondary buttons (>= 3:1, WCAG 1.4.11)."
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-700}",
+        "$description": "Interactive: links and the current place in navigation."
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": "{primitive.color.white}",
+        "$description": "Text and icons on an accent fill."
+      },
+      "action": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-400}",
+        "$description": "The main action's fill: the primary button."
+      },
+      "on-action": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-950}",
+        "$description": "Text and icons on the main action."
+      },
+      "action-edge": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-700}",
+        "$description": "The main action's edge (>= 3:1 on every plane, WCAG 1.4.11): it carries the shape where the fill is pale."
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-600}",
+        "$description": "What is chosen or filled: a checked box, a switch that is on, the bar of a selected row, progress."
+      },
+      "on-selected": {
+        "$type": "color",
+        "$value": "{primitive.color.white}",
+        "$description": "Marks and text on a selected fill."
+      },
+      "selected-soft": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-100}",
+        "$description": "Tint behind what is selected or current."
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-700}",
+        "$description": "Keyboard focus ring."
+      },
+      "info": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-600}",
+        "$description": "Information: info notices and tags, level bars."
+      },
+      "info-soft": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-100}",
+        "$description": "Tint behind info notices and tags."
+      },
+      "success": {
+        "$type": "color",
+        "$value": "{primitive.color.teal-700}",
+        "$description": "Healthy, online, done."
+      },
+      "success-soft": {
+        "$type": "color",
+        "$value": "{primitive.color.teal-100}",
+        "$description": "Tint behind success tags."
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-700}",
+        "$description": "A temporary or declared condition the user should know about."
+      },
+      "warning-soft": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-100}",
+        "$description": "Tint behind warning notices and tags."
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{primitive.color.red-700}",
+        "$description": "Faults, errors, destructive actions."
+      },
+      "danger-soft": {
+        "$type": "color",
+        "$value": "{primitive.color.red-100}",
+        "$description": "Tint behind fault notices, tags and danger buttons."
+      },
+      "special": {
+        "$type": "color",
+        "$value": "{primitive.color.violet-600}",
+        "$description": "A category set apart (restricted, private, beta)."
+      },
+      "special-soft": {
+        "$type": "color",
+        "$value": "{primitive.color.violet-100}",
+        "$description": "Tint behind special tags."
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "{primitive.color.navy-975}",
+        "$description": "The veil behind modal overlays: dark in both modes, used translucent."
+      }
+    },
+    "dark": {
+      "bg": {
+        "$type": "color",
+        "$value": "{primitive.color.night-950}",
+        "$description": "App background behind cards and panels."
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{primitive.color.night-900}",
+        "$description": "Cards, panels, top bar, navigation."
+      },
+      "surface-raised": {
+        "$type": "color",
+        "$value": "{primitive.color.night-850}",
+        "$description": "Inset areas, skeletons, hover on secondary controls."
+      },
+      "surface-overlay": {
+        "$type": "color",
+        "$value": "{primitive.color.night-825}",
+        "$description": "What floats over the page: one step lighter than surface-raised, because in a dark theme a nearer surface is lighter (Material, Atlassian)."
+      },
+      "shadow-key": {
+        "$type": "color",
+        "$value": "{primitive.color.black-shadow-40}",
+        "$description": "The key shadow: near-black in the ground's hue at 40%; shadows stay dark in a dark theme."
+      },
+      "shadow-ambient": {
+        "$type": "color",
+        "$value": "{primitive.color.black-shadow-30}",
+        "$description": "The ambient shadow: near-black at 30%. Barely visible on a dark ground, by design: the lighter surface lifts."
+      },
+      "ink": {
+        "$type": "color",
+        "$value": "{primitive.color.frost-100}",
+        "$description": "Primary text and icons."
+      },
+      "ink-muted": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-400}",
+        "$description": "Secondary text: timestamps, units, captions, inactive navigation."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{primitive.color.night-800}",
+        "$description": "Decorative dividers and card outlines; never a control boundary."
+      },
+      "border-control": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-400}",
+        "$description": "Boundaries of inputs, selects and secondary buttons (>= 3:1, WCAG 1.4.11)."
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-400}",
+        "$description": "Interactive: links and the current place in navigation."
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-950}",
+        "$description": "Text and icons on an accent fill."
+      },
+      "action": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-400}",
+        "$description": "The main action's fill: the primary button."
+      },
+      "on-action": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-950}",
+        "$description": "Text and icons on the main action."
+      },
+      "action-edge": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-400}",
+        "$description": "The main action's edge (>= 3:1 on every plane, WCAG 1.4.11): it carries the shape where the fill is pale."
+      },
+      "selected": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-400}",
+        "$description": "What is chosen or filled: a checked box, a switch that is on, the bar of a selected row, progress."
+      },
+      "on-selected": {
+        "$type": "color",
+        "$value": "{primitive.color.night-950}",
+        "$description": "Marks and text on a selected fill."
+      },
+      "selected-soft": {
+        "$type": "color",
+        "$value": "{primitive.color.night-810}",
+        "$description": "Tint behind what is selected or current."
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-400}",
+        "$description": "Keyboard focus ring."
+      },
+      "info": {
+        "$type": "color",
+        "$value": "{primitive.color.slate-400}",
+        "$description": "Information: info notices and tags, level bars."
+      },
+      "info-soft": {
+        "$type": "color",
+        "$value": "{primitive.color.night-850}",
+        "$description": "Tint behind info notices and tags."
+      },
+      "success": {
+        "$type": "color",
+        "$value": "{primitive.color.teal-300}",
+        "$description": "Healthy, online, done."
+      },
+      "success-soft": {
+        "$type": "color",
+        "$value": "{primitive.color.teal-900}",
+        "$description": "Tint behind success tags."
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-400}",
+        "$description": "A temporary or declared condition the user should know about."
+      },
+      "warning-soft": {
+        "$type": "color",
+        "$value": "{primitive.color.amber-900}",
+        "$description": "Tint behind warning notices and tags."
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{primitive.color.red-300}",
+        "$description": "Faults, errors, destructive actions."
+      },
+      "danger-soft": {
+        "$type": "color",
+        "$value": "{primitive.color.red-900}",
+        "$description": "Tint behind fault notices, tags and danger buttons."
+      },
+      "special": {
+        "$type": "color",
+        "$value": "{primitive.color.violet-300}",
+        "$description": "A category set apart (restricted, private, beta)."
+      },
+      "special-soft": {
+        "$type": "color",
+        "$value": "{primitive.color.violet-900}",
+        "$description": "Tint behind special tags."
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "{primitive.color.navy-975}",
+        "$description": "The veil behind modal overlays: dark in both modes, used translucent."
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "display": {
+        "$type": "fontFamily",
+        "$value": [
+          "Archivo",
+          "Arial Narrow",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif"
+        ],
+        "$description": "Headlines, page titles and the wordmark."
+      },
+      "body": {
+        "$type": "fontFamily",
+        "$value": [
+          "Source Sans 3",
+          "Segoe UI",
+          "system-ui",
+          "-apple-system",
+          "sans-serif"
+        ],
+        "$description": "Running text, labels and controls."
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": [
+          "JetBrains Mono",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "Consolas",
+          "monospace"
+        ],
+        "$description": "Numbers, ids and code."
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Running text."
+      },
+      "semibold": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Small labels and table heads."
+      },
+      "bold": {
+        "$type": "fontWeight",
+        "$value": 700,
+        "$description": "Labels, buttons and headings."
+      },
+      "display": {
+        "$type": "fontWeight",
+        "$value": 750,
+        "$description": "Headings in the display family."
+      }
+    },
+    "size": {
+      "2xs": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.8125,
+          "unit": "rem"
+        },
+        "$description": "Tab-bar labels."
+      },
+      "xs": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.8125,
+          "unit": "rem"
+        },
+        "$description": "Table heads, mono meta."
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "$description": "Field labels, hints, captions inside controls."
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "$description": "Button and tab labels."
+      },
+      "base": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "Field values, row titles."
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.125,
+          "unit": "rem"
+        },
+        "$description": "Panel headings."
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.375,
+          "unit": "rem"
+        },
+        "$description": "Dialog and empty-state headings."
+      }
+    },
+    "leading": {
+      "tight": {
+        "$type": "number",
+        "$value": 1.3,
+        "$description": "Labels and one-line controls."
+      },
+      "snug": {
+        "$type": "number",
+        "$value": 1.4,
+        "$description": "Dense rows."
+      },
+      "body": {
+        "$type": "number",
+        "$value": 1.5,
+        "$description": "Running text (WCAG 1.4.8)."
+      }
+    }
+  },
+  "typography": {
+    "display-hero": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontSize": {
+          "value": 3.5,
+          "unit": "rem"
+        },
+        "fontWeight": 750,
+        "lineHeight": 1.05,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Landing and marketing headlines: the expressive set (P82), fluid from phone to desktop (P53).",
+      "$extensions": {
+        "brickyard": {
+          "fontSize": "clamp(2.25rem, 1.75rem + 2.2vi, 3.5rem)",
+          "stretch": "80%"
+        }
+      }
+    },
+    "display-xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontSize": {
+          "value": 2,
+          "unit": "rem"
+        },
+        "fontWeight": 750,
+        "lineHeight": 1.05,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Page titles.",
+      "$extensions": {
+        "brickyard": {
+          "stretch": "80%"
+        }
+      }
+    },
+    "display-l": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontSize": {
+          "value": 1.6,
+          "unit": "rem"
+        },
+        "fontWeight": 750,
+        "lineHeight": 1.05,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Page titles on a phone; section titles.",
+      "$extensions": {
+        "brickyard": {
+          "stretch": "80%"
+        }
+      }
+    },
+    "wordmark": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.display}",
+        "fontSize": {
+          "value": 1.45,
+          "unit": "rem"
+        },
+        "fontWeight": 800,
+        "lineHeight": 1,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "The app's name in the header.",
+      "$extensions": {
+        "brickyard": {
+          "stretch": "68%"
+        }
+      }
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontSize": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "lineHeight": 1.5,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Running text and controls; blocks of text at line height 1.5 (WCAG 1.4.8)."
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontSize": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "fontWeight": 700,
+        "lineHeight": 1.3,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Card and panel headings."
+    },
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontSize": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "lineHeight": 1.5,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Helper text under controls; line height 1.5 (WCAG 1.4.8)."
+    },
+    "data-xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": {
+          "value": 1.7,
+          "unit": "rem"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "One large number, in tabular figures."
+    },
+    "data": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": {
+          "value": 0.8125,
+          "unit": "rem"
+        },
+        "fontWeight": 400,
+        "lineHeight": 1.4,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Times, ids and counts in rows, in tabular figures."
+    },
+    "chip": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": {
+          "value": 0.8125,
+          "unit": "rem"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.3,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "Tags."
+    }
+  },
+  "space": {
+    "px": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      },
+      "$description": "Hairline nudges."
+    },
+    "0-5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Between a label and its hint."
+    },
+    "1": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Gap inside chips and dense rows."
+    },
+    "1-5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Inside compact clusters."
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Gap between chips and small controls."
+    },
+    "2-5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "Row padding, inline control padding."
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "Card inner padding (vertical)."
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "Card inner padding on phone; content gutter on phone."
+    },
+    "4-5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Between form fields."
+    },
+    "5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      },
+      "$description": "Gap between cards on desktop."
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Content gutter on desktop."
+    },
+    "7": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "Between page sections on desktop."
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "Empty-state padding."
+    },
+    "gutter": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Page side padding (Container) and the gap between grid columns."
+    },
+    "section": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Between the sections of a page (Stack gap \"section\")."
+    },
+    "paragraph": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "brickyard": {
+          "css": "0.75em"
+        }
+      },
+      "$description": "Gap between paragraphs in a block of text: 1.5 times the line spacing at line height 1.5 (WCAG 1.4.8)."
+    }
+  },
+  "density": {
+    "$description": "Compact overrides (comfortable is the default values above). Paddings and gaps shrink; size.target never changes (WCAG 2.5.5).",
+    "compact": {
+      "space.2-5": {
+        "$type": "dimension",
+        "$value": {
+          "value": 9,
+          "unit": "px"
+        }
+      },
+      "space.3": {
+        "$type": "dimension",
+        "$value": {
+          "value": 10,
+          "unit": "px"
+        }
+      },
+      "space.4": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      },
+      "space.4-5": {
+        "$type": "dimension",
+        "$value": {
+          "value": 13,
+          "unit": "px"
+        }
+      },
+      "space.5": {
+        "$type": "dimension",
+        "$value": {
+          "value": 14,
+          "unit": "px"
+        }
+      },
+      "space.6": {
+        "$type": "dimension",
+        "$value": {
+          "value": 18,
+          "unit": "px"
+        }
+      },
+      "space.7": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "space.8": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "space.gutter": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      },
+      "space.section": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "size.row": {
+        "$type": "dimension",
+        "$value": {
+          "value": 44,
+          "unit": "px"
+        }
+      },
+      "size.nav-item": {
+        "$type": "dimension",
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        }
+      },
+      "size.widget-row": {
+        "$type": "dimension",
+        "$value": {
+          "value": 64,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "radius": {
+    "1": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Chips, buttons and inputs."
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Cards, panels, banners, segmented controls."
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      },
+      "$description": "Status pills."
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "Bottom sheets."
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": "{radius.1}",
+      "$description": "Buttons, fields, chips."
+    },
+    "card": {
+      "$type": "dimension",
+      "$value": "{radius.2}",
+      "$description": "Cards, notices, popovers, dialogs."
+    },
+    "sheet": {
+      "$type": "dimension",
+      "$value": "{radius.3}",
+      "$description": "The top corners of a bottom sheet."
+    }
+  },
+  "borderWidth": {
+    "1": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      },
+      "$description": "Hairlines: card and control borders, dividers."
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Emphasis: checkbox and radio boxes, invalid fields, the error summary."
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      },
+      "$description": "Markers: the current tab, a selected row."
+    }
+  },
+  "stroke": {
+    "focus-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "The focus ring (WCAG 2.4.13: at least 2 px)."
+    },
+    "focus-offset": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Gap between a control and its focus ring."
+    },
+    "underline-offset": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Link underlines."
+    }
+  },
+  "size": {
+    "target": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "Minimum pointer target (WCAG 2.5.5 AAA). Density never changes it."
+    },
+    "row": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "List row height."
+    },
+    "nav-item": {
+      "$type": "dimension",
+      "$value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "$description": "Tab-bar item height."
+    },
+    "chip": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "Removable tag height (its remove button keeps the 44 px target)."
+    },
+    "icon": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Navigation icons."
+    },
+    "icon-sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      },
+      "$description": "Icons in buttons; checkbox and radio boxes."
+    },
+    "icon-xs": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Select chevron."
+    },
+    "dot": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Status dot in a pill tag."
+    },
+    "meter": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "Meter and progress bar height."
+    },
+    "stripe": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Hatched pattern stripe."
+    },
+    "stripe-repeat": {
+      "$type": "dimension",
+      "$value": {
+        "value": 7,
+        "unit": "px"
+      },
+      "$description": "Hatched pattern period."
+    },
+    "dialog-md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 560,
+        "unit": "px"
+      },
+      "$description": "Dialog and drawer width."
+    },
+    "dialog-lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 760,
+        "unit": "px"
+      },
+      "$description": "Large dialog width."
+    },
+    "search": {
+      "$type": "dimension",
+      "$value": {
+        "value": 400,
+        "unit": "px"
+      },
+      "$description": "Search field width."
+    },
+    "popover": {
+      "$type": "dimension",
+      "$value": {
+        "value": 320,
+        "unit": "px"
+      },
+      "$description": "Popover max width."
+    },
+    "measure": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      },
+      "$description": "Longest line of running text (WCAG 1.4.8: 80 characters).",
+      "$extensions": {
+        "brickyard": {
+          "css": "80ch"
+        }
+      }
+    },
+    "prose": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "rem"
+      },
+      "$description": "Empty-state text block width."
+    },
+    "container": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1200,
+        "unit": "px"
+      },
+      "$description": "Container \"page\" max width."
+    },
+    "container-wide": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1600,
+        "unit": "px"
+      },
+      "$description": "Container \"wide\" max width."
+    },
+    "widget-row": {
+      "$type": "dimension",
+      "$value": {
+        "value": 80,
+        "unit": "px"
+      },
+      "$description": "One grid row of a widget page (a widget h of 2 is two rows plus the gap)."
+    },
+    "grid-sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "rem"
+      },
+      "$description": "Grid minItemWidth sm; Split side width sm."
+    },
+    "grid-md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "rem"
+      },
+      "$description": "Grid minItemWidth md; Split side md."
+    },
+    "grid-lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "rem"
+      },
+      "$description": "Grid minItemWidth lg; Split side lg."
+    },
+    "grid-xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 26,
+        "unit": "rem"
+      },
+      "$description": "Grid minItemWidth xl; Split side xl."
+    },
+    "aside": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "rem"
+      },
+      "$description": "AppShell aside width on large screens."
+    },
+    "rail-compact": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "rem"
+      },
+      "$description": "AppNav compact rail width (railSize compact): each item an icon over a short label that wraps."
+    }
+  },
+  "shadow": {
+    "0": {
+      "$type": "shadow",
+      "$value": [],
+      "$description": "Flat: everything in the page flow (cards, panels, widgets, buttons, fields). Their edge is a border or a tone.",
+      "$extensions": {
+        "brickyard": {
+          "css": "none"
+        }
+      }
+    },
+    "overlay": {
+      "$type": "shadow",
+      "$value": [],
+      "$description": "Popovers, menus and select lists: one step above the page. A lighter surface in dark mode does the lifting. Two layers, light from above: a tight key shadow and a soft ambient one.",
+      "$extensions": {
+        "brickyard": {
+          "css": "0 1px 2px var(--shadow-key), 0 4px 12px var(--shadow-ambient)"
+        }
+      }
+    },
+    "modal": {
+      "$type": "shadow",
+      "$value": [],
+      "$description": "Dialogs and drawers: higher, so larger and softer.",
+      "$extensions": {
+        "brickyard": {
+          "css": "0 2px 4px var(--shadow-key), 0 12px 32px var(--shadow-ambient)"
+        }
+      }
+    },
+    "drag": {
+      "$type": "shadow",
+      "$value": [],
+      "$description": "Something being dragged: the highest level, the largest and softest shadow.",
+      "$extensions": {
+        "brickyard": {
+          "css": "0 4px 8px var(--shadow-key), 0 20px 48px var(--shadow-ambient)"
+        }
+      }
+    }
+  },
+  "breakpoint": {
+    "medium": {
+      "$type": "dimension",
+      "$value": {
+        "value": 600,
+        "unit": "px"
+      },
+      "$description": "Window size class medium (Android/M3: 600 dp)."
+    },
+    "expanded": {
+      "$type": "dimension",
+      "$value": {
+        "value": 840,
+        "unit": "px"
+      },
+      "$description": "Window size class expanded (840 dp)."
+    },
+    "large": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1200,
+        "unit": "px"
+      },
+      "$description": "Window size class large (1200 dp)."
+    },
+    "xlarge": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1600,
+        "unit": "px"
+      },
+      "$description": "Window size class extra-large (1600 dp)."
+    }
+  },
+  "motion": {
+    "state": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{primitive.duration.1}",
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": "{primitive.easing.standard}"
+      },
+      "$description": "Button press, focus ring, switch thumb."
+    },
+    "enter": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{primitive.duration.3}",
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": "{primitive.easing.decelerate}"
+      },
+      "$description": "Menus, banners and status lines arriving."
+    },
+    "exit": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{primitive.duration.2}",
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": "{primitive.easing.accelerate}"
+      },
+      "$description": "Menus, banners and status lines leaving."
+    },
+    "overlay": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{primitive.duration.4}",
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": "{primitive.easing.emphasized-decelerate}"
+      },
+      "$description": "Drawers, sheets and dialogs arriving."
+    },
+    "overlay-exit": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{primitive.duration.3}",
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": "{primitive.easing.accelerate}"
+      },
+      "$description": "Drawers, sheets and dialogs leaving."
+    },
+    "pulse": {
+      "$type": "transition",
+      "$value": {
+        "duration": "{primitive.duration.pulse}",
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": "{primitive.easing.pulse}"
+      },
+      "$description": "Loops: the live dot, a waiting ring, and the bar of a list being refreshed; `animation` only. Stops while the tab is hidden.",
+      "$extensions": {
+        "brickyard": {
+          "iterations": "infinite"
+        }
+      }
+    },
+    "travel": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "How far menus and banners move as they enter and leave."
+    },
+    "travel-full": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      },
+      "$extensions": {
+        "brickyard": {
+          "css": "100%"
+        }
+      },
+      "$description": "Drawers and sheets travel their own width or height."
+    }
+  }
+}

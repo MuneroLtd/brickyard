@@ -1,0 +1,185 @@
+/* A guide (Guide.tsx): its contents beside it from 840 px, and each section's words beside its code and tables from
+   1100 px. The live part at the top is one framed box in two halves. */
+@layer app {
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+    min-width: 0;
+  }
+
+  /* A short title leaves room for Copy page beside it on a phone. */
+  .title {
+    --pageheader-title-basis: 8rem;
+  }
+
+  /* What Copy page says wraps under it on the narrowest screens, so the button stays beside the title. */
+  @media (max-width: 359px) {
+    .copy {
+      max-width: 9rem;
+    }
+  }
+
+  .head {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4) var(--space-7);
+    padding-block-start: var(--space-6);
+    border-block-start: var(--border-width-1) solid var(--border);
+  }
+
+  .proof {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  /* What a table lists is a name to copy: whole, on one line. */
+  .proof td:first-child code {
+    white-space: nowrap;
+  }
+
+  .live {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    overflow: clip;
+  }
+
+  .half {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .part {
+    min-width: 0;
+    padding: var(--space-5);
+  }
+
+  /* The status has its room from the start, so nothing below it moves when it speaks. */
+  .status {
+    min-height: var(--space-7);
+  }
+
+  .stage {
+    display: grid;
+    align-content: center;
+    gap: var(--space-5);
+  }
+
+  .facts {
+    display: grid;
+    align-content: center;
+    gap: var(--space-2) var(--space-5);
+    margin: 0;
+    background: var(--surface-raised);
+    border-block-start: var(--border-width-1) solid var(--border);
+  }
+
+  .facts > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: var(--space-4);
+  }
+
+  .facts dt {
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+    color: var(--ink-muted);
+  }
+
+  .facts dd {
+    margin: 0;
+    padding-inline: var(--space-2);
+    border: var(--border-width-1) solid transparent;
+    border-radius: var(--radius-1);
+    font: var(--type-chip);
+    font-variant-ligatures: no-contextual;
+    font-size: var(--font-size-lg);
+    color: var(--ink);
+  }
+
+  /* A state that is not the one at rest is framed, so the change is seen without reading its colour. */
+  .facts dd:is([data-shows='pending'], [data-shows='success'], [data-shows='error']) {
+    border-color: currentcolor;
+  }
+
+  .facts dd[data-shows='success'] {
+    color: var(--success);
+  }
+
+  .facts dd[data-shows='error'] {
+    color: var(--danger);
+  }
+
+  .test {
+    gap: var(--space-3);
+    align-content: start;
+    border-block-start: var(--border-width-1) solid var(--border);
+  }
+
+  .test > p {
+    max-width: none;
+    margin: 0;
+  }
+
+  .test > .label {
+    font: var(--type-label);
+  }
+
+  .test > .say {
+    min-height: 3em;
+  }
+
+  .test pre {
+    margin: 0;
+    overflow-x: auto;
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+    line-height: 1.6;
+  }
+
+  .test pre code {
+    display: block;
+    width: fit-content;
+    padding: var(--space-1) var(--space-2);
+    border: var(--border-width-1) solid transparent;
+    font: inherit;
+  }
+
+  .test code[data-waits] {
+    border-color: var(--ink-muted);
+    border-radius: var(--radius-1);
+    background: var(--surface-raised);
+  }
+
+  @media (min-width: 1100px) {
+    .live {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .live > :last-child {
+      border-block-start: 0;
+      border-inline-start: var(--border-width-1) solid var(--border);
+    }
+
+    .half:first-child {
+      grid-template-rows: 1fr auto;
+    }
+
+    .section {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+}

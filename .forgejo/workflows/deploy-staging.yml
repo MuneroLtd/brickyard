@@ -1,0 +1,42 @@
+# A merge to main deploys staging. ./ctl.sh sends the merged commit's git archive to the staging host's forced command
+# `deploy-staging brickyard <sha>`, which builds the root Dockerfile from it and serves it; the key can run nothing else. ctl.sh then waits until the
+# served X-Staging-Commit is the sha, /components/index.json answers 200 and parses, and X-Robots-Tag carries noindex,
+# and fails naming the check that did not pass. Production moves only on a release.
+#
+# Deploys queue and never cancel one another, so a deploy is never cut off half-sent and the last merge is the one served.
+#
+# Least privilege: the deploy key (secret STAGING_DEPLOY_SSH_KEY) and the staging host's known_hosts line (variable
+# STAGING_KNOWN_HOSTS) are read only in the deploy step's env; ci.yml reads no secret (scripts/ctl.test.mjs checks
+# both). Forgejo secrets are repository-wide, so the boundary is the key's forced command. No checkout
+# persists the job token in .git/config.
+name: deploy-staging
+on:
+  push:
+    branches: [main]
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+jobs:
+  deploy-staging:
+    name: deploy-staging
+    # The runner that takes deploys alone, so that no test run holds one up.
+    runs-on: lab-deploy
+    # The host builds the image (npm ci and the three builds) inside the ssh call; ctl.sh then waits up to a minute.
+    timeout-minutes: 30
+    steps:
+      # The full history: ctl.sh refuses a sha it cannot place on origin/main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Node reads the served components/index.json in ctl.sh's check.
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: package.json
+      - name: Deploy the merged commit to staging
+        env:
+          STAGING_DEPLOY_SSH_KEY: ${{ secrets.STAGING_DEPLOY_SSH_KEY }}
+          STAGING_HOST: ${{ vars.STAGING_HOST }}
+          STAGING_URL: ${{ vars.STAGING_URL }}
+          STAGING_KNOWN_HOSTS: ${{ vars.STAGING_KNOWN_HOSTS }}
+        run: ./ctl.sh deploy --target staging --ref "$GITHUB_SHA"

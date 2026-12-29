@@ -1,0 +1,100 @@
+{
+  "name": "NumberField",
+  "family": "Form controls",
+  "summary": "A number with its unit beside it (read with the label) and its range said in words.",
+  "aliases": ["number input", "quantity"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Counts, durations, percentages, frequencies."
+  ],
+  "whenNot": [
+    {
+      "use": "TextField",
+      "when": "An identifier that happens to be digits (a phone number, an id)"
+    }
+  ],
+  "variants": {},
+  "dataState": [
+    "idle",
+    "error",
+    "disabled"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the field wrapper"
+    },
+    {
+      "part": "input",
+      "element": "the box"
+    },
+    {
+      "part": "description",
+      "element": "the hint"
+    },
+    {
+      "part": "error",
+      "element": "the error in words (data-error-for = the input id)"
+    },
+    {
+      "part": "unit",
+      "element": "the unit beside the box"
+    }
+  ],
+  "roles": [
+    "textbox (spinbutton behaviour)"
+  ],
+  "a11y": [
+    "The label is always visible above the box; placeholder is never the label (Baymard, GOV.UK).",
+    "The hint sits between label and box and is part of the description; no links in hints.",
+    "Errors: in words that say what to do, with an icon, linked to the box (aria-describedby), aria-invalid on the box. In a Form an error appears and clears only on a submit attempt, never as the box is left or while typing, so nothing below the box moves under a pointer between pressing on the box and pressing Save (GOV.UK validation pattern). Outside a Form it shows as React Aria commits it: when the box is left, or as typed with validationBehavior=\"aria\".",
+    "Box at least 44 px; the theme's focus ring; invalid is a thicker danger border plus words, never colour alone.",
+    "The unit is part of the accessible name (\"Keep notes for days\"); the range is in the hint (\"From 1 to 365 days.\").",
+    "Arrow keys step. Out-of-range input is clamped on blur (commitBehavior snap), or refused with commitBehavior validate: the box keeps what was typed and the error says the range in words (\"Enter a number from 0 to 100 %.\").",
+    "A character the number cannot have is not typed, and nothing says so: with minValue 0, typing -3 leaves 3. Where a wrong sign matters, as in an amount of money, leave minValue out and refuse the value in your own check, so that the person sees what they typed.",
+    "The range's numbers are formatted as the box formats them: the field's locale and formatOptions (\"From 1,000 to 250,000 GBP.\").",
+    "Read-only (isReadOnly) keeps the words at full contrast in a quiet box with a padlock by the label, and the root has data-readonly; disabled fades the box."
+  ],
+  "keyboard": [
+    {
+      "key": "ArrowUp",
+      "action": "Steps the number up by one step."
+    },
+    {
+      "key": "ArrowDown",
+      "action": "Steps the number down by one step."
+    },
+    {
+      "key": "PageUp",
+      "action": "Steps the number up by one step, as Arrow Up does."
+    },
+    {
+      "key": "PageDown",
+      "action": "Steps the number down by one step, as Arrow Down does."
+    },
+    {
+      "key": "Home",
+      "action": "Sets the lowest number allowed, when the field has one."
+    },
+    {
+      "key": "End",
+      "action": "Sets the highest number allowed, when the field has one."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/",
+  "playwright": [
+    "await page.getByRole('textbox', { name: 'Keep notes for days' }).fill('90')",
+    "await page.getByRole('textbox', { name: 'Share %' }).fill('250'); await page.keyboard.press('Tab'); await expect(page.getByTestId('budget.share.error')).toHaveText('Enter a number from 0 to 100 %.')"
+  ],
+  "example": "<NumberField\n  name=\"keep\"\n  label=\"Keep notes for\"\n  unit=\"days\"\n  minValue={1}\n  maxValue={365}\n  defaultValue={30}\n  testId=\"settings.keep\"\n/>",
+  "principles": [
+    "P13",
+    "P15"
+  ],
+  "states": {
+    "error": "the root follows the validation the field shows: isInvalid, a failed required/pattern/validate check, or a server error from the Form; in a Form, as of the latest submit attempt.",
+    "refused": "commitBehavior=\"validate\": a value outside the range stays as typed, aria-invalid, the root's data-state error, and the error part says the range in words; in a Form the submit is refused and the summary links to it.",
+    "read-only": "isReadOnly: the root carries data-readonly; the arrow keys change nothing."
+  }
+}

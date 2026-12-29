@@ -1,0 +1,119 @@
+{
+  "name": "Table",
+  "family": "Content",
+  "summary": "Records in rows and columns, to compare across them.",
+  "aliases": ["rows and columns"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Comparing the same facts across records: jobs, health checks, rates.",
+    "A few records read one at a time on a narrow screen: `narrowLayout=\"stack\"` draws each row as a card, still a table to a screen reader. Keep `scroll` (the default) when a column is compared across rows."
+  ],
+  "whenNot": [
+    {
+      "use": "DataTable",
+      "when": "People sort the rows or select them"
+    },
+    {
+      "use": "RowList",
+      "when": "Like things one per row without columns to compare"
+    },
+    {
+      "use": "nothing",
+      "when": "Layout: never a table for layout"
+    }
+  ],
+  "variants": {
+    "density": [
+      "md",
+      "compact"
+    ],
+    "narrowLayout": [
+      "scroll",
+      "stack"
+    ],
+    "stackBelow": [
+      "medium",
+      "expanded"
+    ],
+    "column.numeric": [
+      "true",
+      "false"
+    ],
+    "column.isAction": [
+      "true",
+      "false"
+    ]
+  },
+  "dataState": [
+    "idle (with narrowLayout=\"stack\": data-layout stacked|table, data-bp)",
+    "empty",
+    "loading",
+    "error"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the scroll region (role=region, named by the caption or the labelledBy heading); `data-more-start` / `data-more-end` while that end hides columns"
+    },
+    {
+      "part": "table",
+      "element": "the table"
+    },
+    {
+      "part": "row",
+      "element": "each body row (data-key)"
+    },
+    {
+      "part": "cell-label",
+      "element": "stacked only: the column's name beside each cell's value (aria-hidden; not on the row header, an isAction column or an empty header)"
+    },
+    {
+      "part": "empty",
+      "element": "the empty cell"
+    },
+    {
+      "part": "loading",
+      "element": "the loading cell, while busy with no rows yet"
+    },
+    {
+      "part": "error",
+      "element": "a failed load (EmptyState error: its parts are error.title, error.body, error.trace and error.retry), in place of the content or before it"
+    }
+  ],
+  "roles": [
+    "region",
+    "table",
+    "columnheader",
+    "rowheader",
+    "cell"
+  ],
+  "a11y": [
+    "Named by its caption, or by a visible heading through `labelledBy` (one of the two; neither or both throws); `th scope`; one column can be the row header.",
+    "Narrow screens scroll the table inside its focusable region, never the page (1.4.10, which exempts data tables).",
+    "`narrowLayout=\"stack\"`: while its own region is under `stackBelow`'s size class each row is drawn as a card, and it stays a table to assistive technology: the roles are restated on the real elements (`table`, `rowgroup`, `row`, `columnheader`, `rowheader`, `cell`), the header row is visually hidden (never `display: none`) so every cell keeps its column header, and each visible cell label is `aria-hidden`, so a cell is read once, with its header.",
+    "Stacked, the row-header column moves first in the DOM (header row and body rows together), so the reading order is the visual order; set `isRowHeader` on the column that names a record, so each card has a title. As a table, the app's column order stands.",
+    "Stacked, the region has a tab stop only while it scrolls; the scroll default keeps it always. The region is `position: relative`, so visually hidden text inside it never widens the page.",
+    "An `isAction` column's header stays visible text (axe empty-table-header); its controls should be Buttons or standalone Links, 44 px targets, wrapping `--space-2` apart.",
+    "Units in the header, not every cell.",
+    "With `labelledBy` the scroll region is a region named by that heading: inside a Card, leave the Card's `region` off, or the page has two regions of one name.",
+    "A table loading with no rows yet says so in one row (`loadingText`); a busy table with rows keeps them.",
+    "A refresh (`isBusy` with rows on screen) keeps them, under a striped bar that takes no room; the root has data-refreshing as well as aria-busy.",
+    "A failed load (`error`) has an alert icon, says what failed and offers Try again (`onRetry`). With no rows it takes their place; when a refresh failed it sits before them. It is announced (role=\"alert\"), and again if a retry fails; while one runs, Try again waits and keeps focus."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "const table = page.getByRole('table', { name: 'Jobs this week' })",
+    "await expect(table.locator('tbody tr')).toHaveCount(2)",
+    "await expect(page.getByTestId('jobs.table.loading')).toHaveText('Loading…')",
+    "await expect(page.getByTestId('exports.table')).toHaveAttribute('data-layout', 'stacked')"
+  ],
+  "example": "<Table\n  caption=\"Jobs this week\"\n  columns={[\n    {\n      key: 'name',\n      header: 'Job',\n      isRowHeader: true,\n      cell: (j) => j.name,\n    },\n    {\n      key: 'owner',\n      header: 'Started by',\n      cell: (j) => j.owner,\n    },\n    {\n      key: 'started',\n      header: 'Started',\n      cell: (j) => j.started,\n    },\n    {\n      key: 'took',\n      header: 'Took (s)',\n      numeric: true,\n      cell: (j) => j.took.toFixed(1),\n    },\n  ]}\n  rows={jobs}\n  rowKey={(j) => j.id}\n  testId=\"jobs.table\"\n/>",
+  "principles": [
+    "P19b",
+    "P30"
+  ],
+  "notes": [
+    "In a padded Card, Dialog, Drawer, Popover, Disclosure or Notice the first column starts on the container's text edge. Elsewhere the table keeps an inset of its own; a padded box of your own removes it with `--content-inset: 0px`."
+  ]
+}

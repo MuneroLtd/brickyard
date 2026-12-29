@@ -1,0 +1,143 @@
+{
+  "name": "CommandPalette",
+  "family": "Overlays",
+  "summary": "The app's actions in a dialog, found by typing, each with its keyboard shortcut.",
+  "aliases": [
+    "command menu",
+    "command bar",
+    "quick actions",
+    "action search"
+  ],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "An app with many actions, for people who use it every day and know what they want."
+  ],
+  "whenNot": [
+    {
+      "use": "Menu",
+      "when": "The few actions of one thing"
+    },
+    {
+      "use": "SearchField",
+      "when": "Searching records or pages"
+    },
+    {
+      "use": "a Button on the screen as well",
+      "when": "The only way to an action: a person who does not know its name would never find it"
+    }
+  ],
+  "variants": {},
+  "dataState": [
+    "idle",
+    "empty (on the list part: nothing matches)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the dialog, while open"
+    },
+    {
+      "part": "scrim",
+      "element": "the page behind it"
+    },
+    {
+      "part": "title",
+      "element": "the heading"
+    },
+    {
+      "part": "input",
+      "element": "the text box"
+    },
+    {
+      "part": "close",
+      "element": "the button that closes it"
+    },
+    {
+      "part": "list",
+      "element": "the list of actions, with a data-state of its own: idle or empty"
+    },
+    {
+      "part": "option",
+      "element": "each action (data-key is its id)"
+    },
+    {
+      "part": "keys",
+      "element": "an action's shortcut (a Kbd)"
+    },
+    {
+      "part": "empty",
+      "element": "the words in a list with nothing that matches"
+    },
+    {
+      "part": "status",
+      "element": "the polite live region that says how many actions match"
+    }
+  ],
+  "roles": [
+    "dialog",
+    "textbox",
+    "listbox",
+    "option",
+    "button (close)",
+    "status"
+  ],
+  "a11y": [
+    "Focus stays in the box, and aria-activedescendant names the action the arrows are on.",
+    "How many actions match is announced as the words change, and that none does.",
+    "Escape or Close closes it, and focus goes back to where it was.",
+    "An action that cannot run yet stays in the arrow order with its reason.",
+    "An action is named by all it shows: its label, its second line, then its keys (WCAG 2.5.3).",
+    "The box keeps its place while the list changes."
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+  "keyboard": [
+    {
+      "key": "Printable characters",
+      "action": "Narrow the list and move to the first match."
+    },
+    {
+      "key": "ArrowDown",
+      "action": "Moves to the next action."
+    },
+    {
+      "key": "ArrowUp",
+      "action": "Moves to the action before."
+    },
+    {
+      "key": "Enter",
+      "action": "Runs the action the arrows are on, and closes the palette."
+    },
+    {
+      "key": "Escape",
+      "action": "Closes the palette, with words in the box or not."
+    }
+  ],
+  "playwright": [
+    "await page.getByRole('button', { name: 'Actions' }).click()",
+    "await page.getByRole('textbox', { name: 'Search actions' }).fill('theme')",
+    "await page.getByRole('option', { name: 'Change theme' }).click()",
+    "await expect(page.getByTestId('app.actions')).toHaveCount(0)",
+    "await page.keyboard.press('k') // the key of the 'actions' binding",
+    "await expect(page.getByTestId('app.actions.option')).toHaveCount(2)"
+  ],
+  "example": "<CommandPalette\n  trigger={<Button>Actions</Button>}\n  title=\"Search actions\"\n  shortcut=\"actions\"\n  actions={[\n    {\n      id: 'new-invoice',\n      label: 'New invoice',\n      binding: 'new-invoice',\n    },\n    { id: 'theme', label: 'Change theme' },\n  ]}\n  onAction={run}\n  testId=\"app.actions\"\n/>",
+  "principles": [
+    "P1",
+    "P18",
+    "P27",
+    "P30"
+  ],
+  "states": {
+    "empty": "on the list part: nothing matches what is typed."
+  },
+  "notes": [
+    "`shortcut` and each action's `binding` are ids of the table that KeymapProvider has. A key is written there once: the palette opens by it and shows it. An id the table does not have shows nothing.",
+    "The palette shows a binding's keys and registers no handler for it: the screen that owns the action does, with `useKeyBinding`.",
+    "Keymap leaves keys with Ctrl, Alt or Cmd to the browser, so `shortcut` is a plain key. It waits while a person types in a field.",
+    "The palette is closed and focus is back before `onAction` runs. A dialog the action opens gives focus back to the same place.",
+    "An action is found by any of its words, in any order: its label, its second line, its reason and its `words`.",
+    "An action that destroys something still asks first, in a Dialog or a TypedConfirm.",
+    "`trigger` and `onAction` need a client component around them on a server-rendered page."
+  ]
+}

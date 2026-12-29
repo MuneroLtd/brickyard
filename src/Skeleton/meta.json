@@ -1,0 +1,53 @@
+{
+  "name": "Skeleton",
+  "family": "Feedback",
+  "summary": "The shape of content that is still loading, as still lines or blocks.",
+  "aliases": ["loading placeholder", "loader", "shimmer"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "A region whose content takes more than about a second to arrive."
+  ],
+  "whenNot": [
+    {
+      "use": "nothing",
+      "when": "Loads under about a second (it only flashes)"
+    },
+    {
+      "use": "Progress",
+      "when": "An operation with known progress, or one over about ten seconds"
+    }
+  ],
+  "variants": {
+    "variant": [
+      "line",
+      "text",
+      "block"
+    ]
+  },
+  "dataState": [
+    "loading"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "span (shapes aria-hidden)"
+    }
+  ],
+  "roles": [
+    "none"
+  ],
+  "a11y": [
+    "Shapes are aria-hidden; give one `label` per region (\"Loading orders…\").",
+    "Make the region aria-busy (Card, RowList, Drawer take isBusy).",
+    "No shimmer: nothing moves on its own (2.2.2)."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('orders.list')).toHaveAttribute('data-state', 'idle')"
+  ],
+  "example": "<Card title=\"Recent orders\" isBusy>\n  <Skeleton\n    variant=\"text\"\n    lines={4}\n    label=\"Loading orders…\"\n    testId=\"orders.loading\"\n  />\n</Card>",
+  "principles": [
+    "P19"
+  ]
+}

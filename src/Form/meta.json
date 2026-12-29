@@ -1,0 +1,96 @@
+{
+  "name": "Form",
+  "family": "Form controls",
+  "summary": "Wraps fields. A failed submit lists every error with a link to its field, and server errors land on the right one.",
+  "aliases": [
+    "validation",
+    "error summary",
+    "schema"
+  ],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Any set of fields that is submitted together.",
+    "Rules that compare fields, or that the app already has as a Zod, Valibot or ArkType schema: pass `schema`, made by `formSchema()`."
+  ],
+  "whenNot": [
+    {
+      "use": "Switch",
+      "when": "Settings that act at once need no form or submit"
+    }
+  ],
+  "variants": {
+    "errorSummary": [
+      "true",
+      "false"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "error",
+    "pending"
+  ],
+  "states": {
+    "error": "a submit failed (the browser's checks, the schema or server errors): the summary lists every error the fields show, in their order, and takes focus; each field shows its own error too, and keeps showing it until the next submit attempt.",
+    "pending": "`isPending`, or a schema that takes time is checking: aria-busy. With `isPending` a submit (button or Enter) is refused; make the submit Button isPending too."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "form"
+    },
+    {
+      "part": "summary",
+      "element": "the error summary (focused on a failed submit)"
+    },
+    {
+      "part": "summary-item",
+      "element": "a line of the summary for an error that no field shows"
+    }
+  ],
+  "roles": [
+    "form",
+    "heading",
+    "link"
+  ],
+  "a11y": [
+    "On a failed submit focus moves to the summary, once per attempt, and not to a field first: the Form turns off React Aria's move to the first refused field, so a field whose error already shows cannot take focus back. Its links move focus into each field (GOV.UK). With errorSummary false, React Aria focuses the first refused field; a plain control that is not a React Aria field keeps the browser's own refusal.",
+    "Errors on submit: a typed field (TextField, NumberField, SearchField) shows or clears its error only on a submit attempt (a refused or a passing submit, server errors arriving, or a reset), never when the box is left or while typing, so nothing below a field moves under a pointer between pressing on the field and pressing Save (GOV.UK validation pattern: validate when the user submits). React Aria's validation still decides whether the submit is refused. A choice (Select, Checkbox, RadioGroup) never changes its error on blur; it updates when a choice is made.",
+    "The summary is never the only indicator: fields keep their inline errors (NN/g).",
+    "Server errors: pass `validationErrors` keyed by field `name`. Pass a new object for each answer, and an empty one or none once the form is saved. The same errors in a new object are shown again after a submit, and focus moves to the summary again; pass `isPending` while the answer is awaited, so that a re-render is not taken for one.",
+    "Each submit lets go of the last errors, then asks the browser's checks, then the schema, then calls `onSubmit`. So an error on one field that was put right in another does not hold the form back, and pressing Save with nothing changed asks the server again.",
+    "An error from the server or the schema that no field shows in words (no field has its name, or the control has no place for it, such as a Switch or a Slider) is a plain line at the top of the summary, with no link. It appears with `errorSummary` false too.",
+    "A slow check that refuses moves focus to the summary when it ends, wherever the person is in the form by then. `onCheckingChange` says when it starts and ends, for the submit Button's `isPending`, which announces it."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "In a text field, submits the form; a refused submit moves focus to the error summary."
+    },
+    {
+      "key": "Enter",
+      "action": "On a link in the error summary, moves focus to that field."
+    }
+  ],
+  "playwright": [
+    "await page.getByRole('button', { name: 'Save note' }).click()",
+    "await expect(page.getByTestId('review.note-form.summary')).toBeFocused()",
+    "await page.getByRole('link', { name: 'Enter a title.' }).click()"
+  ],
+  "example": "<Form\n  onSubmit={(data) => save(data)}\n  testId=\"review.note-form\"\n>\n  <TextField\n    name=\"title\"\n    label=\"Title\"\n    isRequired\n    errorMessage=\"Enter a title.\"\n  />\n  <TextField\n    name=\"note\"\n    label=\"Note\"\n    description=\"What is wrong, and where.\"\n    multiline\n    markOptional\n  />\n  <Button type=\"submit\" variant=\"primary\">\n    Save note\n  </Button>\n</Form>",
+  "principles": [
+    "P10",
+    "P14",
+    "P16"
+  ],
+  "notes": [
+    "A schema helps the person fill in the form. It protects nothing: the server must check every value again, with its own copy of the rules.",
+    "`formSchema()` takes any schema that follows [Standard Schema](https://standardschema.dev), such as one made with Zod, Valibot or ArkType. Brickyard depends on none of them. Its file is loaded only by a page that imports it.\n\n  ```tsx\n  import { Form } from '@munero/brickyard/Form'\n  import { formSchema } from '@munero/brickyard/formSchema'\n  import { z } from 'zod'\n\n  const order = formSchema(\n    z.object({\n      title: z.string('Enter a title.'),\n      quantity: z.number('Enter a number.').max(40, 'Enter 40 or fewer.'),\n      days: z.array(z.string()).min(1, 'Choose a day.'),\n    }),\n    { numbers: ['quantity'], lists: ['days'] },\n  )\n\n  <Form schema={order} validationErrors={serverErrors} onSubmit={(data, event, value) => save(value)} testId=\"orders.new\">\n    <TextField name=\"title\" label=\"Title\" isRequired errorMessage=\"Enter a title.\" />\n    <NumberField name=\"quantity\" label=\"Quantity\" />\n    <CheckboxGroup name=\"days\" label=\"Days\" options={days} />\n    <Button type=\"submit\" variant=\"primary\">Save order</Button>\n  </Form>\n  ```",
+    "A form submits text and files, so name what is anything else: `numbers`, `booleans` (one checkbox or switch) and `lists` (a CheckboxGroup, a TagInput, several files). Text that is not a number stays text, and the schema refuses it. For anything more, `toInput` makes the schema's input from the form's data.",
+    "An empty box is left out of the input, so an optional value passes. For a value that is required, set `isRequired` and `errorMessage` on the field: a rule such as `min(1)` never sees an empty box.",
+    "A field named `address.city` is `{ address: { city } }` to the schema, and an issue at `address.city` reaches that field. An issue on one item of a list reaches the field that holds the list. A form cannot have both `address` and `address.city`: the check fails, and the error it reports names the two.",
+    "The schema runs only when the browser's checks pass, so a person can meet two rounds of errors. With `validationBehavior=\"aria\"` only the schema decides, in one round.",
+    "A schema may take time. Only the latest check is heard, a reset ends it, and `onSubmit` gets the data that was checked. If the schema itself fails, the summary says so (`failedText`), nothing is submitted, and the error goes to `reportError`.",
+    "A schema holds functions, so a Form with one is made in a client component."
+  ]
+}

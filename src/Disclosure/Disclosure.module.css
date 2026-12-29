@@ -1,0 +1,294 @@
+/* Disclosure, as designed. section: a ruled part
+   inset like a CardSection, its name in the label role after a chevron at the start that turns down when open, the
+   whole head one target (the button's hit area stretched over it, summary included). row: RowList's row (48 px, its
+   padding, the name bold, the summary as the muted meta line), the panel under the name. inline: a link-coloured
+   trigger with a small chevron after it, in the text flow. The Disclosure is its own size container, so the summary
+   goes under the name below 30rem of the Disclosure itself, in a Card or not. The panel sets no display: the browser
+   hides plain hidden with display none and until-found with content-visibility, and an engine without until-found
+   treats it as plain hidden, so a closed panel draws nothing anywhere. Printed, every panel shows and chevrons go. */
+@layer components {
+  .root {
+    min-width: 0;
+    container-type: inline-size;
+    /* As wide as if it were empty, so it takes its width from its parent. */
+    inline-size: 100%;
+  }
+
+  /* One rule between parts: a section or row draws a top rule unless it starts its container (a card's header, or the
+     group's own first rule, already draws one). */
+  .root:not([data-variant='inline']) {
+    border-top: var(--border-width-1) solid var(--border);
+  }
+
+  .root:not([data-variant='inline']):first-child {
+    border-top: 0;
+  }
+
+  .group:not(:first-child) > .root:not([data-variant='inline']):first-child {
+    border-top: var(--border-width-1) solid var(--border);
+  }
+
+  .group {
+    /* Its Disclosures fill it, so it fills its own parent: sized to fit, it would take their empty width. */
+    inline-size: 100%;
+    min-width: 0;
+  }
+
+  /* ---------- the head: the trigger, the summary, the reason ---------- */
+  .head {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2-5);
+    padding: 0 var(--space-4);
+  }
+
+  .heading {
+    flex: 1 1 var(--disclosure-name-basis, 12rem);
+    min-width: 0;
+    margin: 0;
+    font: var(--type-label);
+  }
+
+  .trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--size-target);
+    margin: 0;
+    padding: var(--space-1-5) 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  /* The whole head is one target: the button's box stretched over it. The summary and reason let a press through. */
+  .root:not([data-variant='inline']) .trigger::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .chevron {
+    display: inline-flex;
+    flex: none;
+    color: var(--ink-muted);
+    transition: transform var(--motion-state);
+  }
+
+  .root[data-expanded]:not([data-variant='inline']) .chevron {
+    transform: rotate(90deg);
+  }
+
+  /* Right to left, the closed chevron points to the inline end; open, it points down as in left to right. */
+  .root:not([data-expanded], [data-variant='inline']) .chevron:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  .root[data-expanded][data-variant='inline'] .chevron {
+    transform: rotate(180deg);
+  }
+
+  .summary {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-1-5);
+    min-width: 0;
+    color: var(--ink-muted);
+    font-size: var(--font-size-sm);
+    pointer-events: none;
+  }
+
+  /* Its own line under the name and summary: flex-basis 100% wraps it only while no max-width (a page's paragraph
+     measure) caps its hypothetical size, so it sets none. */
+  .reason {
+    position: relative;
+    z-index: 0;
+    flex-basis: 100%;
+    max-width: none;
+    margin: 0;
+    padding-block-end: var(--space-1-5);
+    color: var(--ink-muted);
+    font-size: var(--font-size-sm);
+    pointer-events: none;
+  }
+
+  .reasonMark {
+    color: var(--ink);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* A refused press puts the whole line in ink until the reason is met. */
+  .reason[data-refused] {
+    color: var(--ink);
+  }
+
+  /* ---------- section ---------- */
+  .root[data-variant='section'] .summary {
+    margin-inline-start: auto;
+  }
+
+  @container (max-width: 30rem) {
+    .root[data-variant='section'] .summary {
+      flex-basis: 100%;
+      margin-block-start: calc(-1 * var(--space-1));
+      margin-inline-start: 0;
+      padding-block-end: var(--space-1-5);
+      padding-inline-start: calc(var(--space-2) + var(--size-icon-xs));
+    }
+  }
+
+  .root:not([data-variant='inline']) .reason {
+    padding-inline-start: calc(var(--space-2) + var(--size-icon-xs));
+  }
+
+  .root[data-variant='section'] .inner {
+    padding: 0 var(--space-4) var(--space-3);
+    --content-inset: 0px;
+  }
+
+  /* ---------- row: RowList's row ---------- */
+  .root[data-variant='row'] .head {
+    min-height: var(--size-row);
+    padding: var(--space-0-5) var(--space-4) 0;
+  }
+
+  .root[data-variant='row'] .heading {
+    font: inherit;
+  }
+
+  .root[data-variant='row'] .trigger {
+    padding-block: 0;
+  }
+
+  .root[data-variant='row'] .title {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .root[data-variant='row'] .summary {
+    flex-basis: 100%;
+    padding-block-end: var(--space-2-5);
+    padding-inline-start: calc(var(--space-2) + var(--size-icon-xs));
+  }
+
+  .root[data-variant='row'] .inner {
+    padding: 0 var(--space-4) var(--space-3) calc(var(--space-4) + var(--space-2) + var(--size-icon-xs));
+    --content-inset: 0px;
+  }
+
+  @media (hover: hover) {
+    .root:not([data-variant='inline'], [data-disabled]) .head:hover {
+      background: var(--surface-raised);
+    }
+  }
+
+  /* ---------- inline: a link-sized trigger in the text flow ---------- */
+  .line {
+    gap: 0 var(--space-2);
+    padding: 0;
+  }
+
+  .root[data-variant='inline'] .trigger {
+    gap: var(--space-1);
+    width: auto;
+    padding-block: 0;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: var(--underline-offset);
+  }
+
+  .root[data-variant='inline'] .chevron {
+    color: currentColor;
+  }
+
+  @media (hover: hover) {
+    .root[data-variant='inline']:not([data-disabled]) .trigger:hover {
+      text-decoration-thickness: var(--border-width-2);
+    }
+  }
+
+  .root[data-variant='inline'] .inner {
+    padding-block: var(--space-1) 0;
+  }
+
+  /* ---------- focus: inside the head for section and row, so a card's edge never clips it; round the words inline.
+     An inset ring has less area than the same ring drawn outside, and 2.4.13 asks for at least a 2 px perimeter's
+     (4w + 4h): a 2 px inset ring has 4w + 4h - 16, a 3 px one 6w + 6h - 36. So the head ring is one pixel wider than
+     the theme's (3 px in Munero), all of it inside the head (README, Accessibility). */
+  .root:not([data-variant='inline']) .trigger[data-focus-visible] {
+    outline: none;
+  }
+
+  .root:not([data-variant='inline']) .trigger[data-focus-visible]::after {
+    outline: calc(var(--focus-width) + 1px) solid var(--focus); /* token-exempt: one pixel over the theme's ring is 2.4.13's area rule for an inset ring, not a theme choice */
+    outline-offset: calc(-1 * (var(--focus-width) + 1px)); /* token-exempt: the same ring, kept inside the head */
+  }
+
+  .root[data-variant='inline'] .trigger[data-focus-visible] {
+    border-radius: var(--radius-control);
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* ---------- disabled: the name stays in ink, the chevron fades, no hover, default cursor ---------- */
+  .root[data-disabled] .trigger {
+    cursor: default;
+  }
+
+  .root[data-disabled] .chevron {
+    opacity: 0.55;
+  }
+
+  .root[data-variant='inline'][data-disabled] .trigger {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  /* ---------- the panel: no display of its own (see the top); its padding on the inner box ---------- */
+  .inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2-5);
+    min-width: 0;
+  }
+
+  .inner > :where(p:not([class])) {
+    max-width: var(--size-measure);
+    margin: 0;
+  }
+
+  .panel:not([hidden]) > .inner {
+    animation: enter var(--motion-enter) both;
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--motion-travel)));
+    }
+  }
+
+  @media print {
+    .panel[hidden] {
+      display: block;
+      content-visibility: visible;
+    }
+
+    .chevron {
+      display: none;
+    }
+  }
+}

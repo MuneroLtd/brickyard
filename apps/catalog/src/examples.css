@@ -1,0 +1,53 @@
+/* What the examples (agent.tsx, showcase.tsx) draw themselves with, in the catalogue and on the site's Examples pages. */
+@layer app {
+  .copy-label {
+    margin: 0 0 4px;
+    color: var(--ink-muted);
+    font: 600 0.72rem var(--font-mono);
+    font-variant-ligatures: no-contextual;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .copy-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .code {
+    max-width: none;
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: 400 0.82rem/1.6 var(--font-mono);
+    font-variant-ligatures: no-contextual;
+    white-space: pre;
+  }
+
+  .code:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .demo-big {
+    margin: 0;
+    font: var(--type-data-xl);
+    font-variant-ligatures: no-contextual;
+  }
+
+  .demo-text {
+    margin: 0;
+  }
+}

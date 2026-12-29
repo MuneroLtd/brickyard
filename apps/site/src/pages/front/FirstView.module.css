@@ -1,0 +1,349 @@
+/* The first view. Four text styles stand on the field: the headline and the text in the body face, the word in the
+   display face, the code in the mono face.
+
+   The word fills the width of its column in every state: each has the size, and in Munero the width of the face (Archivo's
+   width axis, 62 to 125 %), that makes it so. It stands in a box of one height, so nothing below it moves. */
+@layer app {
+  .field {
+    /* The one colour of this page's own: cobalt. White on it measures 8.57:1 (AAA asks 7:1 of text of any size). At success
+       the field takes the theme's dark-scheme success colour with that scheme's ground as the ink, a pair
+       scripts/check-contrast.mjs holds at 7:1 or more in every theme. */
+    --_fill: #2a35c9;
+    --_on: #ffffff;
+
+    display: grid;
+    align-content: center;
+    padding-block: var(--space-6);
+    background: var(--_fill);
+    color: var(--_on);
+    transition: background-color var(--motion-state);
+  }
+
+  .field[data-shows='success'] {
+    --_fill: var(--success);
+    --_on: var(--bg);
+  }
+
+  .field > * {
+    inline-size: 100%;
+  }
+
+  .layout {
+    display: grid;
+    gap: var(--space-7);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .words {
+    container: words / inline-size;
+    display: grid;
+    gap: var(--space-4-5);
+    align-content: start;
+    min-width: 0;
+  }
+
+  /* By the width it has (PageHeader is the container): two lines on a wide window, three on a phone. */
+  .words h1 {
+    font: var(--font-weight-bold) clamp(1.625rem, 8.4cqi, 2.25rem) / 1.12 var(--font-body);
+    font-stretch: 100%;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .text,
+  .say {
+    margin: 0;
+    font: var(--type-body);
+    text-wrap: pretty;
+  }
+
+  .text {
+    max-width: 38em;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  /* The focus ring is drawn on the field. */
+  .actions {
+    --focus: var(--_on);
+  }
+
+  /* The quiet button in the field's own ink, so it stays readable when the field turns to the success colour. */
+  .all {
+    --ink: var(--_on);
+    --border: var(--_on);
+    --surface-raised: var(--_fill);
+  }
+
+  .all [data-hovered] {
+    text-decoration: underline;
+  }
+
+  /* One frame round the word, the card it is the state of and the check that waits for it. */
+  .demo {
+    --_frame: var(--border-width-2) solid var(--_on);
+
+    margin-block-start: var(--space-2);
+    display: grid;
+    min-width: 0;
+    border: var(--_frame);
+    border-radius: var(--radius-card);
+  }
+
+  .label {
+    margin: 0;
+    padding: var(--space-2) var(--space-4) 0;
+    font: var(--type-body);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .state {
+    container-type: inline-size;
+    margin: var(--space-5) var(--space-6) var(--space-4) var(--space-4);
+  }
+
+  /* The sizes are measured on the ink, so that each word starts and ends with its column: --_start takes back the blank
+     the face leaves before its first letter. The line is taller than its box, so the word takes no pointer: it would lie
+     over the buttons above and below it. */
+  .word {
+    --_size: 37cqi;
+    --_stretch: 62%;
+    --_start: -0.015em;
+    --_rise: 0;
+
+    display: flex;
+    align-items: center;
+    max-width: none;
+    block-size: 36cqi;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--_size);
+    font-stretch: var(--_stretch);
+    font-synthesis: none;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    translate: var(--_start) var(--_rise);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .field[data-shows='idle'] .word {
+    --_size: 48cqi;
+    --_stretch: 125%;
+    --_start: -0.06em;
+  }
+
+  /* The one word with letters below the line is lifted by half their depth, so that its ink is centred like the others'. */
+  .field[data-shows='pending'] .word {
+    --_size: 37.8cqi;
+    --_start: -0.035em;
+    --_rise: -2.8cqi;
+  }
+
+  .strip {
+    display: grid;
+    border-block-start: var(--_frame);
+    border-end-start-radius: calc(var(--radius-card) - var(--border-width-2));
+    border-end-end-radius: calc(var(--radius-card) - var(--border-width-2));
+    overflow: clip;
+  }
+
+  .strip > * {
+    display: grid;
+  }
+
+  /* The frame is the card's edge, so the card draws none of its own. */
+  .sailing {
+    --_ring: var(--focus);
+    --card-border-width: 0px;
+    --card-radius: 0px;
+
+    display: grid;
+  }
+
+  .step {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  /* On the narrowest phone the two actions stand under each other, so the rest closes up to keep the button above the tab bar. */
+  @media (max-width: 359px) {
+    .field {
+      padding-block: var(--space-4);
+    }
+
+    .words {
+      gap: var(--space-3);
+    }
+
+    .demo {
+      margin-block-start: 0;
+    }
+
+    .state {
+      margin-block-start: var(--space-3);
+    }
+  }
+
+  /* The ring is drawn on the white card, not on the ground of the button's own scheme. */
+  .solid {
+    --focus: var(--_ring);
+  }
+
+  .check {
+    display: grid;
+    gap: var(--space-3);
+    align-content: center;
+    min-width: 0;
+    padding: var(--space-3) var(--space-3);
+  }
+
+  /* The words of the moment over the longest ones, which only keep the room (hidden from assistive technology too). */
+  .say {
+    display: grid;
+  }
+
+  .say::before {
+    content: attr(data-longest);
+    visibility: hidden;
+  }
+
+  .say::before,
+  .say > * {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+
+  /* 16 px, or as much of it as lets the longest line (32 characters) fit a 320 px phone: never cut or scrolled. */
+  .code {
+    margin: 0;
+    font: var(--font-weight-semibold) min(var(--font-size-base), 4.2vi) / var(--leading-snug) var(--font-mono);
+    font-variant-ligatures: no-contextual;
+    overflow-wrap: normal;
+  }
+
+  /* The word the test waits for stands in a box of the ink's colour, turned round from the rest of the line, which a link
+     never is. */
+  .awaited {
+    background: var(--_on);
+    color: var(--_fill);
+  }
+
+  .screen {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+    min-width: 0;
+  }
+
+  /* A phone has the sailings alone, which the button changes. */
+  .aboard {
+    display: none;
+  }
+
+  .meters {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .show {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .reacts {
+    display: block;
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  /* Columns of a set width: by their content they would change, and wrap a row, when a status does. */
+  .sailings table {
+    table-layout: fixed;
+  }
+
+  .sailings th,
+  .sailings td {
+    padding-inline-end: 0;
+  }
+
+  .sailings thead th:first-child {
+    width: 22%;
+  }
+
+  .sailings thead th:last-child {
+    width: 40%;
+  }
+
+  /* The card and the check share one line and one height where the column has room for both. */
+  @container words (min-width: 640px) {
+    .strip {
+      grid-template-columns: minmax(15.5rem, 1fr) auto;
+    }
+
+    .check {
+      border-inline-start: var(--_frame);
+    }
+  }
+
+  @media (min-width: 600px) {
+    .aboard {
+      display: block;
+    }
+  }
+
+  /* Beside each other, the two columns fill the window under the bar, up to a height, so the fold falls at the field's end
+     and not through the heading below it. A shorter window cuts the field, never that heading. */
+  @media (min-width: 840px) {
+    .field {
+      min-block-size: calc(min(100svh, 64rem) - var(--size-target) - var(--space-4));
+    }
+
+    .layout {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+
+    .words h1 {
+      font-size: clamp(2rem, 7.4cqi, 3.25rem);
+    }
+
+    .text {
+      font-size: var(--font-size-lg);
+    }
+  }
+
+  /* The two columns end on one line. */
+  @media (min-width: 1200px) {
+    .screen {
+      grid-template-rows: auto minmax(0, 1fr);
+      align-content: stretch;
+    }
+
+    .layout > :last-child {
+      display: grid;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .field {
+      border-block: var(--border-width-3) solid CanvasText;
+    }
+
+    /* The system paints a plate behind each line of text. The word's line is taller than its box, so its plate would hide
+       the buttons and the code: it takes the system's colour without one. */
+    .word {
+      color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .awaited {
+      background: CanvasText;
+      color: Canvas;
+      forced-color-adjust: none;
+    }
+  }
+}

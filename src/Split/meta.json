@@ -1,0 +1,113 @@
+{
+  "name": "Split",
+  "family": "Layout",
+  "exports": [
+    "Split"
+  ],
+  "summary": "A side part beside the main part, stacked when the main part would have less than half the width.",
+  "aliases": ["two columns", "sidebar layout"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "A player with its notes beside it.",
+    "Filters beside results.",
+    "A page whose side holds the page's action on wide screens: `sideSticky` keeps the side, and its `sideAction`, on screen as the page scrolls."
+  ],
+  "whenNot": [
+    {
+      "use": "AppShell aside",
+      "when": "Page-level secondary content beside the whole main area"
+    },
+    {
+      "use": "Grid",
+      "when": "More than two parts"
+    }
+  ],
+  "variants": {
+    "sidePosition": [
+      "start",
+      "end"
+    ],
+    "sideWidth": [
+      "sm",
+      "md",
+      "lg",
+      "xl"
+    ],
+    "sideAs": [
+      "div",
+      "aside",
+      "section"
+    ],
+    "gap": [
+      "none",
+      "px",
+      "0-5",
+      "1",
+      "1-5",
+      "2",
+      "2-5",
+      "3",
+      "4",
+      "4-5",
+      "5",
+      "6",
+      "7",
+      "8",
+      "gutter",
+      "section"
+    ],
+    "sideSticky": [
+      "false (default)",
+      "true: sticks to the top while side by side; data-pinned while it is"
+    ]
+  },
+  "dataState": [
+    "idle (data-side-width; data-side-sticky with sideSticky, data-pinned while its side is pinned side by side)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the pair"
+    },
+    {
+      "part": "main",
+      "element": "the main part"
+    },
+    {
+      "part": "side",
+      "element": "the sidebar"
+    },
+    {
+      "part": "side-action",
+      "element": "the side's action (sideAction), at the top of the side, outside the part that scrolls; left out wherever an AppShell renders its action bar"
+    },
+    {
+      "part": "side-body",
+      "element": "the rest of the side (with sideSticky or sideAction); scrolls on its own while pinned; a named group and tab stop only while it overflows"
+    }
+  ],
+  "roles": [
+    "none",
+    "complementary (sideAs aside with sideLabel)",
+    "group (side-body, named by sideBodyLabel, only while it overflows)"
+  ],
+  "a11y": [
+    "DOM order is reading order: a start side is read first.",
+    "With `sideAs=\"aside\"`, give `sideLabel`.",
+    "`sideSticky`: while side by side (measured: the side and main part do not overlap across the row, so no breakpoint, P56) the side sticks one section space below the top of the window and is held to its height. A side taller than the window still sticks: its `sideAction` stays at the top and only the rest (`side-body`) scrolls, a named tab stop (`sideBodyLabel`, default the side's `sideLabel`) only while it overflows, so a keyboard can scroll it (axe scrollable-region-focusable). There is no overscroll-behavior: at the end of that scroll the wheel moves the page. Stacked, the side never sticks.",
+    "`sideAction` is left out wherever the enclosing AppShell renders its action bar (give the bar the same action), so it shows only while the side is pinned and the action, or its line, is never on one screen twice. Outside an AppShell it always shows."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('article.split.side')).toBeVisible()",
+    "await expect(page.getByTestId('report.split')).toHaveAttribute('data-pinned', 'true')",
+    "await expect(page.getByTestId('report.split.side-action')).toBeVisible()"
+  ],
+  "example": "<Split\n  side={\n    <Card title=\"Notes\">\n      <p>Two notes wait for an answer.</p>\n    </Card>\n  }\n  sideAs=\"aside\"\n  sideLabel=\"Notes\"\n  sideWidth=\"sm\"\n  testId=\"article.split\"\n>\n  <Card title=\"Article\">\n    <p>\n      The main part takes the rest of the\n      width. The notes move under it when\n      it would have less than half.\n    </p>\n  </Card>\n</Split>",
+  "looks": "Every Layout \u2192 Sidebar",
+  "principles": [
+    "P54",
+    "P56"
+  ]
+}

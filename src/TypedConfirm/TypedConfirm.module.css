@@ -1,0 +1,70 @@
+/* TypedConfirm: the box in the mono face, 44 px,
+   its boundary in border-control and its ring in focus; a fault in danger with its words. The reason the action
+   waits is Button's disabledReason, a line under the actions (Button.module.css). */
+@layer components {
+  .form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .label {
+    font: var(--type-label);
+    font-size: var(--font-size-sm);
+  }
+
+  .input {
+    width: 100%;
+    min-height: var(--size-target);
+    padding: 0 var(--space-2-5);
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--bg);
+    color: var(--ink);
+    font: var(--font-weight-regular) var(--font-size-base) var(--font-mono);
+    font-variant-ligatures: no-contextual;
+    font-size: max(16px, var(--font-size-base)); /* token-exempt: iOS zooms the page into a field under 16 px (field.module.css .box) */
+  }
+
+  .input[data-focus-visible],
+  .input:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* While the action runs the box is read-only, drawn as a field's read-only box. */
+  .input[readonly] {
+    border-color: var(--border);
+    background: var(--surface-raised);
+  }
+
+  .input[data-invalid] {
+    border-width: var(--border-width-2);
+    border-color: var(--danger);
+  }
+
+  .help {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .fieldError {
+    color: var(--danger);
+    font: var(--type-caption);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  @media (forced-colors: active) {
+    .input[readonly] {
+      border-color: Canvas;
+    }
+  }
+}

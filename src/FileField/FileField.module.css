@@ -1,0 +1,70 @@
+/* FileField: the files in a list with a rule between them, each with its size, how far it is and its Remove; then the
+   button. A refused file is an error in words with its icon, never a row of the list. */
+@layer components {
+  /* The unseen boxes are laid out in the field, not at the top of the page. */
+  .field {
+    position: relative;
+  }
+
+  .files,
+  .refusals {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .files {
+    margin-block: var(--space-1);
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+  }
+
+  .file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-2);
+    min-height: var(--size-row);
+    padding: var(--space-1-5) var(--space-2-5);
+  }
+
+  .file:not(:last-child) {
+    border-block-end: var(--border-width-1) solid var(--border);
+  }
+
+  .words {
+    display: flex;
+    flex: 1 1 var(--size-grid-sm);
+    flex-direction: column;
+    gap: var(--space-0-5);
+    min-width: 0;
+  }
+
+  /* A file's name has no spaces to break at. */
+  .name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .size {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .done {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    color: var(--success);
+    font: var(--type-caption);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .refusals {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+}

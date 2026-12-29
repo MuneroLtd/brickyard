@@ -1,0 +1,46 @@
+/* TagInput: the shared field box (field.module.css) with TagGroup's pills in it, wrapping, and the box after the last of
+   them: on their line while there is room, under them when there is not. */
+@layer components {
+  .group {
+    position: relative;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    padding-inline: var(--space-2-5);
+  }
+
+  .tags {
+    max-width: 100%;
+    padding-block: var(--space-1-5);
+  }
+
+  .list {
+    outline: none;
+  }
+
+  /* A value longer than the box wraps in its pill. */
+  .tag {
+    max-width: 100%;
+    border-radius: calc(var(--size-target) / 2);
+  }
+
+  .group > input {
+    flex: 1 1 var(--size-grid-sm);
+    width: auto;
+  }
+
+  /* Nothing can be typed, so the box takes no line of its own under the tags. It keeps its label and its tab stop when
+     read-only, and the field shows the ring. */
+  .group:is([data-readonly], [data-disabled]) > .tags + input {
+    position: absolute;
+    width: 1px; /* token-exempt: the visually-hidden pattern */
+    height: 1px; /* token-exempt: the visually-hidden pattern */
+    min-height: 0;
+    padding: 0;
+    clip-path: inset(50%);
+  }
+
+  /* One ring at a time: a tag or its button has its own. */
+  .group:focus-within:not(:has(> input:focus)) {
+    outline: none;
+  }
+}

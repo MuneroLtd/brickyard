@@ -1,0 +1,78 @@
+{
+  "name": "MediaTile",
+  "family": "Content",
+  "summary": "One file in a grid: its preview, name and facts, with a download.",
+  "aliases": ["thumbnail", "attachment", "file card"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "An asset library, a press or brand kit, a downloads page, a file browser: like files in a Grid."
+  ],
+  "whenNot": [
+    {
+      "use": "Figure",
+      "when": "A picture in the flow of a page, with a caption"
+    },
+    {
+      "use": "RowList",
+      "when": "Files where the name matters more than the look (a long list)"
+    },
+    {
+      "use": "Card",
+      "when": "A panel of mixed content"
+    }
+  ],
+  "variants": {
+    "preview.kind": [
+      "image (src, alt, ground)",
+      "font (family, sample)",
+      "file (label)"
+    ]
+  },
+  "dataState": [
+    "idle"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "article (data-kind)"
+    },
+    {
+      "part": "preview",
+      "element": "the Figure, specimen or file-type box"
+    },
+    {
+      "part": "title",
+      "element": "the file name heading"
+    },
+    {
+      "part": "meta",
+      "element": "the facts"
+    },
+    {
+      "part": "actions",
+      "element": "the actions"
+    }
+  ],
+  "roles": [
+    "article",
+    "heading",
+    "img (image previews)"
+  ],
+  "a11y": [
+    "Each tile is an article named by its heading (aria-labelledby); give headingLevel to fit the page outline.",
+    "Image previews need alt; a font specimen is real text in that face.",
+    "Make the action's name specific (\"Download logo-dark.png\") when many tiles share one word.",
+    "A long font sample or file-type label wraps and the preview box grows to hold it: nothing is clipped."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await page.getByTestId('brand.file').filter({ hasText: 'logo-dark.png' }).getByRole('link', { name: /Download/ }).click()"
+  ],
+  "example": "<MediaTile\n  title=\"logo-dark.png\"\n  meta=\"PNG · 2560 × 1440 · 312 KB\"\n  preview={{\n    kind: 'image',\n    src: '/files/logo-dark.png',\n    alt: 'Logo for dark grounds',\n    ground: 'dark',\n  }}\n  actions={\n    <Button\n      href=\"/files/logo-dark.png\"\n      size=\"sm\"\n    >\n      Download\n    </Button>\n  }\n  testId=\"brand.file\"\n/>",
+  "principles": [
+    "P19",
+    "P32",
+    "P71"
+  ]
+}

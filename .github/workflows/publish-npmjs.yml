@@ -1,0 +1,53 @@
+# Publishes each release tag to npmjs.com by npm trusted publishing, on the GitHub mirror. This file runs only on GitHub:
+# Forgejo reads .github/workflows only "In the absence of a .forgejo/workflows directory"
+# (forgejo.org/docs/latest/user/actions/overview/), and this repository has one.
+#
+# Why GitHub: npm trusted publishing supports GitHub Actions on GitHub-hosted runners, GitLab and CircleCI, not Forgejo,
+# and "Self-hosted runners are not currently supported" (docs.npmjs.com/trusted-publishers). The Forgejo push mirror
+# carries main and the release tags here, so a release tag arrives as a tag push and starts this run.
+#
+# The gate: this run cannot reach the Forgejo server, so it cannot wait for the private registry's publish. It gates
+# itself with the same checks on the same commit, inside scripts/npmjs.mjs publish. npm versions are immutable and a
+# release tag is never moved, so both registries end with the same commit's package.
+#
+# The run: check out the tag with the full history (npmjs.mjs places it on origin/main); Node 24.22.2 (npm 11.19.1;
+# trusted publishing "requires npm CLI version 11.5.1 or later and Node version 22.14.0 or higher", docs.npmjs.com/
+# trusted-publishers); npm ci; then npmjs.mjs publish, which refuses a tag that is not HEAD, off origin/main or unlike
+# package.json, answers a version npmjs.com already holds as a green no-op (so a re-run publishes nothing), runs check
+# and consumer:check, packs once and publishes the tarball with --access public.
+#
+# Least privilege: no secret at all. permissions are empty at the top and the one job gets contents: read (the
+# checkout) and id-token: write, "The critical requirement ... which allows GitHub Actions to generate OIDC tokens"
+# (docs.npmjs.com/trusted-publishers); npm exchanges that OIDC token for a short-lived publish credential. No npm token
+# exists in this repository, npmjs.mjs strips any npm token variable from npm's environment, and setup-node is given no
+# registry-url (which would write an .npmrc expecting NODE_AUTH_TOKEN). Provenance: npm attests a trusted
+# publish on its own from a public repository, and not from a private one (same page), so no --provenance flag is passed.
+name: publish-npmjs
+on:
+  push:
+    tags: ['v*.*.*']
+permissions: {}
+concurrency:
+  group: publish-npmjs
+  cancel-in-progress: false
+jobs:
+  publish:
+    name: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 24.22.2
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Publish to npmjs.com (trusted publishing)
+        env:
+          TAG: ${{ github.ref_name }}
+        run: node scripts/npmjs.mjs publish "${TAG#v}"

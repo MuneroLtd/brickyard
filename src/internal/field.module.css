@@ -1,0 +1,217 @@
+/* The shared look of every labelled field:
+   the label above the box, always visible (P13); the hint under the label, before the box; the box 44 px with a
+   border-control boundary on `bg`, its focus ring in focus; invalid = 2 px danger border plus the error in words
+   with an icon (P14, P32). Read-only: the control goes and the value stays, so the box loses its control edge for a
+   quiet one on surface-raised, the words keep full ink and the label carries a padlock (.readOnlyMark). Disabled: the
+   whole box fades. TextField, NumberField, SearchField and Select use it. */
+@layer components {
+  /* React Aria's own root, when Brickyard's inner wrapper carries the layout, test ID and state. */
+  .contents {
+    display: contents;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .label {
+    font: var(--type-label);
+    font-size: var(--font-size-sm);
+    cursor: default;
+  }
+
+  .optional {
+    color: var(--ink-muted);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .description {
+    max-width: var(--size-measure);
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1-5);
+    max-width: var(--size-measure);
+    color: var(--danger);
+    font: var(--type-caption);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .error > svg {
+    flex: none;
+    margin-top: var(--space-0-5);
+  }
+
+  .box {
+    width: 100%;
+    min-height: var(--size-target);
+    padding: 0 var(--space-2-5);
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--bg);
+    color: var(--ink);
+    font: var(--font-weight-regular) var(--font-size-base)/var(--leading-body) var(--font-body);
+    /* Never under 16 px: iOS Safari zooms the page into any field whose text is smaller, and the person must zoom
+       back out by hand (WebKit's own guidance). */
+    font-size: max(16px, var(--font-size-base)); /* token-exempt: the 16 px floor is a browser rule, not a theme choice; px, not rem, because an app may set a smaller root size */
+  }
+
+  .box::placeholder,
+  .group > input::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+  }
+
+  /* Several lines are a box, not a pill: a theme with round controls (radius-control 999px) would crop the text. */
+  textarea.box {
+    border-radius: var(--radius-card);
+    min-height: 6.5em;
+    padding: var(--space-2) var(--space-2-5);
+    resize: vertical;
+  }
+
+  /* The text sizes the box, which `rows` no longer does then: the least height is said here. Never under a target. */
+  textarea.grows {
+    --field-edges: calc(2 * (var(--space-2) + var(--border-width-1)));
+    field-sizing: content;
+    min-height: max(var(--size-target), calc(var(--field-rows) * 1lh + var(--field-edges)));
+  }
+
+  /* The thicker danger edge takes its room from the padding: the box keeps its height and its rows. */
+  textarea.grows[data-invalid] {
+    padding-block: calc(var(--space-2) + var(--border-width-1) - var(--border-width-2));
+  }
+
+  textarea.capped {
+    max-height: calc(var(--field-max-rows) * 1lh + var(--field-edges));
+  }
+
+  /* A height set by hand would stop the growing. A browser that cannot grow the box keeps the handle. */
+  @supports (field-sizing: content) {
+    textarea.grows {
+      resize: none;
+    }
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-ligatures: no-contextual;
+  }
+
+  .box[data-focus-visible],
+  .box:focus-visible,
+  .group:focus-within {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .readOnlyMark {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-inline-start: var(--space-1-5);
+    color: var(--ink-muted);
+    vertical-align: -0.125em;
+  }
+
+  .box[readonly],
+  .box[data-readonly],
+  .group[data-readonly] {
+    border-color: var(--border);
+    background: var(--surface-raised);
+  }
+
+  .box[data-invalid],
+  .group[data-invalid] {
+    border-width: var(--border-width-2);
+    border-color: var(--danger);
+  }
+
+  .box[data-disabled],
+  .group[data-disabled] {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  /* Widths by expected input (P15): the box is as wide as what goes in it. */
+  .w-xs {
+    max-width: 8ch;
+  }
+
+  .w-s {
+    max-width: 14ch;
+  }
+
+  .w-m {
+    max-width: 28ch;
+  }
+
+  .w-l {
+    max-width: 44ch;
+  }
+
+  /* A box with things inside it (search icon, clear button): the group draws the border; its input does not. */
+  .group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    width: 100%;
+    min-height: var(--size-target);
+    padding: 0;
+    padding-inline-start: var(--space-2-5);
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  /* The input runs over the group's top and bottom border (as the clear button does), so the whole 44 px box takes
+     the pointer, not a 42 px strip inside it (2.5.5). */
+  .group > input {
+    flex: 1;
+    /* A percentage, so the browser's own width for an input is not the field's smallest width: a narrow parent can
+       always hold it. */
+    width: 100%;
+    min-width: 0;
+    min-height: var(--size-target);
+    margin-block: calc(-1 * var(--border-width-1));
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: var(--font-weight-regular) var(--font-size-base)/var(--leading-body) var(--font-body);
+    font-size: max(16px, var(--font-size-base)); /* token-exempt: iOS zooms into fields under 16 px (see .box) */
+    outline: none;
+  }
+
+  /* The invalid border is thicker: what runs over it runs over all of it, so the box stays 44 px. */
+  .group[data-invalid] > :is(input, button) {
+    margin-block: calc(-1 * var(--border-width-2));
+  }
+
+  @media (forced-colors: active) {
+    /* An svg keeps the colour it is given here, so the padlock takes the system's. */
+    .readOnlyMark {
+      color: CanvasText;
+    }
+
+    .box,
+    .group {
+      border-color: FieldText;
+    }
+
+    /* The quiet edge would be forced to full strength, so a read-only box has none here: its words and the padlock. */
+    .box:is([readonly], [data-readonly]):not([data-invalid]),
+    .group[data-readonly]:not([data-invalid]) {
+      border-color: Canvas;
+    }
+  }
+}

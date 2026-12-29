@@ -1,0 +1,147 @@
+{
+  "name": "RunView",
+  "family": "Content",
+  "summary": "Shows work that runs by itself: where it stands, who started it, what it cost, and Pause, Stop and Try again.",
+  "aliases": [
+    "job run",
+    "agent run",
+    "task run",
+    "workflow run",
+    "stop button"
+  ],
+  "status": "experimental",
+  "addedIn": "0.14.1",
+  "whenToUse": [
+    "An agent, an import or a build runs for a while, and a person may pause or stop it.",
+    "A stop takes time or can fail, and the page must not say Stopped until the work has halted."
+  ],
+  "whenNot": [
+    {
+      "use": "StepList",
+      "when": "Only the steps are shown and nobody can stop the work"
+    },
+    {
+      "use": "Progress",
+      "when": "The work is short and needs only how far it has come"
+    },
+    {
+      "use": "ActionReview",
+      "when": "One action waits for a person before it starts"
+    }
+  ],
+  "variants": {},
+  "dataState": [
+    "idle",
+    "pending",
+    "success",
+    "error"
+  ],
+  "states": {
+    "pending": "It is queued, running, pausing or stopping, or a request is on its way.",
+    "idle": "It is waiting for a person, paused or stopped.",
+    "success": "`status` is done.",
+    "error": "`status` is failed. A request that was not taken is said in the part `error` and leaves the state as it was."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "the run, a group named by `name`, with `data-status` (the exact `status`)"
+    },
+    {
+      "part": "name",
+      "element": "the heading"
+    },
+    {
+      "part": "status",
+      "element": "the word for where it stands"
+    },
+    {
+      "part": "status-detail",
+      "element": "the line under it, from `statusDetail`"
+    },
+    {
+      "part": "facts",
+      "element": "who started it, when, how long it took, the cost and its limit"
+    },
+    {
+      "part": "pause",
+      "element": "the Pause button"
+    },
+    {
+      "part": "resume",
+      "element": "the same button while it is paused"
+    },
+    {
+      "part": "stop",
+      "element": "the Stop button"
+    },
+    {
+      "part": "retry",
+      "element": "the Try again button"
+    },
+    {
+      "part": "error",
+      "element": "the live region that says a request was not taken, and why"
+    },
+    {
+      "part": "body",
+      "element": "your content"
+    },
+    {
+      "part": "announced",
+      "element": "the polite live region: the newest status"
+    },
+    {
+      "part": "announced-failure",
+      "element": "the live region for a run that failed"
+    }
+  ],
+  "roles": [
+    "group",
+    "heading",
+    "button",
+    "status",
+    "alert"
+  ],
+  "a11y": [
+    "Where the run stands is always a word, never colour alone (WCAG 1.4.1).",
+    "Paused, stopping, stopped, done and waiting for you are announced politely; a failure and a request that was not taken at once (WCAG 4.1.3). Steps, log lines, time and cost are not announced.",
+    "Pause and Resume are one button, so focus stays on it. When a control goes, focus moves to the run, never to Try again (WCAG 2.4.3).",
+    "No clock ticks: how long it took is said once it has ended."
+  ],
+  "keyboard": [
+    {
+      "key": "Tab",
+      "action": "Moves to Pause or Resume, Stop, Try again, then your content."
+    },
+    {
+      "key": "Enter",
+      "action": "Presses the focused button."
+    },
+    {
+      "key": "Space",
+      "action": "Presses the focused button."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+  "playwright": [
+    "const run = page.getByRole('group', { name: 'Import the March orders' })",
+    "await run.getByRole('button', { name: 'Stop' }).click()",
+    "await expect(run).toHaveAttribute('data-status', 'stopping')",
+    "await expect(run).toHaveAttribute('data-status', 'stopped')"
+  ],
+  "example": "<RunView\n  name=\"Import the March orders\"\n  status=\"running\"\n  statusDetail=\"1,042 of 2,480 orders\"\n  timeZone=\"Europe/London\"\n  startedBy={{\n    kind: 'agent',\n    name: 'Import helper',\n    onBehalfOf: 'Mira Novak',\n  }}\n  startedAt=\"2026-12-26T14:02:00Z\"\n  cost=\"£0.42\"\n  costLimit=\"£2.00\"\n  onPause={() => pause(runId)}\n  onStop={() => stop(runId)}\n  testId=\"orders.run\"\n>\n  <StepList\n    label=\"Steps of the import\"\n    steps={steps}\n  />\n</RunView>",
+  "notes": [
+    "The server stops the work, keeps the cost limit and checks who may stop or retry. This component only shows a run and asks.",
+    "Set `status` to `stopping` when the server has taken the stop, and to `stopped` only when the work has halted. The component never says Stopped by itself.",
+    "Treat a second stop as one: a person who sees no answer presses again.",
+    "Say in `statusDetail` what a stopped run leaves behind: \"1,042 orders were imported. They are kept.\"",
+    "Change `cost` at each step, not each second.",
+    "With no answer from the server, the run goes on saying what was last known. Reload its status when the connection is back."
+  ],
+  "principles": [
+    "P11",
+    "P16",
+    "P32"
+  ]
+}

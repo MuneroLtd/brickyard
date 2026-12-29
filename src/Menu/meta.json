@@ -1,0 +1,139 @@
+{
+  "name": "Menu",
+  "family": "Overlays",
+  "summary": "A button that opens a list of actions or links, such as rename and delete.",
+  "aliases": ["dropdown menu", "context menu", "action menu", "overflow menu"],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "Three or more actions on one thing, where showing each as a button would crowd the page.",
+    "The less used actions of a row or a page, behind one icon button."
+  ],
+  "whenNot": [
+    {
+      "use": "Button",
+      "when": "One or two actions, or the main one: keep it in sight"
+    },
+    {
+      "use": "Select",
+      "when": "Choosing a value that is kept"
+    },
+    {
+      "use": "Popover",
+      "when": "Controls, fields or text"
+    },
+    {
+      "use": "AppNav",
+      "when": "The app's own navigation"
+    }
+  ],
+  "variants": {
+    "placement": [
+      "bottom end (default)",
+      "bottom start",
+      "top",
+      "…"
+    ],
+    "tone (an item)": [
+      "danger"
+    ]
+  },
+  "dataState": [
+    "idle"
+  ],
+  "states": {
+    "disabled": "On an item with a `disabledReason`: it shows the reason, can still be reached, and refuses the press."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "the panel, while open"
+    },
+    {
+      "part": "menu",
+      "element": "`role=\"menu\"`"
+    },
+    {
+      "part": "section",
+      "element": "a group with its title, one per section, with `data-key`"
+    },
+    {
+      "part": "item",
+      "element": "`role=\"menuitem\"`, one per action, with `data-key`"
+    },
+    {
+      "part": "item-description",
+      "element": "the item's second line: its description, its reason"
+    }
+  ],
+  "roles": [
+    "button (trigger, aria-expanded)",
+    "dialog (the panel around the menu)",
+    "menu",
+    "group (a section)",
+    "menuitem"
+  ],
+  "a11y": [
+    "Named by its button, or by `label`.",
+    "An item that cannot act stays in the arrow order and its reason is read as its description.",
+    "A destructive item says so in its label; the colour only repeats it (1.4.1).",
+    "The page behind waits while it is open, the key bindings of a KeymapProvider included. Escape closes the menu and does not reach the page's own Escape binding."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "On the button, opens the menu on its first item. On an item, runs it."
+    },
+    {
+      "key": "Space",
+      "action": "The same as Enter."
+    },
+    {
+      "key": "ArrowDown",
+      "action": "Opens the menu on its first item; then moves to the next, and from the last to the first."
+    },
+    {
+      "key": "ArrowUp",
+      "action": "Opens the menu on its last item; then moves to the previous, and from the first to the last."
+    },
+    {
+      "key": "Home",
+      "action": "Moves to the first item."
+    },
+    {
+      "key": "End",
+      "action": "Moves to the last item."
+    },
+    {
+      "key": "Printable characters",
+      "action": "Move to the item that starts with them."
+    },
+    {
+      "key": "Escape",
+      "action": "Closes the menu; focus returns to its button."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+  "playwright": [
+    "await page.getByRole('button', { name: 'Note actions' }).click()",
+    "await expect(page.getByRole('menuitem', { name: 'Publish' })).toHaveAccessibleDescription('Waits for Finance to approve.')",
+    "await page.getByRole('menuitem', { name: 'Rename' }).click()",
+    "await expect(page.getByRole('menu')).toHaveCount(0)"
+  ],
+  "example": "<Menu\n  trigger={<Button>Note actions</Button>}\n  items={[\n    { id: 'rename', label: 'Rename' },\n    {\n      id: 'publish',\n      label: 'Publish',\n      disabledReason:\n        'Waits for Finance to approve.',\n    },\n    {\n      id: 'delete',\n      label: 'Delete note',\n      tone: 'danger',\n    },\n  ]}\n  onAction={run}\n  testId=\"notes.actions\"\n/>",
+  "notes": [
+    "The menu is closed and focus is back on its button before `onAction` runs. A dialog the action opens gives focus back to that button when it closes.",
+    "An action that destroys something still asks first, in a Dialog or a TypedConfirm.",
+    "When an action removes the button itself (deleting the row it sits in), the app moves focus: to the next row, or to the list's heading.",
+    "It opens from its button only, not on a right click, and has no submenus. Put a long list in `sections`.",
+    "`trigger` and `onAction` need a client component around them on a server-rendered page."
+  ],
+  "principles": [
+    "P6",
+    "P16",
+    "P30"
+  ],
+  "exports": [
+    "Menu"
+  ]
+}

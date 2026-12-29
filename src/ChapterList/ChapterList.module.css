@@ -1,0 +1,183 @@
+/* ChapterList: one horizontal strip of equal-width chapters (13rem with a thumbnail, 11rem without, never wider than
+   320 px or 80% of the strip), each a surface card: thumbnail, label, times, markers. The current chapter has an accent
+   border, an accent edge on its top and the word "current" (never colour alone, WCAG 1.4.1). Only the strip scrolls
+   sideways; its padding and scroll padding hold the focus ring, drawn round the chapter, clear of the scroller's edge.
+   Pressed is the raised surface: a chapter that shrank would leave a pointer at its edge, and lose the press. */
+@layer components {
+  .strip {
+    container-type: inline-size;
+    /* As wide as if it were empty, so it takes its width from its parent. */
+    inline-size: 100%;
+    min-width: 0;
+  }
+
+  .scroller {
+    --strip-ring: max(var(--space-1), var(--focus-width) + var(--focus-offset));
+
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    /* Room for a chapter's focus ring: a scroller clips what it holds. */
+    padding: var(--strip-ring);
+    padding-block-end: max(var(--space-2), var(--focus-width) + var(--focus-offset));
+    /* In a padded container that room lies in the container's padding, so the first chapter starts under the title. */
+    margin-inline: calc(-1 * max(0px, var(--strip-ring) - var(--content-inset, var(--strip-ring))));
+    /* Narrower than the usual fade: a chapter may take 80% of the strip, and its ring stays clear of both ends. */
+    --edge-fade: var(--space-6);
+  }
+
+  /* Clear of the failure over it. */
+  .afterFailure {
+    margin-block-start: var(--space-2);
+  }
+
+  /* The refresh bar stands just above the strip, clear of the chapters' own edges. */
+  .strip[data-refreshing]::before {
+    translate: 0 calc(-1 * var(--size-stripe));
+  }
+
+  .list {
+    display: flex;
+    gap: var(--space-2);
+    width: max-content;
+    min-width: 100%;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--radius-card);
+  }
+
+  /* The listbox's own ring: the list is as wide as all its chapters, so a ring on it runs past the strip and
+     the window. It is drawn on the scroller instead, inside the scroller's padding, so it is whole wherever the list
+     has scrolled to. The ring is focus-width wide, with the rest of the padding as its gap from the chapters. The
+     scroller's outline paints above its scrolled content, so a chapter never covers it. */
+  .scroller:has(> .list[data-focus-visible]) {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+    /* The fade would dim the ring's ends. */
+    mask-image: none;
+  }
+
+  /* Not the reset layer's :focus-visible ring either (base.css): that would draw it on the list's full width again. */
+  .list:focus-visible {
+    outline: none;
+  }
+
+  .chapter {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    inline-size: var(--chapterlist-width, 13rem);
+    max-inline-size: min(var(--chapterlist-max-width, 20rem), 80cqi);
+    min-block-size: var(--size-target);
+    padding: var(--space-2);
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color var(--motion-state);
+    flex: none;
+  }
+
+  .textOnly {
+    inline-size: var(--chapterlist-text-width, 11rem);
+  }
+
+  @media (hover: hover) {
+    .chapter[data-hovered] {
+      border-color: var(--border-control);
+      background: var(--surface-raised);
+    }
+  }
+
+  .chapter[data-pressed] {
+    background: var(--surface-raised);
+  }
+
+  /* Outside the chapter with a gap, so on the current one, whose border may be the ring's colour, it is a second line
+     and not a thicker border. */
+  .chapter[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .chapter[aria-current='true'] {
+    border-color: var(--accent);
+  }
+
+  .chapter[aria-current='true']::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(-1 * var(--border-width-1));
+    inset-inline: calc(-1 * var(--border-width-1));
+    block-size: var(--border-width-3);
+    border-start-start-radius: var(--radius-card);
+    border-start-end-radius: var(--radius-card);
+    background: var(--accent);
+  }
+
+  .label {
+    font: var(--type-label);
+    overflow-wrap: anywhere;
+  }
+
+  .times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1-5);
+    color: var(--ink-muted);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+  }
+
+  .now {
+    color: var(--accent);
+    font: var(--type-label);
+  }
+
+  .markers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .marker {
+    display: inline-flex;
+  }
+
+  .empty {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-block-size: calc(var(--size-target) * 2);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width-1) dashed var(--border-control);
+    border-radius: var(--radius-card);
+    color: var(--ink-muted);
+    font: var(--type-body);
+  }
+
+  .loading {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .ghost {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    inline-size: var(--chapterlist-width, 13rem);
+    max-inline-size: min(var(--chapterlist-max-width, 20rem), 80cqi);
+    padding: var(--space-2);
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    flex: none;
+  }
+
+  @media (forced-colors: active) {
+    .chapter[aria-current='true']::before {
+      background: var(--system-selected, Highlight);
+    }
+  }
+}

@@ -1,0 +1,139 @@
+/* The component index: tiles in columns, each a small picture over the component's name and a few words. Two columns on
+   a phone; from 840 px the families stand beside them. */
+@layer app {
+  .frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    display: none;
+  }
+
+  .top {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
+    gap: var(--space-6) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 600px) {
+    .tiles {
+      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+      column-gap: var(--space-4);
+    }
+  }
+
+  @media (min-width: 840px) {
+    .frame {
+      grid-template-columns: var(--size-grid-sm) minmax(0, 1fr);
+      gap: var(--space-7);
+      align-items: start;
+    }
+
+    .side {
+      display: block;
+      position: sticky;
+      top: var(--space-4);
+      padding: calc(var(--focus-width) + var(--focus-offset));
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .top {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      align-items: start;
+      gap: var(--space-7);
+    }
+  }
+
+  .tile {
+    position: relative;
+    min-width: 0;
+  }
+
+  .tile[hidden] {
+    display: none;
+  }
+
+  /* The picture's room. Nothing in it can leave it: an overlay's own fixed position is held here too. */
+  .picture {
+    display: grid;
+    grid-template-columns: minmax(0, auto);
+    place-content: center;
+    min-height: 10.5rem;
+    padding: var(--space-3);
+    overflow: hidden;
+    contain: layout paint;
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+
+    --content-inset: 0px;
+  }
+
+  .picture[data-fit='width'] {
+    grid-template-columns: minmax(0, 1fr);
+    place-content: center stretch;
+  }
+
+  .picture[data-fit='frame'] {
+    padding: 0;
+    background: var(--bg);
+  }
+
+  .picture :is(p, pre) {
+    margin: 0;
+  }
+
+  .picture:has(> pre) {
+    padding-inline: var(--space-1);
+  }
+
+  .picture > pre {
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+    color: var(--ink);
+  }
+
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2);
+    margin-block: var(--space-2) var(--space-0-5);
+  }
+
+  /* The name's link covers its tile, so the picture and the words are its target too. */
+  .name a {
+    position: static;
+    min-height: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-card);
+  }
+
+  .words {
+    margin: 0;
+    font: var(--type-caption);
+    color: var(--ink-muted);
+  }
+
+  @media (hover: hover) {
+    .tile:hover > .picture {
+      border-color: var(--border-control);
+    }
+  }
+}

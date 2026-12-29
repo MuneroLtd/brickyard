@@ -1,0 +1,68 @@
+{
+  "name": "Container",
+  "family": "Layout",
+  "exports": [
+    "Container"
+  ],
+  "summary": "A centred column with the theme's maximum width and gutters. `text` keeps running text to a readable measure.",
+  "aliases": ["wrapper", "max width"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "The content of every page (inside AppShell main).",
+    "Long text: `width=\"text\"`."
+  ],
+  "whenNot": [
+    {
+      "use": "Stack",
+      "when": "Only vertical spacing is needed inside an already padded area"
+    }
+  ],
+  "variants": {
+    "width": [
+      "text",
+      "page",
+      "wide",
+      "full"
+    ],
+    "gutters": [
+      "true",
+      "false"
+    ],
+    "as": [
+      "div",
+      "section",
+      "article",
+      "main"
+    ]
+  },
+  "dataState": [
+    "idle (data-width, data-gutters)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the column"
+    }
+  ],
+  "roles": [
+    "none",
+    "article",
+    "region (section with label)",
+    "main"
+  ],
+  "a11y": [
+    "`text` caps lines at the theme measure (WCAG 1.4.8: at most 80 characters).",
+    "Never wider than its parent, in a Stack or any flex column too: wide content (a code block, a table) scrolls inside it rather than pushing the page past the screen (1.4.10)."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('brand.page')).toBeVisible()"
+  ],
+  "example": "<Container\n  width=\"text\"\n  testId=\"brand.page\"\n>\n  <Card title=\"In a container\">\n    <p>\n      It keeps lines short enough to read\n      and stays in the middle of a wide\n      window. Its gutters keep the content\n      off the edge of a narrow one.\n    </p>\n  </Card>\n</Container>",
+  "looks": "Every Layout → Center",
+  "principles": [
+    "P25",
+    "P54"
+  ]
+}

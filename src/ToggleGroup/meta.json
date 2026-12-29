@@ -1,0 +1,113 @@
+{
+  "name": "ToggleGroup",
+  "family": "Form controls",
+  "summary": "A named row of buttons with one pressed: a view, a mode or a device, changed at once.",
+  "aliases": ["segmented control", "button group", "view switcher"],
+  "status": "stable",
+  "addedIn": "0.9.0",
+  "whenToUse": [
+    "`row`: a few short choices that act the moment one is pressed (a view: List, Map, Timeline; a mode).",
+    "`scroll`: items with a name, a detail line and a status that may not fit across a phone (devices, channels); the row scrolls sideways and brings the pressed item into view when the app changes it.",
+    "`allowsNone`: a filter that can be off. Pressing the pressed item lets it go, so no \"Any\" item is needed.",
+    "Items carry an optional `detail` line and a `status` in words; both are part of the item's name, after its label."
+  ],
+  "whenNot": [
+    {
+      "use": "RadioGroup",
+      "when": "A choice inside a form that is submitted, or one that needs an explanation per option"
+    },
+    {
+      "use": "Tabs",
+      "when": "Switching between panels of one thing on the page"
+    },
+    {
+      "use": "Select",
+      "when": "More choices than fit, or long labels"
+    },
+    {
+      "use": "Switch",
+      "when": "One setting that is on or off"
+    }
+  ],
+  "variants": {
+    "variant": [
+      "row",
+      "scroll"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "pending",
+    "disabled"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the group (its label and its toolbar); carries `data-state` and `data-variant`"
+    },
+    {
+      "part": "label",
+      "element": "the group's visible name; it names the toolbar"
+    },
+    {
+      "part": "toolbar",
+      "element": "the toolbar holding the items; `aria-busy` while pending; with `variant=\"scroll\"`, `data-more-start` / `data-more-end` while that end hides items"
+    },
+    {
+      "part": "item",
+      "element": "each toggle button (with `data-key` = its id); `aria-pressed` true on the pressed one; `data-pending` on the one that is waiting"
+    }
+  ],
+  "roles": [
+    "toolbar",
+    "button"
+  ],
+  "a11y": [
+    "Buttons with `aria-pressed` inside a toolbar named by the visible label (APG Toolbar and Button patterns), not a radiogroup; `labelVisibility=\"hidden\"` keeps the name when the context shows it.",
+    "One tab stop: Tab lands on the pressed item and the next Tab leaves; Left and Right (flipped right to left), Home and End move focus without pressing, skipping disabled items; Space and Enter press.",
+    "One item is always pressed; pressing it again does nothing, and `onChange` hears only a new id. With `allowsNone`, pressing it again lets it go, `onChange` hears null, and Tab lands on the first item while none is pressed.",
+    "An item is named by everything it shows, label first: its label, its status in words and its detail line (\"High · busy 48 kHz\"), so a speech user can say what they see (2.5.3).",
+    "While `isPending` the toolbar is `aria-busy` and every item `aria-disabled`. The items keep their colours and the one that was pressed shows a ring. The group refuses presses, but its buttons stay focusable, so focus never drops.",
+    "The scroll variant moves only its own row, never the page, and never on the first render.",
+    "Each item at least 44 px; pressing shrinks the words, never the item, so a press at its edge counts; collapsed under reduced motion."
+  ],
+  "keyboard": [
+    {
+      "key": "ArrowRight",
+      "action": "Moves focus to the next item without pressing it, skipping disabled items (the previous one, right to left)."
+    },
+    {
+      "key": "ArrowLeft",
+      "action": "Moves focus to the previous item without pressing it, skipping disabled items (the next one, right to left)."
+    },
+    {
+      "key": "Home",
+      "action": "Moves focus to the first item that is not disabled."
+    },
+    {
+      "key": "End",
+      "action": "Moves focus to the last item that is not disabled."
+    },
+    {
+      "key": "Space",
+      "action": "Presses the focused item."
+    },
+    {
+      "key": "Enter",
+      "action": "Presses the focused item."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/",
+  "playwright": [
+    "await page.getByRole('toolbar', { name: 'View' }).getByRole('button', { name: 'Map' }).click()",
+    "await expect(page.getByRole('button', { name: 'Map' })).toHaveAttribute('aria-pressed', 'true')",
+    "await expect(page.locator('[data-testid=\"reports.view.item\"][data-key=\"map\"]')).toHaveAttribute('aria-pressed', 'true')",
+    "await expect(page.getByTestId('reports.view')).not.toHaveAttribute('data-state', 'pending')"
+  ],
+  "example": "<ToggleGroup\n  label=\"View\"\n  items={[\n    { id: 'list', label: 'List' },\n    { id: 'map', label: 'Map' },\n    { id: 'timeline', label: 'Timeline' },\n  ]}\n  value={view}\n  onChange={setView}\n  testId=\"reports.view\"\n/>",
+  "principles": [
+    "P3",
+    "P6",
+    "P30"
+  ]
+}

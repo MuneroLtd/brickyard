@@ -1,0 +1,39 @@
+/* Kbd: 600 0.72rem mono, a border-control outline with a 2 px bottom edge, radius 4, muted words on
+   surface. */
+@layer components {
+  .key {
+    display: inline-block;
+    min-width: 1.6em;
+    max-width: 100%;
+    padding: 0 var(--kbd-padding-inline, 5px);
+    border: var(--border-width-1) solid var(--border-control);
+    border-bottom-width: var(--border-width-2);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font: var(--font-weight-semibold) var(--font-size-2xs)/var(--leading-body) var(--font-mono);
+    font-variant-ligatures: no-contextual;
+    text-align: center;
+  }
+
+  /* Beside other content a cap gives up none of its width: its own min-width would let it shrink under its name. */
+  .whole {
+    flex: none;
+    overflow-wrap: break-word;
+  }
+
+  /* A combination wraps between keys, and a key name longer than the line wraps inside its cap (1.4.10). */
+  .combo {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    max-width: 100%;
+    gap: var(--kbd-gap, 3px);
+    font: inherit;
+  }
+
+  .plus {
+    color: var(--ink-muted);
+    font-size: var(--font-size-xs);
+  }
+}

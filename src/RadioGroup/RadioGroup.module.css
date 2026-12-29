@@ -1,0 +1,319 @@
+/* RadioGroup. list: an 18 px circle in border-control, selected with a selected dot when checked,
+   label 600 weight, each option's button (circle and label) a target at least 44 px each way, its explanation under the label, past the
+   circle. The native input lies over the circle, or the whole segment, unseen
+   (internal/pressInput.module.css). segmented: one control
+   with a border-control boundary, the checked segment tinted, with a selected bar, the focus ring around the focused
+   segment. A pressed circle scales by motion-state; a pressed segment is tinted, and nothing of it moves. */
+@layer components {
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .label {
+    font: var(--type-label);
+    font-size: var(--font-size-sm);
+  }
+
+  .description {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .error {
+    color: var(--danger);
+    font: var(--type-caption);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* list */
+  .list .options {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .list[data-orientation='horizontal'] .options {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+  }
+
+  .list .option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .radio {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-height: var(--size-target);
+    padding: var(--space-3) 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* The target is at least the target size each way, however short the label ("All", "A"): a centred hit extension on
+     the button, under the input and the words, so a press there lands on the button, with nothing moved (2.5.5). */
+  .radio::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--size-target));
+    height: max(100%, var(--size-target));
+    translate: -50% -50%;
+  }
+
+  .circle {
+    position: relative;
+    flex: none;
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    margin-top: var(--space-px);
+    border: var(--border-width-2) solid var(--border-control);
+    border-radius: 50%;
+    background: var(--surface);
+    transition: transform var(--motion-state);
+  }
+
+  .radio[data-selected] .circle {
+    border-color: var(--selected);
+  }
+
+  .radio[data-selected] .circle::after {
+    content: '';
+    position: absolute;
+    inset: var(--radio-dot-inset, 3px);
+    border-radius: 50%;
+    background: var(--selected);
+  }
+
+  /* Read-only: the edge thins and the dot stays, in ink on a raised ground. */
+  .radio[data-readonly] .circle {
+    border: var(--border-width-1) solid var(--border-control);
+    background: var(--surface-raised);
+  }
+
+  .radio[data-readonly] .circle::after {
+    background: var(--ink);
+  }
+
+  .radio[data-pressed] .circle {
+    transform: scale(0.92);
+  }
+
+  /* The ring goes round the whole 44 px button (circle and label), not just the circle (2.4.13). */
+  .radio[data-focus-visible] {
+    border-radius: var(--radius-control);
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .radio[data-invalid] .circle {
+    border-color: var(--danger);
+  }
+
+  .optionLabel {
+    font: var(--type-label);
+    font-size: var(--font-size-sm);
+    line-height: 1.3;
+  }
+
+  .option:has(> .optionDescription) .radio {
+    min-height: 0;
+    padding-block-end: var(--space-0-5);
+  }
+
+  .option:has(> .optionDescription) {
+    padding-block-end: var(--space-2-5);
+  }
+
+  .optionDescription {
+    padding-inline-start: calc(var(--size-icon-sm) + var(--space-2));
+    color: var(--ink-muted);
+    font: var(--type-caption);
+    max-width: var(--size-measure);
+  }
+
+  /* A short option's target reaches past its button: a link in the explanation stays above it. */
+  .optionDescription :is(a, button) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Disabled and read-only options do not act on a press, so the pointer does not say they will. */
+  .option[data-disabled],
+  .radio[data-disabled],
+  .radio[data-readonly] {
+    cursor: default;
+  }
+
+  .option[data-disabled] {
+    opacity: 0.55;
+  }
+
+  /* segmented: beside other content it is never narrower than its longest word, nor wider than its place. */
+  .segmented {
+    min-width: auto;
+    max-width: 100%;
+  }
+
+  .segmented .options {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    max-width: 100%;
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    /* The inputs lie over all the segments' words, in one layer inside the control: Chromium draws faded words between
+       two layers without subpixel smoothing. */
+    isolation: isolate;
+  }
+
+  /* The row's rounded corners cut the items in them, however the row wraps. Not while an item has the focus ring, which
+     is drawn outside it: then the first and last items carry the corners themselves. */
+  .segmented .options:not(:has([data-focus-visible])) {
+    overflow: clip;
+  }
+
+  .segmented .option {
+    /* On one line the row is as wide as its items. Where it wraps, the items of each line fill it: no ragged end. */
+    flex: 1 1 auto;
+    position: relative;
+    /* One column, never wider than the segment. The words have no element of their own to limit, and as a flex item they
+       would stay as wide as their longest word. */
+    display: inline-grid;
+    grid-template-columns: minmax(auto, 100%);
+    align-items: center;
+    min-width: var(--size-target);
+    max-width: calc(100% + var(--border-width-1));
+    min-height: calc(var(--size-target) + var(--border-width-1));
+    padding: var(--space-1) var(--space-3);
+    /* Only a word too long for the whole row breaks. With `anywhere` the group could shrink beside other content until
+       every word broke. */
+    overflow-wrap: break-word;
+    /* The dividers are at the start and the top, laid on the item before and the line above or, at the row's own edge,
+       on that edge: borders, so forced colours keeps them. */
+    margin-block-start: calc(-1 * var(--border-width-1));
+    margin-inline-start: calc(-1 * var(--border-width-1));
+    border: 0 solid var(--border-control);
+    border-block-start-width: var(--border-width-1);
+    border-inline-start-width: var(--border-width-1);
+    color: var(--ink-muted);
+    font: var(--type-caption);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+    cursor: pointer;
+  }
+
+  /* A segment is its words, with no mark beside them: the input covers all of it, its dividers (at the start and the
+     top) too. The words are the label's own text, so a press found by them is a press on the label, input and all. */
+  .segmented .option > :has(> input) > input {
+    z-index: 1;
+    inset-block: calc(-1 * var(--border-width-1)) auto;
+    inset-inline: calc(-1 * var(--border-width-1)) auto;
+    width: calc(100% + var(--border-width-1));
+    height: calc(100% + var(--border-width-1));
+    translate: none;
+  }
+
+  .segmented .options:has([data-focus-visible]) .option:first-child {
+    border-start-start-radius: calc(var(--radius-card) - var(--border-width-1));
+    border-end-start-radius: calc(var(--radius-card) - var(--border-width-1));
+  }
+
+  .segmented .options:has([data-focus-visible]) .option:last-child {
+    border-start-end-radius: calc(var(--radius-card) - var(--border-width-1));
+    border-end-end-radius: calc(var(--radius-card) - var(--border-width-1));
+  }
+
+  @media (hover: hover) {
+    .segmented .option[data-hovered]:not([data-selected], [data-pressed]) {
+      background: var(--surface-raised);
+      color: var(--ink);
+    }
+  }
+
+  /* A pressed segment takes the tint of the choice it is about to be. It does not get smaller, as a control on its own
+     does: its edge would leave the pointer, and a press there would be lost. */
+  .segmented .option[data-pressed]:not([data-readonly]) {
+    background: var(--selected-soft);
+    color: var(--ink);
+  }
+
+  .segmented .option[data-selected] {
+    background: var(--selected-soft);
+    box-shadow: inset 0 calc(-1 * var(--border-width-3)) 0 var(--selected);
+    color: var(--ink);
+  }
+
+  /* Read-only: the control's edge goes for a quiet one; the choice stays, on its own ground with its bar. */
+  .segmented[data-readonly] .options {
+    border-color: var(--border);
+    background: var(--surface-raised);
+  }
+
+  .segmented .option[data-readonly] {
+    border-color: var(--border);
+    cursor: default;
+  }
+
+  .segmented .option[data-readonly][data-selected] {
+    background: var(--surface);
+  }
+
+  .segmented .option[data-focus-visible] {
+    position: relative;
+    z-index: 1;
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .segmented .option[data-disabled] {
+    transform: none;
+  }
+
+  /* All of it disabled: the control fades as one, its edge too. */
+  .segmented[data-disabled] .options {
+    opacity: 0.55;
+  }
+
+  .segmented[data-disabled] .option {
+    opacity: 1;
+  }
+
+  @media (forced-colors: active) {
+    .radio[data-selected] .circle {
+      border-color: var(--system-selected, Highlight);
+    }
+
+    .radio[data-selected] .circle::after {
+      background: var(--system-selected, Highlight);
+    }
+
+    .radio[data-readonly] .circle {
+      border-color: CanvasText;
+    }
+
+    .radio[data-readonly] .circle::after {
+      background: CanvasText;
+    }
+
+    /* Chromium paints Canvas behind forced text, which hides HighlightText on it: the segment sets its own colours. */
+    .segmented .option[data-selected],
+    .segmented .option[data-readonly][data-selected] {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: var(--system-selected, Highlight);
+      box-shadow: none;
+      color: var(--system-on-selected, HighlightText);
+    }
+  }
+}

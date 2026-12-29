@@ -1,0 +1,47 @@
+{
+  "name": "Kbd",
+  "family": "Labels",
+  "summary": "A keyboard key, or a key combination, named in help text.",
+  "aliases": ["hotkey", "key cap"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Help text and shortcut lists: \"Press / to search\", Ctrl + K."
+  ],
+  "whenNot": [
+    {
+      "use": "Tag",
+      "when": "A status or category"
+    }
+  ],
+  "variants": {
+    "keys": [
+      "string",
+      "string[] (combination)"
+    ]
+  },
+  "dataState": [
+    "idle"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "kbd"
+    }
+  ],
+  "roles": [
+    "none (kbd element)"
+  ],
+  "a11y": [
+    "Name only keys that work on that screen.",
+    "A combination is nested kbd elements joined by \"+\", read in order."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('help.search-key')).toHaveText('/')"
+  ],
+  "example": "<p>\n  Press{' '}\n  <Kbd\n    keys=\"/\"\n    testId=\"help.search-key\"\n  />{' '}\n  to search, or{' '}\n  <Kbd keys={['Ctrl', 'K']} />{' '}\n  for commands.\n</p>",
+  "principles": [
+    "P30"
+  ]
+}

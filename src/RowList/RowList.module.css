@@ -1,0 +1,274 @@
+/* RowList: rows of at least 48 px, padded 10/14 px, divided
+   by `border`; the name bold, the meta line wrapping its tags, times mono and muted. A link row is one link, its
+   title underlined, with a hover tint. A selected row has a bar on its start edge and a tint; a danger row has a danger
+   edge and tint. The inset is the container's (--content-inset): in a padded one the words start on its text edge and a
+   row's ground reaches space-2 past them on each side. A start part holds a mark before the title. A link row's text may be held to 1 to 4 lines (lineClamp). */
+@layer components {
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* --row-inset: from the row's edge to its words. --row-outset: how far the row reaches past the list's own edge, so a
+     tint, a bar or the ring never touches the words. */
+  .row {
+    --row-outset: max(0px, var(--space-2) - var(--content-inset, var(--space-4)));
+    --row-inset: calc(var(--content-inset, var(--space-4)) + var(--row-outset));
+
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2-5);
+    min-height: var(--size-row);
+    margin-inline: calc(-1 * var(--row-outset));
+    padding: var(--space-2-5) var(--row-inset) calc(var(--space-2-5) + var(--border-width-1));
+  }
+
+  .row:last-child {
+    padding-block-end: var(--space-2-5);
+  }
+
+  /* The rule under a row is as wide as the list, not as the row. */
+  .row:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: var(--row-outset);
+    border-block-end: var(--border-width-1) solid var(--border);
+    pointer-events: none;
+  }
+
+  .main {
+    display: flex;
+    flex: 1 1 var(--row-main-basis, 12rem);
+    flex-direction: column;
+    gap: var(--space-0-5);
+    min-width: 0;
+  }
+
+  .title {
+    font-weight: var(--font-weight-bold);
+  }
+
+  /* A row that navigates says so at rest, on a touch screen too. */
+  .rowLink .title {
+    text-decoration: underline;
+    text-decoration-color: var(--border-control);
+    text-underline-offset: var(--underline-offset);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-1-5);
+    color: var(--ink-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .text {
+    font-size: var(--font-size-md);
+    line-height: 1.5;
+  }
+
+  /* lineClamp (link rows only): the text held to N lines, the cut marked with an ellipsis. Counting lines, not a
+     height, keeps the limit right under 1.4.12 text spacing and at any zoom. The words past the last line stay in
+     the DOM, so the link's accessible name keeps all of them, and the link leads to the whole text.
+     -webkit-line-clamp with display -webkit-box and -webkit-box-orient vertical is the form every engine supports
+     (Chrome 14, Safari 5, Firefox 68: caniuse css-line-clamp) and the one CSS Overflow 4 keeps for legacy content;
+     the unprefixed line-clamp is not Baseline (MDN, line-clamp), so it is not used. */
+  .clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .clamp[data-line-clamp='1'] {
+    -webkit-line-clamp: 1;
+  }
+
+  .clamp[data-line-clamp='2'] {
+    -webkit-line-clamp: 2;
+  }
+
+  .clamp[data-line-clamp='3'] {
+    -webkit-line-clamp: 3;
+  }
+
+  .clamp[data-line-clamp='4'] {
+    -webkit-line-clamp: 4;
+  }
+
+  .time {
+    flex: 0 1 auto;
+    min-width: 0;
+    align-self: flex-start;
+    color: var(--ink-muted);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Shrinks and wraps rather than pushing the row wider than its list (1.4.10). */
+  .actions {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: var(--space-1);
+    margin-inline-start: auto;
+  }
+
+  /* end: a status or figure at the row's end, inside a link row too; wraps under the text on a narrow row. */
+  .end {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    max-width: 100%;
+    gap: var(--space-1);
+    margin-inline-start: auto;
+  }
+
+  /* The empty or loading words: a paragraph with a row's height and inset, muted. */
+  .words {
+    min-height: var(--size-row);
+    margin: 0;
+    padding: var(--space-2-5) var(--content-inset, var(--space-4));
+    color: var(--ink-muted);
+  }
+
+  /* Skeleton lines under the loading words, at the rows' inset. */
+  .lines {
+    padding: 0 var(--content-inset, var(--space-4)) var(--space-2-5);
+  }
+
+  /* Link rows: the padding moves onto the link so the whole row is the target. */
+  .rowLink {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2-5);
+    min-height: var(--size-row);
+    margin: calc(-1 * var(--space-2-5)) calc(-1 * var(--row-inset));
+    padding: var(--space-2-5) var(--row-inset);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .rowLink[data-hovered] {
+      background: var(--surface-raised);
+    }
+
+    .rowLink[data-hovered] .title {
+      text-decoration: underline;
+      text-underline-offset: var(--underline-offset);
+    }
+  }
+
+  /* The ring is inside the row, so the list's edge or a card never clips it. An inset ring has less area than the same
+     ring drawn outside, and 2.4.13 asks for at least a 2 px perimeter's, so it is one pixel wider than the theme's
+     (3 px in Munero), as Disclosure's head ring is. */
+  .rowLink[data-focus-visible] {
+    outline: calc(var(--focus-width) + 1px) solid var(--focus); /* token-exempt: one pixel over the theme's ring is 2.4.13's area rule for an inset ring, not a theme choice */
+    outline-offset: calc(-1 * (var(--focus-width) + 1px)); /* token-exempt: the same ring, kept inside the row */
+  }
+
+  /* start: a mark before the title and meta (an Avatar), centred against them, so a wrapped title and the meta line
+     stay lined up after it. The mark and the text sit together in `lead`, which never wraps inside: in a wrapping row
+     the two as separate items would put the text on a line below the mark once the row is narrower than both. The
+     lead takes the text's place in the row, with its basis, so `end` and the time still wrap below it. */
+  .lead {
+    display: flex;
+    flex: 1 1 var(--row-main-basis, 12rem);
+    align-items: center;
+    gap: var(--space-2-5);
+    min-width: 0;
+  }
+
+  .lead > .main {
+    flex: 1 1 0;
+  }
+
+  .start {
+    display: flex;
+    flex: none;
+    align-self: center;
+  }
+
+  /* tone="danger": a real border on the inline start, so it moves to the right in RTL and forced colours keep it (a
+     box-shadow computes to none there); the start padding gives back its width so the text does not move. The tint is
+     danger-soft, which ink and ink-muted meet at 7:1 (npm run contrast). The word is in a Tag or the text (1.4.1). */
+  .danger {
+    border-inline-start: var(--border-width-3) solid var(--danger);
+    padding-inline-start: calc(var(--row-inset) - var(--border-width-3));
+    background: var(--danger-soft);
+  }
+
+  .danger .rowLink {
+    margin-inline-start: calc(-1 * (var(--row-inset) - var(--border-width-3)));
+    padding-inline-start: calc(var(--row-inset) - var(--border-width-3));
+  }
+
+  /* Hover keeps the danger tint; the underline on the title is the hover cue. */
+  @media (hover: hover) {
+    .danger .rowLink[data-hovered] {
+      background: var(--danger-soft);
+    }
+  }
+
+  /* Selected: not colour alone (1.4.1), a bar on the start edge and a tint; the outline is left to focus. The bar is a
+     real border, so it moves to the right in RTL and forced colours keep it, in Highlight. A selected danger row keeps
+     its danger edge and tint, and has the selected bar on its end edge. */
+  .selected {
+    border-inline-start: var(--border-width-3) solid var(--selected);
+    padding-inline-start: calc(var(--row-inset) - var(--border-width-3));
+  }
+
+  .selected .rowLink {
+    margin-inline-start: calc(-1 * (var(--row-inset) - var(--border-width-3)));
+    padding-inline-start: calc(var(--row-inset) - var(--border-width-3));
+  }
+
+  .selected,
+  .selected .rowLink {
+    background: var(--selected-soft);
+  }
+
+  .danger.selected {
+    border-inline-start-color: var(--danger);
+    border-inline-end: var(--border-width-3) solid var(--selected);
+    padding-inline-end: calc(var(--row-inset) - var(--border-width-3));
+  }
+
+  .danger.selected .rowLink {
+    margin-inline-end: calc(-1 * (var(--row-inset) - var(--border-width-3)));
+    padding-inline-end: calc(var(--row-inset) - var(--border-width-3));
+  }
+
+  .danger.selected,
+  .danger.selected .rowLink {
+    background: var(--danger-soft);
+  }
+
+  /* The system's selection colour can be the text's own (Firefox, base.css), which is the danger edge's too, so the two
+     differ in shape: a danger edge is a double line, a selected bar a solid one. */
+  @media (forced-colors: active) {
+    .danger {
+      border-inline-start-style: double;
+    }
+
+    .selected {
+      border-inline-start-color: var(--system-selected, Highlight);
+    }
+
+    .danger.selected {
+      border-inline-start-color: CanvasText;
+      border-inline-end-color: var(--system-selected, Highlight);
+    }
+  }
+}

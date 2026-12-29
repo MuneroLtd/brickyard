@@ -1,0 +1,146 @@
+/* PageHeader: the h1 in the display face (condensed, 750, 1.6rem; 2rem on a wide
+   container), a mono sub-line in ink-muted, actions pushed to the end; a long title wraps at 390 px. On a narrow
+   container a header with a sub-line puts its actions on their own row under the identity, start-aligned. The entity
+   kind sits inside the h1 (the heading reads "Project Atlas") and looks as it did as a sibling above it. With
+   narrowTitle="label" the title takes the label role under 37.5rem of the container and wraps in full: nothing is cut. */
+@layer components {
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    min-width: 0;
+    container-type: inline-size;
+    /* As wide as if it were empty, so it takes its width from its parent. */
+    inline-size: 100%;
+    /* In a parent that takes its width from its content, a size container offers none: it offers this. */
+    contain-intrinsic-inline-size: min(var(--size-grid-md), 60vw);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .identity {
+    display: flex;
+    flex: 1 1 var(--pageheader-title-basis, 16rem);
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    min-width: 0;
+  }
+
+  .entity .identity {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-0-5);
+  }
+
+  /* entity: the h1 holds the kind and the name, stacked as the identity column stacks them, so the kind inside the
+     heading draws exactly where it drew above it. */
+  .entity .title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-0-5);
+  }
+
+  .title {
+    margin: 0;
+    font: var(--type-display-l);
+    font-stretch: var(--type-display-l-stretch);
+  }
+
+  /* The h1 takes focus after a client-side navigation (focusPageTitle); a ring only when the keyboard brought it. */
+  .title:focus {
+    outline: none;
+  }
+
+  .title:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .kind {
+    color: var(--ink-muted);
+    font: var(--font-weight-semibold) var(--font-size-xs) var(--font-mono);
+    font-variant-ligatures: no-contextual;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .sub {
+    color: var(--ink-muted);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    /* Never wider than the header: a long word in a button breaks instead. */
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+
+  /* A narrow header with a sub-line: the identity takes the whole row and the actions go on their own row under it,
+     start-aligned, so the title and sub-line keep their measure. Without this, whether the actions sat beside a
+     squeezed identity or wrapped under it depended on the actions' exact width (16rem basis + actions vs the row). */
+  @container (max-width: 30rem) {
+    .withSub .identity {
+      flex-basis: 100%;
+    }
+
+    .withSub .actions {
+      margin-inline-start: 0;
+    }
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1-5);
+  }
+
+  .page {
+    gap: var(--space-0-5);
+  }
+
+  @container (min-width: 1000px) {
+    .title {
+      font: var(--type-display-xl);
+      font-stretch: var(--type-display-xl-stretch);
+    }
+  }
+
+  /* narrowTitle="label" (default size only; the component sets the class only then): under 37.5rem of the header's own
+     container the title takes the label role and wraps in full, nothing cut, so a long title takes two lines rather
+     than five. rem, so the bound grows with the text size (at 200% text a 1200 px container is narrow); a max-width
+     query includes its bound, so a 600 px container is narrow. The actions keep the 30rem rule above. */
+  @container (max-width: 37.5rem) {
+    .narrowLabel .title {
+      font: var(--type-label);
+      font-stretch: var(--type-label-stretch);
+    }
+  }
+
+  /* display: the expressive headline of a landing or marketing page (P82): the theme's display-hero role, fluid from
+     phone to desktop (P53). After the container rule, so it wins at every width. */
+  .display .identity,
+  .display .title {
+    font: var(--type-display-hero);
+    font-stretch: var(--type-display-hero-stretch);
+  }
+
+  /* In a narrow header the headline gets smaller before a word breaks: at 12cqi about twenty letters fit a line. Never
+     smaller than the xl step, which grows with the reader's text size. 1em is the role's own size: the identity round
+     the h1 has it too. */
+  .display .title {
+    font-size: max(var(--font-size-xl), min(1em, 12cqi));
+  }
+}

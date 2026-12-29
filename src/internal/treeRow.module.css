@@ -1,0 +1,74 @@
+/* A row of a tree: at least 44 px high, its button to open it a 44 px target of its own. Each level is indented, up to
+   half the tree's width, so that the words of a deep row still have room. */
+@layer components {
+  .row {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: var(--size-target);
+    /* React Aria sets --tree-item-level, 1 for the first. */
+    padding-inline-start: min((var(--tree-item-level) - 1) * var(--space-5), 50%);
+    padding-inline-end: var(--space-2);
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    text-decoration: none;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .row[data-has-child-items],
+  .row[href],
+  .row[data-href] {
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .row[data-hovered] {
+      background: var(--surface-raised);
+    }
+  }
+
+  /* Inside the row: rows touch, and a place that scrolls would cut a ring outside. */
+  .row[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-target);
+    height: var(--size-target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+
+  .toggle[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .toggle svg {
+    transition: transform var(--motion-state);
+  }
+
+  .toggle:dir(rtl) svg {
+    transform: scaleX(-1);
+  }
+
+  .row[data-expanded] > div > .toggle svg {
+    transform: rotate(90deg);
+  }
+
+  /* As wide as a branch's button, so the words of both start on one line, and a leaf is further in than its branch. */
+  .leaf {
+    flex: none;
+    width: var(--size-target);
+  }
+}

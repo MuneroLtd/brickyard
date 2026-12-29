@@ -1,0 +1,125 @@
+# The three-engine visual suite (tests/visual) by hand only: it takes hours, so no push, merge or
+# schedule starts it.
+#
+# It tests the commit it is given, not the one this file is on: ./ctl.sh visual checks that commit out apart, so a
+# release candidate is tested as it is after main has moved on. Browsers run in Playwright's own image
+# (scripts/visual-docker.sh of the tested commit).
+#
+# The catalogue and the site are built once, and each shard serves that build; when the build
+# fails, no shard runs. A shard that cannot get the build builds its own: a rerun of the failed jobs runs no build job, and
+# what the first run kept may be gone.
+#
+# One shard at a time (max-parallel), two workers each; a red shard
+# stops no other (fail-fast), and a rerun of the failed jobs runs the red ones again. Each shard uploads its
+# counts per spec file (visual-counts.tsv) and its log, and the report of a red one: the evidence of a release.
+#
+# No secret is read here, and no checkout keeps the job's token.
+name: visual
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Commit to test (full or short sha)'
+        required: true
+        type: string
+      engines:
+        description: 'Browsers, a JSON list'
+        required: true
+        default: '["chromium","firefox","webkit"]'
+        type: string
+      shards:
+        description: 'Shards to run, a JSON list'
+        required: true
+        default: '[1,2,3,4]'
+        type: string
+      of:
+        description: 'How many shards the suite is cut into'
+        required: true
+        default: '4'
+        type: string
+      specs:
+        description: 'Spec files by name, without .spec.ts, spaces between; empty is all of them'
+        required: false
+        default: ''
+        type: string
+      skip:
+        description: 'Spec files to leave out, written the same way'
+        required: false
+        default: ''
+        type: string
+      name:
+        description: 'A short name for a long list of specs: the forge refuses a dispatch whose list is about 270 characters'
+        required: false
+        default: ''
+        type: string
+# A newer run of the same part stops the older one, running or queued: the commit is left out of the group on purpose.
+# So the same part started twice on one commit also stops the first: rerun a red shard with the failed jobs alone.
+concurrency:
+  group: visual-${{ inputs.engines }}-${{ inputs.shards }}-${{ inputs.of }}-${{ inputs.name || inputs.specs }}-${{ inputs.skip }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: visual build
+    runs-on: lab-ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: package.json
+      - name: Build the catalogue and the site
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: ./ctl.sh visual-build --commit "$COMMIT"
+      - name: Hand the build to the shards
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: visual-build
+          path: visual-build
+          if-no-files-found: error
+          retention-days: 3
+  visual:
+    name: visual ${{ matrix.engine }} ${{ matrix.shard }}
+    needs: build
+    runs-on: lab-ubuntu-24.04
+    timeout-minutes: 175
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        engine: ${{ fromJSON(inputs.engines) }}
+        shard: ${{ fromJSON(inputs.shards) }}
+    steps:
+      # The full history: ctl.sh checks out the commit under test from it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: package.json
+      - name: Take the build
+        continue-on-error: true
+        uses: https://code.forgejo.org/forgejo/download-artifact@v4
+        with:
+          name: visual-build
+          path: visual-build
+      - name: Run the shard
+        env:
+          COMMIT: ${{ inputs.commit }}
+          ENGINE: ${{ matrix.engine }}
+          SHARD: ${{ matrix.shard }}/${{ inputs.of }}
+          SPECS: ${{ inputs.specs }}
+          SKIP: ${{ inputs.skip }}
+        run: ./ctl.sh visual --commit "$COMMIT" --engine "$ENGINE" --shard "$SHARD" --specs "$SPECS" --skip "$SKIP"
+      - name: Keep the counts, the log and a red shard's report
+        if: always()
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: visual-${{ matrix.engine }}-${{ matrix.shard }}
+          path: visual-evidence
+          if-no-files-found: error
+          retention-days: 30

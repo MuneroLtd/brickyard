@@ -1,0 +1,8 @@
+# Source ships so that it can be read beside the types and the source maps. These files are for working on the library.
+/test/
+/styles/fonts/
+*.test.ts
+*.test.tsx
+*.catalogue.tsx
+# index.json holds what each meta.json says.
+meta.json

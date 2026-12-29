@@ -1,0 +1,95 @@
+/* RunView: a frame round the work. The head stands on a raised ground with the name, where the run stands and its controls
+   together, so Stop is in one place whatever is below it. The facts follow, then the app's own content. */
+@layer components {
+  .run {
+    min-width: 0;
+    inline-size: 100%;
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+
+  .run:focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-start-start-radius: calc(var(--radius-card) - var(--border-width-1));
+    border-start-end-radius: calc(var(--radius-card) - var(--border-width-1));
+    background: var(--surface-raised);
+  }
+
+  .head:last-of-type {
+    border-end-start-radius: calc(var(--radius-card) - var(--border-width-1));
+    border-end-end-radius: calc(var(--radius-card) - var(--border-width-1));
+  }
+
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .name {
+    min-width: 0;
+    max-width: var(--size-measure);
+    margin: 0;
+    font: var(--type-label);
+    font-size: var(--font-size-lg);
+  }
+
+  .detail {
+    max-width: var(--size-measure);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1-5);
+    max-width: var(--size-measure);
+    color: var(--danger);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Empty, it is there for assistive technology and takes no gap. */
+  .error:empty {
+    margin-block-start: calc(-1 * var(--space-3));
+  }
+
+  .error > svg {
+    flex: none;
+    margin-block-start: var(--space-1);
+  }
+
+  .facts,
+  .body {
+    padding: var(--space-4);
+    border-block-start: var(--border-width-1) solid var(--border);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .body > * {
+    min-width: 0;
+  }
+}

@@ -1,0 +1,100 @@
+/* The parts of a date or a time in a field's box (DateTimeField, ScheduleField): the day, the month, the hour. Each is a
+   44 px target with its text in the middle, and the marks between them are narrow and quiet, so they read as one date.
+   The part with focus is reversed out, just inside its target, with a ring drawn on it, inside the box's own ring. */
+@layer components {
+  /* The box the parts are in. Two lines are a box, not a pill, in a theme with round controls (radius-control 999px), so a
+     corner is never rounder than one line's; and the first part starts far enough in to clear it. */
+  .box {
+    --corner: min(var(--radius-control), var(--size-target) / 2);
+
+    border-radius: var(--corner);
+    padding-inline-start: calc(0.3 * var(--corner));
+  }
+
+  /* Lines of text, not a flex box: React Aria puts direction marks round the time, so that 12:00 is not read 00:12 on a
+     right-to-left page, and they reach only text in the same block. */
+  .input {
+    display: block;
+    flex: 1;
+    align-self: center;
+    min-width: 0;
+    margin-block: calc(-1 * var(--border-width-1));
+    font-size: max(16px, var(--font-size-base)); /* token-exempt: iOS zooms into fields under 16 px (field.module.css) */
+    font-variant-numeric: tabular-nums;
+    line-height: var(--size-target);
+  }
+
+  /* The date, or the time: each stays on one line, and the line may break between the two. */
+  .group {
+    white-space: nowrap;
+  }
+
+  /* Under the pointer, the chip is 2em; the rest of the target is room to press, on every side of it. */
+  .segment {
+    --room: calc((var(--size-target) - 2em) / 2);
+
+    display: inline-block;
+    box-sizing: border-box;
+    min-width: var(--size-target);
+    padding: var(--room);
+    border-radius: calc(var(--radius-1) + var(--focus-offset));
+    outline: none;
+    background-clip: content-box;
+    line-height: 2;
+    text-align: center;
+  }
+
+  /* Four digits, or a zone's name, fill the target: more room, for the ring to pass clear of them. */
+  .segment[data-type='year'],
+  .segment[data-type='timeZoneName'] {
+    padding-inline: calc(2 * var(--room));
+  }
+
+  .segment[data-type='literal'] {
+    display: inline;
+    padding: 0;
+    color: var(--ink-muted);
+    line-height: inherit;
+    white-space: pre;
+  }
+
+  /* The comma between the date and the time is not drawn: on two lines it would hang at the end of the first. Its room
+     stays, and parts the two on one line. */
+  .group:not(:last-child) > .segment[data-type='literal']:last-child {
+    visibility: hidden;
+  }
+
+  .segment[data-type='timeZoneName'],
+  .segment[data-placeholder] {
+    color: var(--ink-muted);
+  }
+
+  .segment[data-hovered]:not([data-type='literal'], [data-focused]) {
+    background-color: var(--surface-raised);
+  }
+
+  /* With focus, the colour fills the target up to a clear border: it touches neither the box's edge nor the next part, and
+     the ring drawn on it passes clear of the text. The border is not there otherwise: forced colours would paint it. */
+  .segment[data-focused] {
+    border: var(--focus-offset) solid transparent;
+    padding: calc(var(--room) - var(--focus-offset));
+    outline: var(--focus-width) solid var(--bg);
+    outline-offset: calc(-2 * var(--focus-offset) - var(--focus-width));
+    background-clip: padding-box;
+    background-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .segment[data-focused]:is([data-type='year'], [data-type='timeZoneName']) {
+    padding-inline: calc(2 * var(--room) - var(--focus-offset));
+  }
+
+  @media (forced-colors: active) {
+    .segment[data-focused] {
+      outline-color: var(--system-on-selected, HighlightText);
+      background-color: var(--system-selected, Highlight);
+      color: var(--system-on-selected, HighlightText);
+      forced-color-adjust: none;
+    }
+  }
+}

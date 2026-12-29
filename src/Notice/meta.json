@@ -1,0 +1,84 @@
+{
+  "name": "Notice",
+  "family": "Feedback",
+  "summary": "A message box: a screen-level banner, a note or alert inside a panel, or a muted one-liner.",
+  "aliases": ["alert", "banner", "callout"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "`banner`: a condition that changes what the whole screen can show (offline, paused, planned maintenance). Bold first line: what happened and since when; then what still works and what happens next.",
+    "`box`: a note explaining something, a refusal or a row's failure with its reason, inside a panel.",
+    "`inline`: a muted one-liner under a control or a heading."
+  ],
+  "whenNot": [
+    {
+      "use": "StatusLine",
+      "when": "Saying what the last action did (\"Saved.\")"
+    },
+    {
+      "use": "EmptyState (error)",
+      "when": "A load failed and the content cannot be shown"
+    },
+    {
+      "use": "TextField errorMessage",
+      "when": "A field's own error"
+    }
+  ],
+  "variants": {
+    "variant": [
+      "banner",
+      "box",
+      "inline"
+    ],
+    "tone": [
+      "neutral",
+      "info",
+      "success",
+      "warning",
+      "danger"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "error"
+  ],
+  "states": {
+    "announced": "nothing is announced unless `announce` (it arrived as news): danger becomes role=\"alert\", other tones role=\"status\". Opt-in so a list of row failures does not interrupt on mount (2.2.4). For \"what just happened\", prefer StatusLine."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "`div` (`p` for inline)"
+    },
+    {
+      "part": "title",
+      "element": "the bold first line"
+    },
+    {
+      "part": "body",
+      "element": "the words under it: a block (`div`) in banner and box, so it may hold paragraphs and lists; a `span` inside the inline paragraph"
+    }
+  ],
+  "roles": [
+    "alert (danger, when announce)",
+    "status (other tones, when announce)"
+  ],
+  "a11y": [
+    "Colour marks the tone; the words carry it (1.4.1). `showIcon` adds a second non-colour cue.",
+    "A banner arrives with motion-enter (fade + 4 px drop), end state at once under reduced motion.",
+    "Text blocks at line height 1.5 and ≤ 80 characters (1.4.8).",
+    "A banner or box body is a block: paragraphs and lists inside it are valid HTML, lose their own margins and sit the paragraph gap apart (1.4.8); a list keeps its indent."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByRole('alert')).toContainText('offline')",
+    "await expect(page.getByTestId('inbox.sync-banner.title')).toHaveText(/since/)",
+    "await expect(page.getByTestId('inbox.sync-banner.body').locator('p')).toHaveCount(2)"
+  ],
+  "example": "<Notice\n  tone=\"warning\"\n  title=\"Sync paused since 14:02.\"\n  showIcon\n  actions={\n    <Button size=\"sm\">Try again</Button>\n  }\n  testId=\"inbox.sync-banner\"\n>\n  Changes are kept here and sent when it\n  resumes.\n</Notice>",
+  "principles": [
+    "P3",
+    "P17",
+    "P32"
+  ]
+}

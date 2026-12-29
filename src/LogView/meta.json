@@ -1,0 +1,74 @@
+{
+  "name": "LogView",
+  "family": "Content",
+  "summary": "The lines of a log as they come, to follow, pause and search.",
+  "aliases": ["log viewer", "log stream", "console output", "live log"],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "The output of a build, an import or a job, while it runs or after.",
+    "Many thousands of lines of text, each with a time and a level."
+  ],
+  "whenNot": [
+    { "use": "StepList", "when": "The few steps of a task, each done or not" },
+    { "use": "RowList", "when": "Events a person opens or acts on" },
+    { "use": "Table", "when": "Values to compare across columns" }
+  ],
+  "variants": {},
+  "dataState": ["idle", "empty", "loading", "error"],
+  "parts": [
+    { "part": null, "element": "the bar, the notes and the lines" },
+    { "part": "search", "element": "the SearchField" },
+    { "part": "follow", "element": "the button that pauses and follows, while it streams" },
+    { "part": "status", "element": "a polite live region: following or paused" },
+    { "part": "new", "element": "how many lines came since it was paused" },
+    { "part": "found", "element": "how many lines the search leaves" },
+    { "part": "found-status", "element": "a polite live region: that count, once for each search" },
+    { "part": "lines", "element": "the region that scrolls" },
+    { "part": "line", "element": "a line; `data-key` is its id. Only the lines in view are drawn" },
+    { "part": "none", "element": "the words when a search finds nothing" },
+    { "part": "empty", "element": "the words when there are no lines" },
+    { "part": "loading", "element": "the loading words, while busy with no lines yet" },
+    { "part": "error", "element": "a failed load or stream, in place of the lines or over them" }
+  ],
+  "roles": ["region", "list", "listitem (aria-posinset, aria-setsize)", "search", "searchbox", "button (Pause, Follow)", "status"],
+  "a11y": [
+    "The lines are not a live region, so a screen reader does not read each one. Following, paused and the count a search found are announced.",
+    "Following stops as soon as the person scrolls up, and the lines in view then stay where they are (WCAG 2.2.2).",
+    "A level is a word. An error and a warning also have a bar at their start, so colour is never the only sign.",
+    "Each line says its place among all the lines, also when only some are drawn.",
+    "The lines are a tab stop while they scroll, and scroll by keyboard.",
+    "A long line wraps, so nothing is lost at 320 px (WCAG 1.4.10)."
+  ],
+  "keyboard": [
+    { "key": "Tab", "action": "Moves to the search, the button, then the lines while they scroll." },
+    { "key": "ArrowDown", "action": "On the lines, scrolls down." },
+    { "key": "ArrowUp", "action": "On the lines, scrolls up, and pauses a stream." },
+    { "key": "PageDown", "action": "On the lines, scrolls down by a screenful." },
+    { "key": "PageUp", "action": "On the lines, scrolls up by a screenful, and pauses a stream." },
+    { "key": "Home", "action": "On the lines, goes to the first line." },
+    { "key": "End", "action": "On the lines, goes to the last line, and follows a stream again." },
+    { "key": "Escape", "action": "In the search, clears it." }
+  ],
+  "playwright": [
+    "const log = page.getByRole('region', { name: 'Build log' })",
+    "await expect(log.getByRole('listitem')).toHaveCount(3)",
+    "await page.getByRole('button', { name: 'Pause' }).click()",
+    "await expect(page.getByTestId('build.log.status')).toHaveText('Paused')",
+    "await page.getByRole('searchbox', { name: 'Search this log' }).fill('error')",
+    "await expect(page.getByTestId('build.log.line')).toHaveCount(1)"
+  ],
+  "example": "<LogView\n  label=\"Build log\"\n  lines={[\n    {\n      id: 1,\n      time: '09:41:07',\n      level: 'info',\n      text: 'Build started',\n    },\n    {\n      id: 2,\n      time: '09:41:12',\n      level: 'warning',\n      text: 'Cache is full',\n    },\n    {\n      id: 3,\n      time: '09:41:19',\n      level: 'error',\n      text: 'Build stopped',\n    },\n  ]}\n  isStreaming\n  testId=\"build.log\"\n/>",
+  "principles": ["P17", "P19a", "P27", "P30", "P32"],
+  "states": {},
+  "notes": [
+    "A line is drawn as text, so markup and script in it are shown and never run. Codes a terminal uses for colour are shown too: take them out before you pass the line.",
+    "Up to 500 lines are all drawn. Of more, only the lines in view are, so the browser's own search and a selection reach only those. The search box looks through every line. To copy a whole log, pass a CopyButton in `actions`.",
+    "Measured with 100,000 lines in Chromium. Keep the newest 100,000 of a stream that does not end and drop the oldest: the line being read stays in place.",
+    "A line's `id` must stay the same when older lines are dropped, so use a sequence number and not its place in the array.",
+    "To show another log in the same place, give each LogView a `key` of its own. Without one, lines with the same ids are taken for the same lines.",
+    "The search ignores capitals. It looks in the text, the time and the word for the level.",
+    "`--logview-height` sets how high the lines are: 24rem, and at most 60% of the window, unless you say otherwise.",
+    "A log can hold secrets. Take them out on the server, before a line is sent to the browser."
+  ]
+}

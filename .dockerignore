@@ -1,0 +1,22 @@
+# The build context of the staging image (Dockerfile). On the staging host the context is the merged commit's
+# `git archive`, so only tracked files arrive (and .gitattributes export-ignore drops the unserved ones); this file is
+# for a build from a working tree, which it keeps to what a clean checkout holds (every .gitignore path, so a local
+# build reuses the same cache) and to what the build reads. No env file or token ever enters it.
+.git
+.claude
+.sdlc
+.forgejo
+**/test-results
+**/playwright-report
+**/coverage
+**/.scratch
+**/node_modules
+**/dist
+apps/catalog/dist
+**/.env*
+**/.DS_Store
+**/.publish-record
+**/.visual-run
+**/visual-evidence
+**/visual-build
+**/CLAUDE.local.md

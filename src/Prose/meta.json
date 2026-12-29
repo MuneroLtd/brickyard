@@ -1,0 +1,66 @@
+{
+  "name": "Prose",
+  "family": "Content",
+  "summary": "Long text written as plain HTML, such as an article or Markdown output, set at a comfortable reading width.",
+  "aliases": ["rich text", "article", "typography"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Articles, blog posts, documentation, help pages, policies: headings, paragraphs, lists, quotes, code, tables.",
+    "Markdown or CMS output you cannot add components to."
+  ],
+  "whenNot": [
+    {
+      "use": "PageHeader",
+      "when": "The page's own h1 and sub-line (keep it outside Prose)"
+    },
+    {
+      "use": "Stack",
+      "when": "Spacing app blocks (cards, forms)"
+    }
+  ],
+  "variants": {
+    "size": [
+      "md (default)",
+      "lg"
+    ],
+    "as": [
+      "div (default)",
+      "article",
+      "section"
+    ]
+  },
+  "dataState": [
+    "idle"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the text block"
+    },
+    {
+      "part": "(attribute) data-by-scrolls",
+      "element": "on a pre (always) or a table that overflows, which Prose made focusable"
+    }
+  ],
+  "roles": [
+    "none (the HTML inside carries the roles)"
+  ],
+  "a11y": [
+    "Start at h2: the page's h1 is the PageHeader's.",
+    "Links are underlined and in accent; the measure stays near 70 characters (1.4.8).",
+    "Line height 1.6, and the gap between blocks at least half a line, so a paragraph break is at least 1.5 × the line spacing (1.4.8).",
+    "Wide code and tables scroll inside themselves, never the page (1.4.10). A code block is always focusable, with a focus ring, because its text can widen with nothing to observe (a fallback font, a reader's own text spacing); a table is focusable while it overflows (2.1.1). A table's scroller keeps room for the focus ring of a link in a cell (padding and scroll-padding of the focus width plus offset), and a link that takes focus while partly scrolled out of sight is scrolled in sideways, ring and all (2.4.7, 2.4.11).",
+    "Inline code is 0.9em of the text around it, never under --font-size-xs: the same rule and value as the Code component. Code in a block is in the theme's mono face too, at the block's size.",
+    "Components inside (Button, RowList, Table, Figure, Notice …) keep their own look: Prose's rules match plain HTML only."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('article.body').getByRole('heading', { level: 2 }).first()).toHaveText('Getting started')"
+  ],
+  "example": "<Prose as=\"article\" testId=\"article.body\">\n  <h2>Getting started</h2>\n  <p>\n    Rinse the kettle, fill it to the line\n    and boil it twice before the first cup.\n  </p>\n  <ul>\n    <li>Use fresh water.</li>\n    <li>\n      Set the dial to <code>100</code>.\n    </li>\n  </ul>\n</Prose>",
+  "principles": [
+    "P25",
+    "P30"
+  ]
+}

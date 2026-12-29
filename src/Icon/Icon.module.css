@@ -1,0 +1,21 @@
+/* Icon: a square glyph at the theme's icon sizes, in currentColor; never shrinks in a flex row. In forced colours it
+   follows the text colour by itself (currentColor). */
+@layer components {
+  .icon {
+    display: inline-block;
+    flex: none;
+    width: var(--size-icon);
+    height: var(--size-icon);
+    vertical-align: middle;
+  }
+
+  .icon[data-size='sm'] {
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+  }
+
+  .icon[data-size='xs'] {
+    width: var(--size-icon-xs);
+    height: var(--size-icon-xs);
+  }
+}

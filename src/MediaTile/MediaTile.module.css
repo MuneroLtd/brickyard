@@ -1,0 +1,80 @@
+/* MediaTile: a column, flat (no shadow: it sits in the page, P71): the preview (a 4:3 Figure, or a box of the same
+   shape with a specimen or the file type), then the name in bold, the facts in muted mono, and the actions pushed to
+   the bottom so tiles in a row line up. The specimen and the type label are text, so they wrap and the box grows to
+   hold them rather than clipping them (4:3 is the box's least height, not a crop). */
+@layer components {
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2-5);
+    min-width: 0;
+    height: 100%;
+  }
+
+  .box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    min-width: 0;
+    padding: var(--space-3);
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface-raised);
+  }
+
+  .specimen,
+  .type {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .specimen {
+    color: var(--ink);
+    font-size: var(--font-size-xl);
+    line-height: var(--leading-tight);
+    text-align: center;
+  }
+
+  .type {
+    color: var(--ink-muted);
+    font: var(--font-weight-semibold) var(--font-size-lg) / var(--leading-tight) var(--font-mono);
+    font-variant-ligatures: no-contextual;
+    letter-spacing: 0.06em;
+  }
+
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .title {
+    margin: 0;
+    font: var(--type-label);
+    font-size: var(--font-size-md);
+  }
+
+  .meta {
+    margin: 0;
+    color: var(--ink-muted);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-1-5);
+  }
+
+  @media (forced-colors: active) {
+    .box {
+      border-color: CanvasText;
+    }
+  }
+}

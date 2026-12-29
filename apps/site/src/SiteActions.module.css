@@ -1,0 +1,19 @@
+/* The bar's actions: worded buttons from 960 px, where the name, the menu and both buttons fit one row; icon buttons
+   with the same names below. A media query, so the static HTML is already right before any script runs. The hidden set
+   is display: none, so it is out of the accessibility tree and the tab order too. */
+.wide,
+.narrow {
+  display: contents;
+}
+
+@media (max-width: 59.99em) {
+  .wide {
+    display: none;
+  }
+}
+
+@media (min-width: 60em) {
+  .narrow {
+    display: none;
+  }
+}

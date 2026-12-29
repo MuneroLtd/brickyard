@@ -1,0 +1,29 @@
+/* A row or region that scrolls sideways shows that it does: each end that hides something fades, one target wide
+   or as wide as --edge-fade says.
+   useHiddenEnds sets data-more-start and data-more-end on the scroller. A mask, not a gradient ground: it needs no
+   colour of what is behind it, and forced colours keeps it. scroll-padding-inline is the fade's width, so an item
+   brought into view stops clear of it (WCAG 2.4.12). */
+@layer components {
+  .fade {
+    --edge-start: 0%;
+    --edge-end: 0%;
+    --edge-direction: to right;
+    scroll-padding-inline: var(--edge-fade, var(--size-target));
+  }
+
+  .fade:dir(rtl) {
+    --edge-direction: to left;
+  }
+
+  .fade[data-more-start] {
+    --edge-start: var(--edge-fade, var(--size-target));
+  }
+
+  .fade[data-more-end] {
+    --edge-end: var(--edge-fade, var(--size-target));
+  }
+
+  .fade:is([data-more-start], [data-more-end]) {
+    mask-image: linear-gradient(var(--edge-direction), transparent, black var(--edge-start), black calc(100% - var(--edge-end)), transparent);
+  }
+}

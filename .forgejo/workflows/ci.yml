@@ -1,0 +1,159 @@
+# Brickyard's CI on Forgejo. It decides from the diff: a pull request runs only the checks for the code
+# it changed. Work reaches main through a pull request whose `gate` is green, and in no other way.
+#
+# What runs when:
+#   - a pull request to main: the `scope` job diffs the branch against origin/main from their merge-base
+#     (ci/test-scope.py, reading ci/test-scope.conf) and every other job runs only when
+#     the diff touches its inputs. One that changes prose alone runs `scope` and `gate` and nothing else.
+#   - a run by hand (workflow_dispatch) on a branch: the same selection, from the diff since main. With no
+#     diff, as on main, it stops red: there is nothing to test. Nothing runs on a schedule, and
+#     only the tests of what changed run (ci/test-scope.conf).
+#   - a push to a branch or to main: nothing (the merge is the pull request's result). A pushed vX.Y.Z tag runs deploy-live.yml, whose test job runs
+#     `npm run check:release` (./ctl.sh test: the tests of what changed) before anything is published or deployed.
+# `npm run check` is split into its slices, each an npm script, so a CI job and a local run are the same
+# command: `checks` (npm run check:static: tokens, contrast, CSS tokens, index, llms, copy, lint, typecheck) on any change;
+# `test` (Vitest; with TEST_SINCE set, scripts/test-changed.mjs, else the whole suite); `build`
+# (npm run check:build: library, site, catalogue, built copy and llms checks; then npm run check:packed: the packed
+# package, installed in an empty project and in a Next.js app). The browser tests are not here: visual.yml is
+# started by hand and always given the files to run (an empty list there means all of them).
+#
+# Least privilege. Forgejo ignores `permissions:` (forgejo.org/docs/v17.0/user/actions/github-actions/), so the wall
+# is what each job is handed: no secret is read anywhere in this file (the live keys and the Release token are read
+# only in the steps of deploy-live.yml and deploy-live-dispatch.yml that use them, and the npm publish token never
+# reaches CI: only the publish receiver holds it), no checkout persists the job token in .git/config, and
+# `npm ci --ignore-scripts` runs no dependency's install script. Every job has a literal timeout under Forgejo's 3 h
+# task limit.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer push to a pull request cancels its older run. The event is in the group because Forgejo cancels
+# every run of a group when a cancelling run starts, so a run started by hand on the branch keeps its own group.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Decides, never skipped.
+  scope:
+    name: scope
+    runs-on: lab-ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      since: ${{ steps.s.outputs.since }}
+      changed: ${{ steps.s.outputs.changed }}
+      area_test: ${{ steps.s.outputs.area_test }}
+      area_build: ${{ steps.s.outputs.area_build }}
+      area_ci: ${{ steps.s.outputs.area_ci }}
+      area_static: ${{ steps.s.outputs.area_static }}
+      skip: ${{ steps.s.outputs.skip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: s
+        name: Decide from the diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ format('origin/{0}', github.event.repository.default_branch) }}
+        run: python3 ci/test-scope.py --event "$EVENT" --base "$BASE" --format github >> "$GITHUB_OUTPUT"
+      # Main is mirrored in public, so what a branch would publish is read before it merges: files, messages, authors.
+      - name: Nothing internal and no secret
+        env:
+          INTERNAL_WORDS: ${{ vars.INTERNAL_WORDS }}
+          BASE: ${{ format('origin/{0}', github.event.repository.default_branch) }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: node scripts/check-public.mjs --since "$BASE" --branch "$BRANCH"
+
+  # The cheap gates: any change outside [ignore], or one an area owns.
+  checks:
+    name: checks
+    needs: scope
+    if: needs.scope.outputs.changed == 'true' || needs.scope.outputs.area_static == 'true'
+    runs-on: lab-ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Node from package.json's engines.node, and npm's download cache keyed on package-lock.json.
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: package.json
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: npm run check:static
+        run: npm run check:static
+
+  # Vitest. TEST_SINCE (the merge-base sha) narrows it to the tests of what changed. The full history is for the diff.
+  test:
+    name: test
+    needs: scope
+    if: needs.scope.outputs.area_test == 'true' || needs.scope.outputs.area_ci == 'true'
+    runs-on: lab-ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TEST_SINCE: ${{ needs.scope.outputs.since }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: package.json
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: npm test
+        run: npm test
+
+  # The builds: library, site, catalogue, then the built llms check.
+  build:
+    name: build
+    needs: scope
+    if: needs.scope.outputs.area_build == 'true' || needs.scope.outputs.area_ci == 'true'
+    runs-on: lab-ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: package.json
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: npm run check:build
+        run: npm run check:build
+      # The package as npm would publish it: installed in an empty project, then in a Next.js app.
+      - name: The packed package
+        run: npm run check:packed
+
+  # The one check main's protection requires ("ci / gate (pull_request)"). It needs every other job, runs
+  # whatever they did, and passes a skipped job only when the scope job's skip list names it: a failure, a cancel or
+  # a skip the filter did not decide is red.
+  gate:
+    name: gate
+    needs: [scope, checks, test, build]
+    if: always()
+    runs-on: lab-ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every job succeeded or was skipped by the scope
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          SKIP: ${{ needs.scope.outputs.skip }}
+        run: python3 ci/test-scope.py gate

@@ -1,0 +1,143 @@
+{
+  "name": "Disclosure",
+  "family": "Content",
+  "exports": [
+    "Disclosure",
+    "DisclosureGroup",
+    "NOT_AVAILABLE"
+  ],
+  "summary": "A section, a row or a short answer that folds open and shut in place. DisclosureGroup holds several.",
+  "aliases": ["accordion", "collapsible", "expander"],
+  "status": "stable",
+  "addedIn": "0.10.0",
+  "whenToUse": [
+    "Variant `section`: a part of a card or page that most people can leave closed (advanced settings), beside the parts that are always open (CardSection).",
+    "Variant `row`: rows that open to show more, on RowList's metrics, as a DisclosureGroup of row Disclosures.",
+    "Variant `inline`: a short answer under the line it answers (\"Why these?\"), a link-sized button in the text flow with no heading.",
+    "With `summary`: what the panel holds at a glance (\"MP4 · H.264 · 1920 × 1080\", a Tag), shown open or closed.",
+    "With `foldBelow`: a section that is closed while its own width is under a size class (a phone, a narrow pane) and open from it.",
+    "With `reason`: a part that cannot open yet; it keeps its tab stop and says why."
+  ],
+  "whenNot": [
+    {
+      "use": "CardSection",
+      "when": "A part of a card everyone needs to see: content that all users need is never folded"
+    },
+    {
+      "use": "RowList",
+      "when": "Rows that go somewhere or only list: a RowList Row never holds a Disclosure; rows that open are a DisclosureGroup of row Disclosures"
+    },
+    {
+      "use": "Tabs",
+      "when": "Views of the same content a person switches between, one at a time"
+    },
+    {
+      "use": "Drawer",
+      "when": "Detail for a row that needs room or its own actions, beside the list"
+    },
+    {
+      "use": "Popover",
+      "when": "A few controls or a short note that should float over the page, not push it down"
+    }
+  ],
+  "variants": {
+    "variant": [
+      "section",
+      "row",
+      "inline"
+    ],
+    "headingLevel": [
+      "2",
+      "3",
+      "4"
+    ],
+    "foldBelow": [
+      "medium",
+      "expanded"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "disabled"
+  ],
+  "states": {
+    "open": "`data-expanded` on the root and `aria-expanded=\"true\"` on `x.trigger`; never a `data-state` value. Closed, the panel is `hidden=\"until-found\"`, so find in page opens it where the browser supports that.",
+    "disabled": "Given `reason`: `data-state=\"disabled\"`, the trigger `aria-disabled=\"true\"` and still in the tab order, the summary kept, `x.reason` after it starting with \"Not available:\". A press, Enter or Space opens nothing, sets `data-refused` on the reason (the line in ink) and says \"<name>: Not available: <reason>\" in a polite live region. Its closed panel is plain `hidden`, so find in page cannot open it.",
+    "foldBelow": "Closed while the Disclosure's own width is under the class (medium: 600 px on Munero; expanded: 840 px), open from it.",
+    "in a DisclosureGroup": "The group decides which members are open (`expandedKeys`, `defaultExpandedKeys` by each member's `id`). `foldBelow`, `defaultExpanded` and `isExpanded` on a member are unsupported: a development warning says so, and they are ignored.",
+    "printed": "Every panel shows, closed or not, and the chevrons go."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "the Disclosure's `div` (data-variant, data-expanded); a DisclosureGroup's own testId names its `div`"
+    },
+    {
+      "part": "trigger",
+      "element": "the button (aria-expanded, aria-controls), in an `h2`–`h4` for section and row"
+    },
+    {
+      "part": "summary",
+      "element": "the summary beside the name, outside the button (in the trigger's aria-describedby)"
+    },
+    {
+      "part": "reason",
+      "element": "a disabled Disclosure's reason line, \"Not available: …\" (in the trigger's aria-describedby; data-refused after a refused press)"
+    },
+    {
+      "part": "panel",
+      "element": "the panel (role group, named by the trigger)"
+    }
+  ],
+  "roles": [
+    "button",
+    "heading (section and row)",
+    "group (the open panel)",
+    "status (a disabled Disclosure's polite live region)"
+  ],
+  "a11y": [
+    "The APG disclosure pattern through React Aria: a real button with `aria-expanded` and `aria-controls`; Enter and Space toggle and focus stays on the trigger; the panel is a group named by the trigger.",
+    "Section and row put the button in a heading at `headingLevel` (2, 3 or 4; default 3, under an h2 card), so the page outline stays right (1.3.1, 2.4.10). Inline has no heading: it answers a line, it does not start a section.",
+    "The name is the accessible name; the summary is read after it as the description (aria-describedby). The summary takes text and Tags only: the whole head is the button's target, so a link or button put in it could not be pressed. Put controls in the panel.",
+    "Every trigger is at least 44 px tall in every variant (2.5.5); the inline one is link-sized in width and 44 px tall.",
+    "Section and row draw the focus ring inside the head, so a card's edge never clips it. It is one pixel wider than the theme's ring: `calc(var(--focus-width) + 1px)` (3 px in Munero), offset inward by its own width. That keeps it at the area 2.4.13 asks for. The inline trigger has the theme's ring, outside it.",
+    "A disabled Disclosure keeps its tab stop (`aria-disabled`, as Button's `disabledReason` and the APG accordion's header that cannot change) and says why after \"Not available:\".",
+    "A panel that closes while focus is inside it (a fold, the app, a one-open group) hands focus to its trigger (2.4.3).",
+    "`foldBelow` changes the real expanded state, so `aria-expanded` always matches what is shown (4.1.2).",
+    "Motion: the chevron turns on `--motion-state` and the panel fades and moves in by `--motion-travel` on `--motion-enter`, transform and opacity only; reduced motion and test mode collapse both to the end state.",
+    "In a Card: put the sections in one DisclosureGroup in a `padding=\"none\"` card body (the group stacks them with no gap; each draws one rule between parts and the card's inset). CardSections, always open, come after the body. A Disclosure never goes inside a CardSection.",
+    "Right to left, the closed chevron points to the inline end."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "On the trigger, opens or closes its panel; focus stays on the trigger."
+    },
+    {
+      "key": "Space",
+      "action": "On the trigger, opens or closes its panel; focus stays on the trigger."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",
+  "playwright": [
+    "await page.getByRole('button', { name: 'Advanced' }).click()",
+    "await expect(page.getByTestId('export.advanced.trigger')).toHaveAttribute('aria-expanded', 'true')",
+    "await expect(page.getByTestId('export.advanced')).toHaveAttribute('data-expanded', 'true')",
+    "await expect(page.getByTestId('export.audio.reason')).toHaveText('Not available: this preset has no sound')",
+    "await expect(page.getByTestId('export.audio')).toHaveAttribute('data-state', 'disabled')"
+  ],
+  "example": "<DisclosureGroup\n  defaultExpandedKeys={['video']}\n>\n  <Disclosure\n    id=\"video\"\n    title=\"Video\"\n    summary=\"MP4 · H.264 · 1920 × 1080\"\n    testId=\"export.video\"\n  >\n    <p>25 frames a second.</p>\n  </Disclosure>\n  <Disclosure\n    title=\"Advanced\"\n    summary=\"2 settings\"\n    testId=\"export.advanced\"\n  >\n    <p>Keyframe every 2 seconds.</p>\n  </Disclosure>\n  <Disclosure\n    title=\"Audio\"\n    reason=\"this preset has no sound\"\n    testId=\"export.audio\"\n  >\n    <p>Two channels, 192 kbit/s.</p>\n  </Disclosure>\n</DisclosureGroup>",
+  "principles": [
+    "P1",
+    "P5",
+    "P6",
+    "P7",
+    "P12",
+    "P27",
+    "P30",
+    "P58"
+  ],
+  "notes": [
+    "Fills its container, in every variant. The root is an inline-size container, so the summary can go under the name below 30rem. It does so in a parent that sizes its children to fit, too. A DisclosureGroup fills its container too, since its members fill it."
+  ]
+}

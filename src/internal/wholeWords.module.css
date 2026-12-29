@@ -1,0 +1,6 @@
+/* Words break only between words, and the longest one counts in the narrowest width of the box (wholeWords.ts). */
+@layer components {
+  .whole {
+    overflow-wrap: break-word;
+  }
+}

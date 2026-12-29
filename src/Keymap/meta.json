@@ -1,0 +1,85 @@
+{
+  "name": "Keymap",
+  "family": "Foundations",
+  "exports": [
+    "KeymapProvider",
+    "useKeyBinding",
+    "EscapeLayer",
+    "createKeymap",
+    "isTextEntry",
+    "bindingFor"
+  ],
+  "summary": "The app's keyboard shortcuts from one table. They wait while a person types or an overlay is open.",
+  "aliases": ["hotkeys", "shortcuts", "key bindings"],
+  "status": "stable",
+  "addedIn": "0.5.0",
+  "whenToUse": [
+    "An app with keyboard shortcuts: install `KeymapProvider` once around every screen with the app's table, and register each binding's handler with `useKeyBinding` in the component that owns it.",
+    "Type the ids: beside the table, `declare module '@munero/brickyard/Keymap' { interface Register { readonly bindings: typeof KEY_BINDINGS } }`, and `useKeyBinding` takes only the ids the table declares.",
+    "A panel of the app's own (not a Brickyard overlay) that Esc should close first: wrap it in `EscapeLayer`; `modal={false}` leaves the page's keys working.",
+    "Show the keys in help text with `Kbd`, from the same table (each binding has a `description`)."
+  ],
+  "whenNot": [
+    {
+      "use": "Dialog, Drawer or Popover as they are",
+      "when": "Esc to close a Brickyard overlay: each opens its own layer while it is open, so it needs no EscapeLayer"
+    },
+    {
+      "use": "the control itself (React Aria handles its keys)",
+      "when": "Keys that act on one focused control, such as arrows in a list or Enter on a button"
+    }
+  ],
+  "variants": {
+    "EscapeLayer modal": [
+      "true (default): every binding but Esc waits",
+      "false: the page's keys keep working"
+    ],
+    "KeyBinding shift": [
+      "false",
+      "true",
+      "'any' (a key some layouts type with Shift)"
+    ]
+  },
+  "dataState": [
+    "(none: renders no element of its own; EscapeLayer renders only its children)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "no element of its own; one keydown listener on the document while the provider is mounted"
+    }
+  ],
+  "roles": [],
+  "a11y": [
+    "Typing is left alone: from a field that takes text or owns its keys (text inputs, textarea, select, editable regions, combobox, searchbox, slider, spin button) only Esc is dispatched, and Enter on a button, link, tab, option or menu item is that control's own.",
+    "Keys with Ctrl, Alt or Meta stay the browser's and the system's (AltGr still types); a held key repeats only bindings marked `repeat`.",
+    "WCAG 2.1.4 Character Key Shortcuts: a binding of a single letter, digit or symbol must be possible to turn off or remap. Give people a setting and pass the provider a table without it (or with another key); another table replaces the old one and screens keep their registrations.",
+    "A modal layer holds every binding but Esc, because the page behind a modal dialog is inert (WAI-ARIA APG, Dialog (Modal)). Dialog, Drawer, Popover and AppNav's More sheet open a modal layer while open.",
+    "Without a KeymapProvider every hook does nothing, so components that use it work in an app with no shortcuts."
+  ],
+  "keyboard": [
+    {
+      "key": "Escape",
+      "action": "Goes to the top-most open overlay, which closes; with none open, runs the page's own Escape binding."
+    }
+  ],
+  "playwright": [
+    "await page.keyboard.press('m')",
+    "await expect(page.getByTestId('player.status')).toHaveText('Muted.')",
+    "await page.getByRole('button', { name: 'Account' }).click()",
+    "await page.keyboard.press('m') // an open overlay holds the page's bindings",
+    "await page.keyboard.press('Escape') // closes the overlay, not the page",
+    "await expect(page.getByTestId('player.status')).toHaveText('Muted.')"
+  ],
+  "example": "export const KEY_BINDINGS = [\n  {\n    id: 'mute',\n    key: 'm',\n    shift: false,\n    repeat: false,\n    description: 'Mute',\n  },\n] as const satisfies KeyBindingTable\n\ndeclare module '@munero/brickyard/Keymap' {\n  interface Register {\n    readonly bindings: typeof KEY_BINDINGS\n  }\n}\n\n<KeymapProvider bindings={KEY_BINDINGS}>\n  <p>\n    <Kbd keys=\"m\" /> mutes, wherever you\n    are in the app.\n  </p>\n</KeymapProvider>\n\nuseKeyBinding('mute', () => {\n  player.toggleMute()\n})",
+  "notes": [
+    "Esc goes to the top-most open layer whether or not the table binds Esc: the layer nested deepest, then the one opened last. With no layer open, the table's own Esc binding (if any) gets it.",
+    "The component that registered a binding last wins it, and the one before takes over again when it unmounts, so an open panel can take a key from its screen.",
+    "A key that reaches a handler is claimed (preventDefault); a binding nobody registered leaves the key alone."
+  ],
+  "principles": [
+    "P1",
+    "P18",
+    "P30"
+  ]
+}

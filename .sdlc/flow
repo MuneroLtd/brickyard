@@ -1,0 +1,6 @@
+# How work reaches this repository's default branch.
+flow: pr
+mirror: github
+tool: openproject
+tool_project: brickyard
+tool_owner: 8

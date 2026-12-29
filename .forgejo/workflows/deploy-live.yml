@@ -1,0 +1,87 @@
+# A pushed release tag vX.Y.Z tests, publishes, releases and deploys itself.
+# A maintainer pushes the annotated tag; nothing else starts it.
+#
+#   test         ./ctl.sh test on the tag's commit: the static checks, the tests of what changed since the tag before it
+#                (scripts/test-changed.mjs), the builds and the packed package. Never the whole suite.
+#   deploy-live  needs test, so a red suite sends nothing. Three steps, in order, none with an if: (a failed step stops
+#                the job, and nothing after it runs):
+#                  ./ctl.sh publish --tag   sends vX.Y.Z@<sha> to the publish receiver, which
+#                                           publishes the tag's own tree with the token only that host holds, and writes its
+#                                           record to .publish-record in this checkout;
+#                  ./ctl.sh release --tag   the Forgejo Release from that record (release.mjs forgejo-release);
+#                  ./ctl.sh deploy --target live --tag
+#                                           sends vX.Y.Z@<sha> to the deploy receiver, which builds
+#                                           the tag and swaps the site, then checks the served version.
+#                The steps share one runner workspace, so the record needs no credential to pass between them.
+#
+# Re-running the workflow is safe: the publish receiver answers status: already-published for a version the registry
+# holds, the Release step treats an existing Release as done, and the deploy receiver reuses a release it already built.
+# Only vX.Y.Z is a release tag: ctl.sh refuses any other word before it connects.
+#
+# Least privilege. Forgejo ignores permissions: and scopes no secret by environment (every run gets every repository
+# secret), so the wall is twofold: each secret is read only in the env of the step that needs it, and each SSH key can
+# run only its receiver's forced command on that host, which takes one word and fetches the tag from the forge itself.
+# The test job runs dependencies' code (vite, vitest), so its checkout keeps no token and it reads no secret. The
+# deploy-live job runs only this repository's ctl.sh and Node scripts (built-in modules only, on the runner's own Node);
+# its checkout keeps the job's automatic token because ctl.sh asks
+# origin, not the checkout, whether the tag is annotated and where it points (git ls-remote origin), and the
+# server refuses that call without a token.
+#
+# ctl.sh refuses an empty LIVE_HOST, LIVE_PUBLISH_SSH_KEY or LIVE_KNOWN_HOSTS before it connects.
+name: deploy-live
+on:
+  push:
+    tags: ['v*']
+# Forgejo reads only a workflow-level group. The rollback (deploy-live-dispatch.yml) shares it, so a release and a
+# redeploy queue and never run at once; neither cancels the other.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+jobs:
+  test:
+    name: test
+    runs-on: lab-ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      # The full history and its tags: the tests are chosen from the diff to the tag before this one.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: package.json
+      - run: ./ctl.sh test
+
+  deploy-live:
+    name: deploy-live
+    needs: test
+    runs-on: lab-ubuntu-24.04
+    # The publish receiver runs npm ci, the check, consumer:check and the publish; the deploy receiver builds the site.
+    timeout-minutes: 90
+    steps:
+      # The full history: ctl.sh refuses a tag whose commit it cannot place on origin/main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Publish the tag (publish receiver)
+        env:
+          TAG: ${{ github.ref_name }}
+          LIVE_PUBLISH_SSH_KEY: ${{ secrets.LIVE_PUBLISH_SSH_KEY }}
+          LIVE_HOST: ${{ vars.LIVE_HOST }}
+          LIVE_KNOWN_HOSTS: ${{ vars.LIVE_KNOWN_HOSTS }}
+        run: ./ctl.sh publish --tag "$TAG"
+      - name: Create the Forgejo Release from the publish record
+        env:
+          TAG: ${{ github.ref_name }}
+          MUNERO_NPM_REGISTRY: ${{ vars.MUNERO_NPM_REGISTRY }}
+          RELEASE_API_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+        run: ./ctl.sh release --tag "$TAG"
+      - name: Deploy the tag to brickyard.munero.co.uk (deploy receiver)
+        env:
+          TAG: ${{ github.ref_name }}
+          LIVE_DEPLOY_SSH_KEY: ${{ secrets.LIVE_DEPLOY_SSH_KEY }}
+          LIVE_HOST: ${{ vars.LIVE_HOST }}
+          LIVE_KNOWN_HOSTS: ${{ vars.LIVE_KNOWN_HOSTS }}
+        run: ./ctl.sh deploy --target live --tag "$TAG"

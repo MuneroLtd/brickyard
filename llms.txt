@@ -1,0 +1,153 @@
+# Brickyard
+
+> React components built to WCAG 2.2 AAA that tests and AI agents can read: React Aria behaviour, CSS Modules on semantic design tokens. @munero/brickyard 0.19.0: 83 components, each publishing its props, states, test-ID parts, roles and example Playwright steps in a machine-readable index, so an agent can build with, test and drive an app made from them.
+
+Base URL: https://brickyard.munero.co.uk/
+
+The same file ships in the package as `@munero/brickyard/llms.txt`.
+
+### Testing an app built on Brickyard
+
+- **Locate.** Locate by role and accessible name first (getByRole; measured.rootRoles is the role of the element carrying the root test ID), test IDs second. Press a control by role, label or words: a field's root can be wider than the control, and a click on the root's empty middle changes nothing.
+- **Test IDs.** Pass testId="<area>.<component>" (kebab-case segments joined by dots, each starting with a letter: TEST_ID_PATTERN in @munero/brickyard/testing); the root gets data-testid=testId, each part data-testid=`${testId}.<part>` (measured.testIdParts). Lists put one part ID on every item and add data-key=<stable id>. IDs never hold data values, indexes or translated text; outside production an off-scheme ID throws.
+- **Wait on state.** Every component root has data-state, one of pending, disabled, loading, error, success, empty, idle (that is the precedence when several hold; dataStateFrom in @munero/brickyard/testing); wait for it. After an action, wait for the StatusLine, Progress, StepList, SaveBar, FileField, CopyButton, ChangeSet or RunView that reports it to be success; no other component ever is, and a Button or a Form goes from pending back to idle. A loaded list is idle too, so wait until it is no longer loading. Never wait for a timeout. What React Aria already renders is not repeated there: read aria-checked, aria-expanded, aria-current, aria-invalid, data-selected, data-open (measured.stateAttributes). A loading root is aria-busy.
+- **Test mode.** Render inside <BrickyardProvider testMode> in tests, or put data-test-mode on <html> before the app loads (a Playwright init script, at the first readystatechange: there is no <html> before it; the provider keeps it): no animation, transition or smooth scrolling, and useBrickyard()'s now and random fixed (2026-01-01T12:00:00Z by default). An app's own new Date() stays real. The catalogue turns it on with `?test` in its address (catalogue/?test); an app gives its test runs the same switch by reading `?test` before it renders and passing `testMode` to the provider.
+- **Users in Vitest.** In Vitest, make each user-event instance with setupUser() from @munero/brickyard/test-kit (installTestKit() once in a setup file): a test that ends or times out stops its user, so it never types into the next test.
+- **Lint.** `@munero/brickyard/eslint` (`configs.recommended` or `configs.strict`): `brickyard/testid-scheme`: A test ID is on the scheme, <area>.<component>.<element> in kebab-case, and the same on every render: never a data value, an index or translated text. `brickyard/interactive-needs-handle`: An interactive component (its measured root role is a widget role) needs an accessible name or a testId, so a test can find it. `brickyard/prefer-component`: A raw button, input, select, textarea, dialog or table has a Brickyard component: use that. `brickyard/no-hard-coded-style`: A colour, a spacing or a text size in a style prop is a token of the theme, never a value written in the code. `brickyard/no-hard-coded-class`: A Tailwind class names a token of the theme: no arbitrary colour or length, and no colour of the default palette. `brickyard/no-internal-class`: No selector or class name uses the by- classes inside Brickyard, which can change in any release. `brickyard/exception-needs-reason`: A comment that turns off a Brickyard rule gives the reason after two hyphens.
+
+### Components
+
+- **Choose.** `node_modules/@munero/brickyard/agent-docs/components.md` has every component in one line.
+- **Read one before you use it.** `node_modules/@munero/brickyard/agent-docs/<Name>.md`: what it is for, an example that type-checks, its props, test IDs, states and common mistakes, for the version installed. Each is under 8 KB and is exported as `@munero/brickyard/agent-docs/<Name>.md`.
+- **Import** each from `@munero/brickyard/<Name>`.
+- **Do not load index.json whole.** It is for tools and is about 1000 KB.
+
+## Component index
+
+- [Component list](components.md): every component in one line.
+- [index.json, @munero/brickyard 0.19.0](components/index.json): for tools. Machine-readable component index, for tools; an agent reads agent-docs/<Name>.md in the package instead. Per component its props, states, test-ID parts (with the data-state values each part carries), roles, keyboard interactions (keyboard), WAI-ARIA pattern (apgPattern), status (stable, experimental, or deprecated with a deprecation), the release it was added in (addedIn) and example Playwright steps. The release it describes is its `version`; the same file ships in the package as `@munero/brickyard/index.json`.
+- [Component catalogue](catalogue/): every component in every state, light and dark, with copyable usage, Playwright steps and each component's test-ID table.
+- [Catalogue in test mode](catalogue/?test): the catalogue with `?test`: no animation, a fixed clock and seed, as a Playwright run sees it. It draws a component as it comes near the window; add `&filter=Button` for one component.
+
+## Components
+
+- [AccessGrant](components/accessgrant/index.md): Experimental: it may change in any release. Asks a person what an agent or a person may do, to what, and until when, and lets them take it back. Also called: permission request, consent screen, authorize, access request, revoke access.
+- [ActionReview](components/actionreview/index.md): Experimental: it may change in any release. Asks a person to approve or reject one action before it runs: what it does, to what, and whether it can be undone. Also called: approval, human in the loop, permission request, approve.
+- [ActivityTrail](components/activitytrail/index.md): Experimental: it may change in any release. Shows what people, agents and rules did, to what and when, with an Undo where one is possible. Also called: activity log, audit log, history, activity feed, undo history.
+- [AppBar](components/appbar/index.md): The bar across the top of an app or site: the brand, where you are, and the actions at the end. Also called: top bar, navbar, header.
+- [AppNav](components/appnav/index.md): The app's main navigation: a rail on a wide screen, a tab bar on a phone, each item an icon with its label. Also called: sidebar, navigation, tab bar.
+- [AppShell](components/appshell/index.md): The frame of an app's page: header, navigation, main part and an optional aside, arranged by the room there is. Also called: page layout, app frame.
+- [Avatar](components/avatar/index.md): A small mark beside a name: its initials or its picture. Screen readers skip it and read the name. Also called: profile picture, user picture.
+- [Breadcrumbs](components/breadcrumbs/index.md): Experimental: it may change in any release. The pages above this one, each a link, and this page's name. Also called: breadcrumb trail, page path, you are here.
+- [BrickyardProvider](components/brickyardprovider/index.md): Wraps the whole app and sets its theme, light or dark, density, language, router and test mode. Also called: theme provider.
+- [Button](components/button/index.md): Runs an action. Given `href`, it goes somewhere instead and renders a link with the same look. Also called: call to action, submit button.
+- [Card](components/card/index.md): One kind of content under a heading, with optional status, sections and actions. With `href`, the whole card is a link. Also called: panel, tile.
+- [ChangeSet](components/changeset/index.md): Experimental: it may change in any release. Reviews many proposed changes together: a person opens each one, marks it to approve or to reject, and sends the marks. Also called: batch approval, bulk review, proposed changes, agent plan.
+- [ChapterList](components/chapterlist/index.md): The chapters of a video, podcast or course in one strip, with the current one marked. Choosing one goes to it. Also called: chapter markers.
+- [Checkbox](components/checkbox/index.md): On/off choices inside a form or a filter; CheckboxGroup for several with one label and one error. Also called: tick box, multiple choice.
+- [Cluster](components/cluster/index.md): Buttons, tags or links side by side, going on to the next line when space runs out. Also called: horizontal stack, flex row.
+- [Code](components/code/index.md): A piece of computer code inside a sentence or a label: a command, a file name, a setting or a value as typed. Also called: inline code.
+- [Combobox](components/combobox/index.md): Experimental: it may change in any release. One choice from a long list, found by typing: a text box that opens a list of matching options. Also called: autocomplete, typeahead, searchable select.
+- [CommandPalette](components/commandpalette/index.md): Experimental: it may change in any release. The app's actions in a dialog, found by typing, each with its keyboard shortcut. Also called: command menu, command bar, quick actions, action search.
+- [Compare](components/compare/index.md): Two pictures at one size and shape, each with its label: side by side when there is room, stacked when not. Also called: before and after, side by side.
+- [Container](components/container/index.md): A centred column with the theme's maximum width and gutters. `text` keeps running text to a readable measure. Also called: wrapper, max width.
+- [CopyButton](components/copybutton/index.md): Experimental: it may change in any release. Copies a text to the clipboard and says beside the button whether it worked. Also called: copy to clipboard, clipboard button.
+- [DataTable](components/datatable/index.md): Experimental: it may change in any release. A table whose rows can be sorted and selected. Also called: data grid, sortable table, selectable table.
+- [DateTimeField](components/datetimefield/index.md): Experimental: it may change in any release. A date and a time, or a date alone, typed or picked from a calendar, in a time zone that is always named. Also called: date picker, time picker, date input, calendar, datetime picker.
+- [Dialog](components/dialog/index.md): Asks for a decision or a short task before the page goes on. Also called: modal, dialogue, alert dialog, popup, confirm.
+- [DiffView](components/diffview/index.md): Experimental: it may change in any release. What changed between two texts, line by line. Also called: diff, text diff, code diff, changes, patch.
+- [Disclosure](components/disclosure/index.md): A section, a row or a short answer that folds open and shut in place. DisclosureGroup holds several. Also called: accordion, collapsible, expander.
+- [Drawer](components/drawer/index.md): Detail beside a list: a 560 px panel at the end edge on a window of 1000 px or more, a sheet from the bottom below that. Also called: side panel, bottom sheet, slide-over.
+- [EmptyState](components/emptystate/index.md): Nothing to show yet, or it failed to load: what happened, why, and at most one action. Also called: no results, blank slate, load error.
+- [FieldGroup](components/fieldgroup/index.md): Experimental: it may change in any release. Several fields that answer one question, under one legend, with one error for what is wrong between them. Also called: fieldset, legend, grouped fields.
+- [Figure](components/figure/index.md): A picture, video or embed in a box of fixed shape, on a chosen ground, with an optional caption. Also called: image, photo, caption.
+- [FileField](components/filefield/index.md): Experimental: it may change in any release. Choose one file or several, with the limits said first and each upload's progress. Also called: file upload, upload, uploader, file picker, file input.
+- [FilterBar](components/filterbar/index.md): Experimental: it may change in any release. The filters of a list: a panel to set them, a chip for each one set, and the number of results. Also called: filter, faceted search, filter panel, refine.
+- [Form](components/form/index.md): Wraps fields. A failed submit lists every error with a link to its field, and server errors land on the right one. Also called: validation, error summary, schema.
+- [Grid](components/grid/index.md): Columns that fit the space: as many as a minimum width allows, or a grid of 4, 8 or 12. Also called: columns.
+- [Icon](components/icon/index.md): One glyph from Brickyard's named set, in the colour of the text around it. Decorative unless given a label. Also called: glyph, symbol.
+- [IconButton](components/iconbutton/index.md): A square 44 px button holding only an icon; its `label` (the accessible name) is required. Also called: toolbar button, close button.
+- [InlineEdit](components/inlineedit/index.md): Experimental: it may change in any release. A text with an Edit button that turns it into a box where it stands, with Cancel and Save. Also called: editable text, edit in place, click to edit, rename.
+- [JsonView](components/jsonview/index.md): Experimental: it may change in any release. JSON data to read, folded and opened by press or by keys. Also called: json viewer, json tree, object inspector.
+- [Kbd](components/kbd/index.md): A keyboard key, or a key combination, named in help text. Also called: hotkey, key cap.
+- [KeyValue](components/keyvalue/index.md): Facts about one thing as labels and values. With `size="figure"`, a few large numbers. Also called: description list, definition list, metadata.
+- [Keymap](components/keymap/index.md): The app's keyboard shortcuts from one table. They wait while a person types or an overlay is open. Also called: hotkeys, shortcuts, key bindings.
+- [Link](components/link/index.md): Text that goes somewhere; routes through the provider's router. Also called: anchor, hyperlink.
+- [LoadMore](components/loadmore/index.md): Experimental: it may change in any release. The button at the foot of a list that loads the next page, with its failure and the words for the end of the list. Also called: show more, load more button, infinite scroll, cursor paging.
+- [LogView](components/logview/index.md): Experimental: it may change in any release. The lines of a log as they come, to follow, pause and search. Also called: log viewer, log stream, console output, live log.
+- [MediaTile](components/mediatile/index.md): One file in a grid: its preview, name and facts, with a download. Also called: thumbnail, attachment, file card.
+- [Menu](components/menu/index.md): Experimental: it may change in any release. A button that opens a list of actions or links, such as rename and delete. Also called: dropdown menu, context menu, action menu, overflow menu.
+- [Meter](components/meter/index.md): A level within a known range, with its number beside the bar. Thresholds turn it to a warning or a danger. Also called: gauge, quota.
+- [Notice](components/notice/index.md): A message box: a screen-level banner, a note or alert inside a panel, or a muted one-liner. Also called: alert, banner, callout.
+- [NumberField](components/numberfield/index.md): A number with its unit beside it (read with the label) and its range said in words. Also called: number input, quantity.
+- [PageHeader](components/pageheader/index.md): The top of a page: its one h1, a mono sub-line, the page's actions and, on a sub-page, the back link. Also called: page title, heading.
+- [Pagination](components/pagination/index.md): Experimental: it may change in any release. The numbered pages of a long list, and which one this is. Also called: pager, paging, page numbers.
+- [Popover](components/popover/index.md): A small panel anchored to its button, holding a few controls, such as an account menu. Also called: dropdown, popup, flyout.
+- [Progress](components/progress/index.md): How far an operation has got, in words and on a bar: running, done or stopped part-way. Also called: progress bar, loading bar, loader, spinner.
+- [Prose](components/prose/index.md): Long text written as plain HTML, such as an article or Markdown output, set at a comfortable reading width. Also called: rich text, article, typography.
+- [RadioGroup](components/radiogroup/index.md): One of several options: a list with explanations, or a segmented control for a few short choices. Also called: radio button, single choice, segmented control.
+- [RowList](components/rowlist/index.md): Like things, one to a row: orders, notes, devices. A row can be a link and can hold actions. Also called: list view, feed.
+- [RunView](components/runview/index.md): Experimental: it may change in any release. Shows work that runs by itself: where it stands, who started it, what it cost, and Pause, Stop and Try again. Also called: job run, agent run, task run, workflow run, stop button.
+- [SaveBar](components/savebar/index.md): Experimental: it may change in any release. Says what is not saved on a page, with Save and Discard, and stays on screen without covering what is being edited. Also called: unsaved changes, sticky save, dirty form, save discard.
+- [ScheduleField](components/schedulefield/index.md): Experimental: it may change in any release. A schedule that repeats, said back as a sentence, with its time zone and its next five runs. Also called: cron, recurrence, repeat, recurring schedule.
+- [SearchField](components/searchfield/index.md): A search field inside a search landmark: Enter submits, Esc clears, a 44 px clear button. Also called: search box, search bar, search input.
+- [SecretField](components/secretfield/index.md): Experimental: it may change in any release. A masked box for a password or a key, with a button that shows it. Also called: password field, password input, api key field, token input, masked input.
+- [Select](components/select/index.md): One choice from a list too long for a segmented RadioGroup: a button that opens a listbox of 44 px options. Also called: dropdown, picker, listbox.
+- [Skeleton](components/skeleton/index.md): The shape of content that is still loading, as still lines or blocks. Also called: loading placeholder, loader, shimmer.
+- [Slider](components/slider/index.md): A value set along a track, with its label before it and the value and unit after it. Also called: range input.
+- [Split](components/split/index.md): A side part beside the main part, stacked when the main part would have less than half the width. Also called: two columns, sidebar layout.
+- [Stack](components/stack/index.md): Blocks one under another, with an even gap from the theme's spacing. Also called: vertical stack, flex column.
+- [StatusLine](components/statusline/index.md): What the last action did, in one line that stays until the next. Also called: status message, confirmation message.
+- [StepList](components/steplist/index.md): The steps of one run in order, each with its state in words, under a line that says which step it is on. Also called: stepper, wizard.
+- [Switch](components/switch/index.md): A setting that acts at once, with pending (no second press) and failed (reason announced) states. Also called: toggle, on/off.
+- [Table](components/table/index.md): Records in rows and columns, to compare across them. Also called: rows and columns.
+- [Tabs](components/tabs/index.md): Views of one thing that share a page, as buttons or as links with their own addresses. Also called: tab panel.
+- [Tag](components/tag/index.md): A short fact in words: a square `chip` on a record, or a round `pill` for the state of the whole app. Also called: badge, pill, label.
+- [TagGroup](components/taggroup/index.md): Tags a person can remove, such as active filters. Also called: chips, filters.
+- [TagInput](components/taginput/index.md): Experimental: it may change in any release. Several short values of a person's own, each checked as it is added: addresses, labels, codes. Also called: token field, tokens, multiple values, email list.
+- [TextField](components/textfield/index.md): A labelled text box (or `multiline` textarea) with its hint and its error in words. Also called: input, text box, textarea.
+- [Theme](components/theme/index.md): Gives part of a page its own theme, colour scheme or density. What is not set is inherited. Also called: dark mode, colour scheme.
+- [Toast](components/toast/index.md): Experimental: it may change in any release. A message in a corner about work that ended after the person moved on. It stays until it is closed. Also called: snackbar, notification, flash message.
+- [ToggleGroup](components/togglegroup/index.md): A named row of buttons with one pressed: a view, a mode or a device, changed at once. Also called: segmented control, button group, view switcher.
+- [Tooltip](components/tooltip/index.md): Experimental: it may change in any release. A short extra note on a button or link, shown on keyboard focus and mouse hover. Also called: hover card, info tip, hint.
+- [Tree](components/tree/index.md): Experimental: it may change in any release. Items inside items: branches that open and close. Also called: tree view, file tree, folder tree, nested list.
+- [TypedConfirm](components/typedconfirm/index.md): A typed-word confirmation for an action that must never happen in one click; the body and actions of a Dialog. Also called: delete confirmation.
+- [Widget](components/widget/index.md): One panel of a dashboard, with its loading, empty and error states. Also called: dashboard card, tile.
+- [WidgetGrid](components/widgetgrid/index.md): A dashboard its users can rearrange: they add, remove, move and resize widgets, by pointer or keyboard. Also called: dashboard.
+
+## Guides
+
+- [Get started](start/index.md): From the styles and the provider to a first component and a first test with Brickyard.
+- [Testing](testing/index.md): How to test an app built with Brickyard: wait for a state, find an element, test mode, the lint plugin and the test kit.
+
+## Docs
+
+- [Design rules](docs/principles/index.md): The rules components follow, and the source of each.
+- [Theming](docs/theming/index.md): Themes, tokens and how to make your own look.
+- [Which component to choose](docs/inventory/index.md): Every component, why it exists and which one fits.
+- [How Brickyard is built](docs/overview/index.md): How components are built, the accessibility standard they are built to and how agents test with them.
+- [Contributing](docs/contributing/index.md): How to propose a change, build it and check it before review.
+
+## Pages
+
+- [Home](./): what Brickyard is, the latest release and where to start.
+- [Components](components/): every component, grouped by what it is for.
+- [Examples](examples/): whole screens made of the components, live.
+- [Example: Dashboard](examples/dashboard/): widgets that the reader can add, move and resize.
+- [Example: Agent control](examples/agent/): an agent asks for access, proposes changes and makes the approved ones.
+- [Example: App page](examples/app/): a project page in AppShell, with AppBar and AppNav.
+- [Example: Publication](examples/publication/): the front page of a magazine.
+- [Docs](docs/): every doc, with a line on what each covers.
+- [Accessibility](accessibility/): what was tested in this version, the contrast of each theme and the known gaps.
+- [Changelog](changelog/): what changed in every release, newest first.
+
+## Testing
+
+- [AI-native testability](testing.md): the overview's whole testing section: roles first, test IDs, state, test mode, the machine-readable map, the lint plugin and the test kit.
+- [Machine-readable map](testing/machine-readable-map.md): what index.json records per component, and how `measured` is taken from the catalogue states.
+- [Test IDs](testing/test-ids.md): the `<area>.<component>.<element>` scheme, parts derived from one `testId`, list items with `data-key`.
+- [Visible state: data-state](testing/state.md): the `data-state` values and their precedence; after an action wait for the StatusLine, Progress, StepList, SaveBar, FileField, CopyButton, ChangeSet or RunView that reports it to be `success`, and for a list to stop loading, never for a timeout.
+- [Test mode](testing/test-mode.md): `data-test-mode` and `<BrickyardProvider testMode>`: no animation, and `useBrickyard()`’s time and seed fixed; the init script that sets it.
+- [ESLint plugin: @munero/brickyard/eslint](testing/eslint.md): the rules, their options, `configs.recommended` and `configs.strict`, and what ESLint cannot see.
+- [Test kit: @munero/brickyard/test-kit](testing/test-kit.md): `setupUser` and `installTestKit` for Vitest: a test that ends or times out stops its user.
+- [What the lint plugin, test kit and component index need](testing/dev-dependencies.md): the devDependencies and version floors each Node-side subpath checks when it loads.

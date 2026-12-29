@@ -1,0 +1,86 @@
+{
+  "name": "SearchField",
+  "family": "Form controls",
+  "summary": "A search field inside a search landmark: Enter submits, Esc clears, a 44 px clear button.",
+  "aliases": ["search box", "search bar", "search input"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Searching or filtering a list by text."
+  ],
+  "whenNot": [
+    {
+      "use": "TextField",
+      "when": "Entering data rather than searching"
+    }
+  ],
+  "variants": {
+    "variant": [
+      "page",
+      "toolbar"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "error",
+    "disabled"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the search landmark"
+    },
+    {
+      "part": "label",
+      "element": "the label (visually hidden on toolbar)"
+    },
+    {
+      "part": "input",
+      "element": "the searchbox"
+    },
+    {
+      "part": "clear",
+      "element": "the clear button"
+    },
+    {
+      "part": "description",
+      "element": "the hint"
+    },
+    {
+      "part": "error",
+      "element": "the error"
+    }
+  ],
+  "roles": [
+    "search",
+    "searchbox",
+    "button"
+  ],
+  "a11y": [
+    "Always labelled; `toolbar` hides the label visually, the landmark and icon carry it.",
+    "Each is a search landmark named by its label, so give two on one page different labels.",
+    "enterkeyhint=\"search\" for phone keyboards.",
+    "In a Form, a validate() error appears and clears only on a submit attempt, never as the box is left (as every typed field).",
+    "Read-only (isReadOnly) keeps the words at full contrast in a quiet box with a padlock by the label, and the root has data-readonly; disabled fades the box. A read-only field has no clear button; on toolbar, where the label is hidden, the padlock is at the end of the box.",
+    "Invalid: errorMessage, or what validate returns, says why under the box. With neither, the box has the danger edge and aria-invalid and no icon."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "Submits the search (onSubmit)."
+    },
+    {
+      "key": "Escape",
+      "action": "Clears the box."
+    }
+  ],
+  "playwright": [
+    "await page.getByRole('searchbox', { name: 'Search articles' }).fill('pricing')",
+    "await page.keyboard.press('Enter')"
+  ],
+  "example": "<SearchField\n  label=\"Search articles\"\n  placeholder=\"Title or author\"\n  onSubmit={search}\n  testId=\"top.search\"\n/>",
+  "principles": [
+    "P13",
+    "P27"
+  ]
+}

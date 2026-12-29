@@ -1,0 +1,101 @@
+{
+  "name": "AppNav",
+  "family": "Navigation",
+  "summary": "The app's main navigation: a rail on a wide screen, a tab bar on a phone, each item an icon with its label.",
+  "aliases": ["sidebar", "navigation", "tab bar"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Once per app shell, for the top-level pages."
+  ],
+  "whenNot": [
+    {
+      "use": "Tabs",
+      "when": "Views within one page"
+    },
+    {
+      "use": "Link list in a Card",
+      "when": "Secondary navigation inside a page"
+    }
+  ],
+  "variants": {
+    "layout": [
+      "auto",
+      "rail",
+      "tabbar"
+    ],
+    "railSize": [
+      "wide",
+      "compact"
+    ]
+  },
+  "dataState": [
+    "idle"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "nav"
+    },
+    {
+      "part": "item",
+      "element": "each link (data-key)"
+    },
+    {
+      "part": "more",
+      "element": "the More tab (phone, > 5 items)"
+    },
+    {
+      "part": "more-sheet",
+      "element": "the More sheet (Drawer)"
+    },
+    {
+      "part": "more-item",
+      "element": "each link in the sheet"
+    },
+    {
+      "part": "more-item-detail",
+      "element": "a sheet link's detail line (its description), when the item has a detail"
+    }
+  ],
+  "roles": [
+    "navigation",
+    "link",
+    "button",
+    "dialog"
+  ],
+  "a11y": [
+    "One nav landmark; the layout switches with CSS so nothing is duplicated.",
+    "The current page is aria-current=\"page\", accent, and an accent bar: on the tab's top edge in the tab bar, on the item's start edge in the rail and the More sheet (which also tint it), so never colour alone (WCAG 1.4.1). The start edge is logical, so the bar flips in a right-to-left page.",
+    "A More-sheet item's detail is the link's description (aria-describedby); its name stays the label. The detail shows in the sheet only, never in the rail or the tab bar.",
+    "When the current page is in the More sheet, More says so (\"More, includes the current page\") and has data-current.",
+    "Controlled (isMoreOpen with onMoreOpenChange), the sheet opens and closes only when the app says so: More, Esc, the scrim, Close and a picked link each ask through onMoreOpenChange, aria-expanded follows isMoreOpen, and focus returns to More when a sheet it opened closes.",
+    "Tabs are at least 56 px tall; wide rail items 44 px; compact rail items 56 px tall and the compact column's width, with the label always shown (it wraps, never truncated).",
+    "Inside a KeymapProvider (Keymap) the More sheet is a modal key layer while open (it is a Drawer): the page's key bindings wait, and Esc closes the sheet.",
+    "Inside an AppShell the rail stays in view while a long page scrolls: the shell's nav column paints the page's full height and the rail sticks to the top, shortened by a full-width header so its last item is never below the window."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "On a link, goes to its page; on More, opens the More sheet with focus inside it."
+    },
+    {
+      "key": "Space",
+      "action": "On More, opens the More sheet with focus inside it."
+    },
+    {
+      "key": "Escape",
+      "action": "Closes the More sheet; focus returns to More."
+    }
+  ],
+  "playwright": [
+    "await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Reports' }).click()",
+    "await expect(page.getByRole('link', { name: 'Reports' })).toHaveAttribute('aria-current', 'page')"
+  ],
+  "example": "<AppNav\n  layout=\"rail\"\n  items={[\n    {\n      id: 'home',\n      label: 'Home',\n      href: '/',\n      icon: <Icon name=\"home\" />,\n    },\n    {\n      id: 'reports',\n      label: 'Reports',\n      href: '/reports',\n      icon: <Icon name=\"chart\" />,\n    },\n    {\n      id: 'settings',\n      label: 'Settings',\n      href: '/settings',\n      icon: <Icon name=\"settings\" />,\n    },\n  ]}\n  currentId=\"reports\"\n  testId=\"app.nav\"\n/>",
+  "principles": [
+    "P27",
+    "P29",
+    "P30"
+  ]
+}

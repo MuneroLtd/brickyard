@@ -1,0 +1,102 @@
+{
+  "name": "Drawer",
+  "family": "Overlays",
+  "exports": [
+    "Drawer",
+    "DrawerTrigger"
+  ],
+  "summary": "Detail beside a list: a 560 px panel at the end edge on a window of 1000 px or more, a sheet from the bottom below that.",
+  "aliases": ["side panel", "bottom sheet", "slide-over"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "The detail of a row in a list, keeping the list in view on desktop.",
+    "A phone \"More\" sheet (`placement=\"bottom\"`)."
+  ],
+  "whenNot": [
+    {
+      "use": "Dialog",
+      "when": "A task or confirmation that must block"
+    },
+    {
+      "use": "a page",
+      "when": "The detail is long, or people reach it by its own URL"
+    }
+  ],
+  "variants": {
+    "placement": [
+      "end",
+      "bottom"
+    ]
+  },
+  "dataState": [
+    "idle (while open, and while it animates out: closing is the scrim's inert attribute)",
+    "loading"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the drawer dialog"
+    },
+    {
+      "part": "title",
+      "element": "its heading"
+    },
+    {
+      "part": "close",
+      "element": "the Close button"
+    },
+    {
+      "part": "body",
+      "element": "the scrolling body"
+    },
+    {
+      "part": "actions",
+      "element": "the footer of actions"
+    },
+    {
+      "part": "scrim",
+      "element": "the overlay"
+    }
+  ],
+  "roles": [
+    "dialog",
+    "heading",
+    "button"
+  ],
+  "a11y": [
+    "Modal: focus contained, Esc or a press on the scrim closes, focus returns to the opener.",
+    "The header says Esc closes it and has a worded Close button (44 px).",
+    "Loading content: the body is aria-busy; show Skeletons in it.",
+    "A closing drawer takes no input: it is inert while it animates out and its focused control loses focus.",
+    "Inside a KeymapProvider (Keymap) it is a modal key layer while open: the page's key bindings wait, and Esc closes the drawer, never the page's own Esc binding."
+  ],
+  "keyboard": [
+    {
+      "key": "Tab",
+      "action": "Moves focus to the next control inside the drawer, from the last back to the first."
+    },
+    {
+      "key": "Shift + Tab",
+      "action": "Moves focus to the previous control inside the drawer, from the first back to the last."
+    },
+    {
+      "key": "Escape",
+      "action": "Closes the drawer; focus returns to the control that opened it."
+    }
+  ],
+  "playwright": [
+    "await page.getByRole('button', { name: 'Open task 4' }).click()",
+    "await expect(page.getByRole('dialog', { name: 'Task 4' })).toBeVisible()",
+    "await page.getByTestId('tasks.detail.close').click()"
+  ],
+  "example": "<DrawerTrigger>\n  <Button>Open task 4</Button>\n  <Drawer\n    title=\"Task 4\"\n    actions={\n      <Button variant=\"primary\">\n        Resolve\n      </Button>\n    }\n    testId=\"tasks.detail\"\n  >\n    <p>The sign is cut off.</p>\n  </Drawer>\n</DrawerTrigger>",
+  "principles": [
+    "P18",
+    "P19",
+    "P30"
+  ],
+  "states": {
+    "closed": "while it animates out after closing (through `isOpen` or its DrawerTrigger): inert, and the control that had focus has lost it, so Enter just after Esc cannot press its action."
+  }
+}

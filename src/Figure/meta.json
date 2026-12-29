@@ -1,0 +1,85 @@
+{
+  "name": "Figure",
+  "family": "Content",
+  "summary": "A picture, video or embed in a box of fixed shape, on a chosen ground, with an optional caption.",
+  "aliases": ["image", "photo", "caption"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "An image in an article or a docs page, with its caption.",
+    "Thumbnails, video frames and previews in an app: the box keeps its shape while the picture loads.",
+    "A logo or asset drawn for a light or dark ground: the ground stays fixed in both schemes.",
+    "An embed whose height the app knows (an iframe that reports its content height): ratio=\"auto\" with mediaHeight, so the app writes no style."
+  ],
+  "whenNot": [
+    {
+      "use": "MediaTile",
+      "when": "A file in a grid with its name, facts and a download"
+    },
+    {
+      "use": "Icon",
+      "when": "A small glyph beside words"
+    }
+  ],
+  "variants": {
+    "ratio": [
+      "16/9 (default)",
+      "4/3",
+      "3/2",
+      "1/1",
+      "9/16",
+      "auto"
+    ],
+    "fit": [
+      "contain (default)",
+      "cover"
+    ],
+    "ground": [
+      "surface (default)",
+      "light",
+      "dark",
+      "checker-light",
+      "checker-dark"
+    ]
+  },
+  "dataState": [
+    "idle"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "figure"
+    },
+    {
+      "part": "media",
+      "element": "the media box (data-ratio, data-ground, data-fit)"
+    },
+    {
+      "part": "caption",
+      "element": "figcaption"
+    }
+  ],
+  "roles": [
+    "figure",
+    "img (the image, named by alt)"
+  ],
+  "a11y": [
+    "alt is required with src, in the types (FigureImageProps), so a missing alt fails tsc: say what the picture shows; \"\" only for a purely decorative one. Other media (FigureMediaProps) bring their own name.",
+    "The caption is the figure's figcaption, read with it.",
+    "Fixed grounds keep a picture visible in both schemes (1.4.11 for logos drawn for one ground).",
+    "An embedded iframe needs a title that says what it holds (\"Preview of episode 005\"); Figure does not add one.",
+    "An iframe inherits the page's colour scheme, and Figure leaves it so. When the embedded document's scheme differs (the page is dark, the document declares none, so it is light), the browser paints an opaque canvas in the document's scheme behind it, so its text stays readable; where the document paints nothing, that canvas shows, as a light strip on a dark page. Fix it in the embedded document: paint its own background on the root (html { background }), or declare color-scheme 'light dark' and style both. An app whose document paints everywhere may pin the scheme on both sides itself: the iframe's own style (style={{ colorScheme: 'light' }}) and the document's root (:root { color-scheme: light }), so they match and the browser draws no canvas.",
+    "The media box clips what it holds to its rounded corners, an iframe that paints its whole page included."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByRole('img', { name: 'The frame at 0:41' })).toBeVisible()",
+    "await expect(page.getByTestId('note.frame.media')).toHaveAttribute('data-ratio', '16/9')",
+    "await expect(page.getByTestId('review.player.media')).toHaveAttribute('data-ratio', 'auto')"
+  ],
+  "example": "<Figure\n  src=\"/frames/0-41.jpg\"\n  alt=\"The frame at 0:41: a low sun\"\n  caption=\"The ridge path at dusk.\"\n  ratio=\"16/9\"\n  testId=\"note.frame\"\n/>",
+  "principles": [
+    "P19",
+    "P32"
+  ]
+}

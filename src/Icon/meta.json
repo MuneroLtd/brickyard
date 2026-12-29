@@ -1,0 +1,63 @@
+{
+  "name": "Icon",
+  "family": "Labels",
+  "exports": [
+    "Icon",
+    "ICON_NAMES",
+    "ICON_PATHS"
+  ],
+  "summary": "One glyph from Brickyard's named set, in the colour of the text around it. Decorative unless given a label.",
+  "aliases": ["glyph", "symbol"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Navigation items (AppNav), a Button's icon, a file type beside its name: always next to words.",
+    "A glyph that means something on its own and has no control: give it a label."
+  ],
+  "whenNot": [
+    {
+      "use": "IconButton",
+      "when": "An icon-only control (its label is required)"
+    },
+    {
+      "use": "Tag",
+      "when": "A status: words, with a dot or pattern"
+    }
+  ],
+  "variants": {
+    "size": [
+      "xs (16 px)",
+      "sm (18 px)",
+      "md (20 px, default)"
+    ],
+    "name": [
+      "see ICON_NAMES (home, dashboard, video, palette, chart, file, image, download, external, settings, user, …)"
+    ]
+  },
+  "dataState": [
+    "idle"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "svg (data-name = the glyph)"
+    }
+  ],
+  "roles": [
+    "none (aria-hidden) by default",
+    "img with label"
+  ],
+  "a11y": [
+    "Decorative by default: aria-hidden, so it adds nothing to the words beside it (P32).",
+    "With label: role img and that name, for a glyph standing alone.",
+    "currentColor, so it follows the text's contrast and forced colours."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('nav.home-icon')).toHaveAttribute('data-name', 'home')"
+  ],
+  "example": "<Button\n  icon={\n    <Icon\n      name=\"download\"\n      size=\"sm\"\n      testId=\"files.download-icon\"\n    />\n  }\n>\n  Download\n</Button>",
+  "principles": [
+    "P32"
+  ]
+}

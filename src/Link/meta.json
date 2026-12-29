@@ -1,0 +1,65 @@
+{
+  "name": "Link",
+  "family": "Navigation",
+  "summary": "Text that goes somewhere; routes through the provider's router.",
+  "aliases": ["anchor", "hyperlink"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Navigation inside text or lists: \"Open order 1042\".",
+    "A sub-page's back link (`variant=\"back\"`).",
+    "A download (`download`)."
+  ],
+  "whenNot": [
+    {
+      "use": "Button",
+      "when": "It does something rather than going somewhere"
+    },
+    {
+      "use": "Button with href",
+      "when": "A navigating call to action that must look like a button"
+    }
+  ],
+  "variants": {
+    "variant": [
+      "inline",
+      "standalone",
+      "back"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "disabled"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "`a`"
+    }
+  ],
+  "roles": [
+    "link"
+  ],
+  "a11y": [
+    "Link text says where it goes; never \"click here\" (2.4.4, 2.4.9).",
+    "standalone and back are 44 px tall; inline links inside a sentence are exempt from 2.5.5.",
+    "Visited is not styled; underline is always on, so colour is not the only cue."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "Goes to the link's page."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/link/",
+  "playwright": [
+    "await page.getByRole('link', { name: 'Order 1042' }).click()",
+    "await expect(page).toHaveURL(/orders\\/1042/)"
+  ],
+  "example": "<p>\n  Packed in{' '}\n  <Link\n    href=\"/orders/1042\"\n    testId=\"orders.row.open\"\n  >\n    Order 1042\n  </Link>.\n</p>",
+  "principles": [
+    "P8",
+    "P27",
+    "P30"
+  ]
+}

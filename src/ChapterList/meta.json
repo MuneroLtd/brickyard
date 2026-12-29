@@ -1,0 +1,136 @@
+{
+  "name": "ChapterList",
+  "family": "Navigation",
+  "summary": "The chapters of a video, podcast or course in one strip, with the current one marked. Choosing one goes to it.",
+  "aliases": ["chapter markers"],
+  "status": "stable",
+  "addedIn": "0.9.0",
+  "whenToUse": [
+    "The shots of an episode under a review player; a podcast's tracks; a course's lessons: press one to go to its start (`onSelect`, the app seeks).",
+    "`currentId` marks the part playing now (an accent edge, the word \"current\", `aria-current`); `followCurrent` keeps it in view as it moves, without moving focus.",
+    "`isBusy` while the chapters load (skeleton chapters, `aria-busy`); an empty list says so (`emptyText`)."
+  ],
+  "whenNot": [
+    {
+      "use": "Tabs",
+      "when": "Switching the panel shown below (ChapterList has no panels and selects nothing)"
+    },
+    {
+      "use": "RowList",
+      "when": "A vertical list of like things, each with its own link or actions"
+    },
+    {
+      "use": "An app component",
+      "when": "Editing a timeline: trimming, dragging, resizing, a playhead (ChapterList is read-only)"
+    }
+  ],
+  "variants": {
+    "Chapter.thumbnail": [
+      "set (width --chapterlist-width, 13rem)",
+      "absent (width --chapterlist-text-width, 11rem)"
+    ],
+    "followCurrent": [
+      "false",
+      "true"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "empty",
+    "loading",
+    "error"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the strip (`data-state`)"
+    },
+    {
+      "part": "list",
+      "element": "the listbox (`aria-busy` while loading)"
+    },
+    {
+      "part": "chapter",
+      "element": "each chapter, an option (data-key = its id; `aria-current=\"true\"` on the current one)"
+    },
+    {
+      "part": "chapter.marker",
+      "element": "each marker Tag of a chapter (`data-tone`)"
+    },
+    {
+      "part": "empty",
+      "element": "the words of an empty list"
+    },
+    {
+      "part": "loading",
+      "element": "the skeleton chapters of a list loading with none yet"
+    },
+    {
+      "part": "error",
+      "element": "a failed load (EmptyState error: its parts are error.title, error.body, error.trace and error.retry), in place of the content or before it"
+    }
+  ],
+  "roles": [
+    "listbox",
+    "option",
+    "figure"
+  ],
+  "a11y": [
+    "APG listbox, horizontal, no selection: arrows move focus (reversed right to left), Home/End, typeahead on the label; Enter or a press calls `onSelect`, arrows never do.",
+    "Each chapter is named by what it shows: label, \"current\", start to end, markers (\"Title card, current, 0:41 to 0:53, markers: approved\"); thumbnails are decorative (`alt=\"\"`).",
+    "The current chapter is never colour alone: the word \"current\" is on screen and in its name, besides `aria-current=\"true\"`.",
+    "`followCurrent` scrolls only the strip, never the page, never moves focus, waits while focus or the pointer is in the strip, and jumps instead of gliding under reduced motion.",
+    "A focused chapter is brought wholly into view with room for its ring, which is drawn round the chapter with a gap, so it stands apart from the current chapter's accent border (2.4.13); every chapter is at least 44 px tall and at most 320 px wide.",
+    "With keyboard focus on the listbox itself (an empty or loading list), the strip's scroller draws the ring. The list is as wide as all its chapters, so a ring on it would run off the screen.",
+    "The words it writes are props (`label`, `currentText`, `toText`, `markersText`, `emptyText`, `loadingText`) for other languages.",
+    "A refresh (`isBusy` with chapters on screen) keeps them, under a striped bar that takes no room; the root has data-refreshing as well as aria-busy.",
+    "A failed load (`error`) has an alert icon, says what failed and offers Try again (`onRetry`). With no chapters it takes their place; when a refresh failed it sits before them. It is announced (role=\"alert\"), and again if a retry fails; while one runs, Try again waits and keeps focus."
+  ],
+  "keyboard": [
+    {
+      "key": "ArrowRight",
+      "action": "Moves focus to the next chapter (the previous one, right to left)."
+    },
+    {
+      "key": "ArrowLeft",
+      "action": "Moves focus to the previous chapter (the next one, right to left)."
+    },
+    {
+      "key": "Home",
+      "action": "Moves focus to the first chapter."
+    },
+    {
+      "key": "End",
+      "action": "Moves focus to the last chapter."
+    },
+    {
+      "key": "Printable characters",
+      "action": "Moves focus to the next chapter whose label starts with what was typed."
+    },
+    {
+      "key": "Enter",
+      "action": "Chooses the focused chapter (onSelect); moving with the arrow keys never does."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/",
+  "playwright": [
+    "await page.getByRole('listbox', { name: 'Chapters' }).getByRole('option', { name: /^Rooftop chase/ }).click()",
+    "await expect(page.locator('[data-testid=\"review.chapters.chapter\"][aria-current=\"true\"]')).toHaveAttribute('data-key', 'shot-3')",
+    "await expect(page.getByTestId('review.chapters')).toHaveAttribute('data-state', 'idle')"
+  ],
+  "example": "<ChapterList\n  chapters={shots}\n  currentId={playingShotId}\n  onSelect={(id) =>\n    player.seekTo(startOf(id))\n  }\n  followCurrent\n  testId=\"review.chapters\"\n/>",
+  "principles": [
+    "P10",
+    "P19",
+    "P19a",
+    "P27",
+    "P30",
+    "P32",
+    "P37"
+  ],
+  "notes": [
+    "A chapter is `{ id, label, start, end, thumbnail?, markers? }`: `start` and `end` in seconds (shown as m:ss, h:mm:ss from an hour), `thumbnail` an image URL, `markers` a list of `{ label, tone? }` shown as Tags.",
+    "Chapter widths are component tokens `--chapterlist-width`, `--chapterlist-text-width` and `--chapterlist-max-width` (13rem, 11rem, 20rem by default; docs/THEMING.md).",
+    "Fills its container, also in a parent that sizes its children to fit, such as a grid with `justify-items: start`. Each chapter keeps its width."
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "name": "Select",
+  "family": "Form controls",
+  "summary": "One choice from a list too long for a segmented RadioGroup: a button that opens a listbox of 44 px options.",
+  "aliases": ["dropdown", "picker", "listbox"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "One of more than five options, or options with long labels."
+  ],
+  "whenNot": [
+    {
+      "use": "RadioGroup (segmented)",
+      "when": "Five or fewer short options"
+    },
+    {
+      "use": "RadioGroup (list)",
+      "when": "Options that each need an explanation visible at once"
+    }
+  ],
+  "variants": {
+    "width": [
+      "full",
+      "m",
+      "l"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "error",
+    "disabled (the root; the trigger's aria-expanded says open)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the field"
+    },
+    {
+      "part": "button",
+      "element": "the trigger (aria-expanded while open)"
+    },
+    {
+      "part": "value",
+      "element": "the chosen label in a read-only text box, in place of the button (isReadOnly)"
+    },
+    {
+      "part": "list",
+      "element": "the listbox"
+    },
+    {
+      "part": "option",
+      "element": "each option (data-key)"
+    },
+    {
+      "part": "description",
+      "element": "hint"
+    },
+    {
+      "part": "error",
+      "element": "error"
+    }
+  ],
+  "roles": [
+    "button",
+    "listbox",
+    "option",
+    "textbox (isReadOnly)"
+  ],
+  "a11y": [
+    "Listbox pattern: Enter/Space/arrows open, arrows move, Enter chooses, Esc closes and returns focus.",
+    "The chosen option has a bar on its start edge, a check and aria-selected, not colour alone. In forced colours it is filled in Highlight and the focused option has a ring.",
+    "Options are 44 px tall.",
+    "The closed button shows and says the chosen option's label only; its description is shown and read in the list.",
+    "Read-only (isReadOnly) keeps the words at full contrast in a quiet box with a padlock by the label, and the root has data-readonly; disabled fades the box. The choice is a focusable text box marked aria-readonly, so no list is promised, and it is still submitted."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "On the closed select, opens the list."
+    },
+    {
+      "key": "Space",
+      "action": "On the closed select, opens the list."
+    },
+    {
+      "key": "ArrowDown",
+      "action": "On the closed select, opens the list; in the list, moves to the next option."
+    },
+    {
+      "key": "ArrowUp",
+      "action": "On the closed select, opens the list at its last option; in the list, moves to the previous option."
+    },
+    {
+      "key": "ArrowRight",
+      "action": "On the closed select, chooses the next option without opening the list."
+    },
+    {
+      "key": "ArrowLeft",
+      "action": "On the closed select, chooses the previous option without opening the list."
+    },
+    {
+      "key": "Home",
+      "action": "In the list, moves to the first option."
+    },
+    {
+      "key": "End",
+      "action": "In the list, moves to the last option."
+    },
+    {
+      "key": "Printable characters",
+      "action": "Moves to the first option whose label starts with what was typed; on the closed select, chooses it."
+    },
+    {
+      "key": "Enter",
+      "action": "In the list, chooses the focused option and closes the list; focus returns to the select."
+    },
+    {
+      "key": "Escape",
+      "action": "In the list, closes it and keeps the choice; focus returns to the select."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/",
+  "playwright": [
+    "await page.getByTestId('top.workspace.button').click()",
+    "await page.getByRole('option', { name: 'South' }).click()"
+  ],
+  "example": "<Select\n  label=\"Workspace\"\n  options={[\n    { id: 'north', label: 'North' },\n    { id: 'south', label: 'South' },\n  ]}\n  defaultValue=\"north\"\n  testId=\"top.workspace\"\n/>",
+  "principles": [
+    "P3",
+    "P27",
+    "P30"
+  ],
+  "states": {
+    "open": "the root and the button part both say open while the list is shown.",
+    "error": "from isInvalid, isRequired on a failed submit, or a server error."
+  }
+}

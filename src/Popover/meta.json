@@ -1,0 +1,79 @@
+{
+  "name": "Popover",
+  "family": "Overlays",
+  "summary": "A small panel anchored to its button, holding a few controls, such as an account menu.",
+  "aliases": ["dropdown", "popup", "flyout"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "A few controls or a short read-out tied to one trigger.",
+    "More than one group (who is signed in, a setting, Sign out): one `PopoverSection` per group, ruled off from the next."
+  ],
+  "whenNot": [
+    {
+      "use": "Dialog",
+      "when": "A task with fields"
+    },
+    {
+      "use": "Select",
+      "when": "Choosing one value from a list"
+    }
+  ],
+  "variants": {
+    "placement": [
+      "bottom end (default)",
+      "bottom start",
+      "top",
+      "start",
+      "end",
+      "…"
+    ],
+    "defaultOpen": [
+      "false (default)",
+      "true: starts open, when uncontrolled"
+    ]
+  },
+  "dataState": [
+    "idle (on the dialog part, while open)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the popover"
+    },
+    {
+      "part": "dialog",
+      "element": "the dialog inside it"
+    }
+  ],
+  "roles": [
+    "dialog",
+    "button (trigger, aria-expanded)"
+  ],
+  "a11y": [
+    "Named by its title or `label`.",
+    "Focus moves in on open; Esc closes and returns focus to the trigger.",
+    "React Aria's popover is modal (the page behind is hidden from assistive tech while it is open), so inside a KeymapProvider (Keymap) it is a modal key layer: the page's key bindings wait, and Esc closes the popover and does not reach the page's own Escape binding. Inside another overlay it closes first."
+  ],
+  "keyboard": [
+    {
+      "key": "Escape",
+      "action": "Closes the popover; focus returns to its trigger."
+    }
+  ],
+  "playwright": [
+    "await page.getByRole('button', { name: 'Account' }).click()",
+    "await expect(page.getByRole('dialog', { name: 'Account' })).toBeVisible()",
+    "await expect(page.getByTestId('top.account.who')).toHaveText('Signed in as Sam')"
+  ],
+  "example": "<Popover\n  trigger={<Button>Account</Button>}\n  title=\"Account\"\n  testId=\"top.account\"\n>\n  <PopoverSection\n    testId=\"top.account.who\"\n  >\n    <p>Signed in as Sam</p>\n  </PopoverSection>\n  <PopoverSection>\n    <Button variant=\"quiet\">\n      Sign out\n    </Button>\n  </PopoverSection>\n</Popover>",
+  "principles": [
+    "P18",
+    "P30",
+    "P6"
+  ],
+  "exports": [
+    "Popover",
+    "PopoverSection"
+  ]
+}

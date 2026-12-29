@@ -1,0 +1,104 @@
+{
+  "name": "Dialog",
+  "family": "Overlays",
+  "exports": [
+    "Dialog",
+    "DialogBody",
+    "DialogActions",
+    "DialogTrigger"
+  ],
+  "summary": "Asks for a decision or a short task before the page goes on.",
+  "aliases": ["modal", "dialogue", "alert dialog", "popup", "confirm"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "A short task that must finish before the page continues (rename, add).",
+    "`role=\"alertdialog\"`: confirm an action that cannot be undone; its own confirm button is danger."
+  ],
+  "whenNot": [
+    {
+      "use": "Drawer",
+      "when": "Detail beside a list, where the list should stay in view"
+    },
+    {
+      "use": "Popover",
+      "when": "A few controls anchored to a trigger"
+    },
+    {
+      "use": "TypedConfirm (inside Dialog)",
+      "when": "The action must never happen in one click"
+    }
+  ],
+  "variants": {
+    "role": [
+      "dialog",
+      "alertdialog"
+    ],
+    "size": [
+      "md",
+      "lg"
+    ]
+  },
+  "dataState": [
+    "idle (while open, and while it animates out: closing is the scrim's inert attribute)"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the dialog element"
+    },
+    {
+      "part": "title",
+      "element": "its heading"
+    },
+    {
+      "part": "scrim",
+      "element": "the overlay behind it"
+    }
+  ],
+  "roles": [
+    "dialog",
+    "alertdialog",
+    "heading"
+  ],
+  "a11y": [
+    "Focus is contained, the page behind is inert, Esc closes, focus returns to the opener (APG Dialog (Modal)).",
+    "The title is the accessible name; an alertdialog is described by its consequence (`describedBy`).",
+    "Actions: the safe choice first, at most one primary, the main one last.",
+    "A press on the scrim does not close it unless `closesOnScrim`, so typed entries are not lost.",
+    "Inside a KeymapProvider (Keymap) it is a modal key layer while open: the page's key bindings wait, and Esc closes the dialog, never the page's own Esc binding."
+  ],
+  "keyboard": [
+    {
+      "key": "Tab",
+      "action": "Moves focus to the next control inside the dialog, from the last back to the first."
+    },
+    {
+      "key": "Shift + Tab",
+      "action": "Moves focus to the previous control inside the dialog, from the first back to the last."
+    },
+    {
+      "key": "Escape",
+      "action": "Closes the dialog; focus returns to the control that opened it."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+  "playwright": [
+    "await page.getByRole('button', { name: 'Delete note…' }).click()",
+    "const dialog = page.getByRole('alertdialog', { name: 'Delete this note?' })",
+    "await dialog.getByRole('button', { name: 'Delete note' }).click()",
+    "await expect(dialog).toBeHidden()"
+  ],
+  "example": "<DialogTrigger>\n  <Button>Delete note…</Button>\n  <Dialog\n    title=\"Delete this note?\"\n    role=\"alertdialog\"\n    describedBy=\"why\"\n    testId=\"review.delete-note\"\n  >\n    {({ close }) => (\n      <>\n        <DialogBody>\n          <p id=\"why\">\n            The note is removed for\n            everyone.\n          </p>\n        </DialogBody>\n        <DialogActions>\n          <Button onPress={close}>\n            Keep it\n          </Button>\n          <Button\n            variant=\"danger\"\n            onPress={() =>\n              remove().then(close)\n            }\n          >\n            Delete note\n          </Button>\n        </DialogActions>\n      </>\n    )}\n  </Dialog>\n</DialogTrigger>",
+  "principles": [
+    "P5",
+    "P6",
+    "P16",
+    "P18",
+    "P30"
+  ],
+  "states": {
+    "open": "present while open; a dialog closed through `isOpen` leaves the page after its exit motion (1 ms in test mode), so wait for it to be hidden, not for a state.",
+    "closed": "while it animates out after closing (through `isOpen` or its DialogTrigger): inert, and the control that had focus has lost it, so nothing pressed then reaches it."
+  }
+}

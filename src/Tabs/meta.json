@@ -1,0 +1,99 @@
+{
+  "name": "Tabs",
+  "family": "Navigation",
+  "summary": "Views of one thing that share a page, as buttons or as links with their own addresses.",
+  "aliases": ["tab panel"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Overview / Activity / Notes of one record.",
+    "Link tabs when each view has its own URL: give every tab an `href` (a path or `?tab=<id>`) and `selectedKey` from the URL; choosing a tab navigates through the BrickyardProvider's router.",
+    "`panelState` while the selected panel loads, is empty or failed; the panel's `content` shows it (Skeleton, EmptyState).",
+    "A row that can outgrow a phone: `followSelected` (on by default) keeps the selected tab in view and `edgeFade` (on by default) fades each end that hides tabs; `followSelected={false}` leaves the row where it is, `edgeFade={false}` draws no fade."
+  ],
+  "whenNot": [
+    {
+      "use": "AppNav",
+      "when": "Moving between pages of the app"
+    },
+    {
+      "use": "RadioGroup (segmented)",
+      "when": "Filtering one list rather than switching views"
+    }
+  ],
+  "variants": {},
+  "dataState": [
+    "idle",
+    "loading",
+    "empty",
+    "error"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the tabs wrapper (`data-state` from `panelState`)"
+    },
+    {
+      "part": "list",
+      "element": "the tablist; `data-more-start` / `data-more-end` while that end's tab is hidden (edgeFade)"
+    },
+    {
+      "part": "tab",
+      "element": "each tab (data-key); an `<a>` with its href for link tabs"
+    },
+    {
+      "part": "panel",
+      "element": "the panel (data-key); `aria-busy` while loading"
+    }
+  ],
+  "roles": [
+    "tablist",
+    "tab",
+    "tabpanel"
+  ],
+  "a11y": [
+    "APG Tabs: arrows move and select, Tab goes into the panel; disabled tabs are skipped.",
+    "Each tab 44 px; a badge is read as part of the tab's name.",
+    "Link tabs keep `role=tab` on their `<a>`; an arrow key selects and navigates, so the router must hand back the new `selectedKey`.",
+    "While loading only the panel is `aria-busy`; the tab list stays usable.",
+    "The row scrolls sideways. Only a label longer than the row wraps.",
+    "followSelected scrolls only the row, instantly: never the page, never focus; correct right to left.",
+    "The edge fade is one target wide and the row's scroll-padding matches it, so a selected or focused tab is never under a fade (WCAG 2.4.12)."
+  ],
+  "keyboard": [
+    {
+      "key": "ArrowRight",
+      "action": "Selects the next tab, from the last back to the first (the previous one, right to left)."
+    },
+    {
+      "key": "ArrowLeft",
+      "action": "Selects the previous tab, from the first back to the last (the next one, right to left)."
+    },
+    {
+      "key": "Home",
+      "action": "Selects the first tab."
+    },
+    {
+      "key": "End",
+      "action": "Selects the last tab."
+    },
+    {
+      "key": "Tab",
+      "action": "Moves focus from the selected tab into its panel."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+  "playwright": [
+    "await page.getByRole('tab', { name: 'Comments 3' }).click()",
+    "await expect(page.getByRole('tabpanel')).toContainText('comments')",
+    "await expect(page.getByTestId('project.tabs')).toHaveAttribute('data-state', 'idle')",
+    "await expect(page.getByTestId('project.tabs.list')).toHaveAttribute('data-more-start', 'true')"
+  ],
+  "example": "<Tabs\n  label=\"Project views\"\n  tabs={[\n    {\n      id: 'overview',\n      label: 'Overview',\n      content: (\n        <p>The sign goes up in March.</p>\n      ),\n    },\n    {\n      id: 'comments',\n      label: 'Comments',\n      badge: 3,\n      content: (\n        <p>Three comments to answer.</p>\n      ),\n    },\n    {\n      id: 'files',\n      label: 'Files',\n      content: (\n        <p>Twelve drawings, one quote.</p>\n      ),\n    },\n  ]}\n  testId=\"project.tabs\"\n/>",
+  "principles": [
+    "P30"
+  ],
+  "notes": [
+    "Fills its container, also in a parent that sizes its children to fit, such as a grid with `justify-items: start`."
+  ]
+}

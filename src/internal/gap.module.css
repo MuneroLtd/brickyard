@@ -1,0 +1,28 @@
+/* Gaps for the layout primitives: data-gap="<step>" takes that step of the theme's space scale (P54). The gap is the only space
+   between children: a paragraph drops its own margin. */
+@layer components {
+  .gap {
+    gap: var(--by-gap);
+  }
+
+  .gap > :where(p) {
+    margin-block: 0;
+  }
+
+  .gap[data-gap='none'] { --by-gap: 0px; }
+  .gap[data-gap='px'] { --by-gap: var(--space-px); }
+  .gap[data-gap='0-5'] { --by-gap: var(--space-0-5); }
+  .gap[data-gap='1'] { --by-gap: var(--space-1); }
+  .gap[data-gap='1-5'] { --by-gap: var(--space-1-5); }
+  .gap[data-gap='2'] { --by-gap: var(--space-2); }
+  .gap[data-gap='2-5'] { --by-gap: var(--space-2-5); }
+  .gap[data-gap='3'] { --by-gap: var(--space-3); }
+  .gap[data-gap='4'] { --by-gap: var(--space-4); }
+  .gap[data-gap='4-5'] { --by-gap: var(--space-4-5); }
+  .gap[data-gap='5'] { --by-gap: var(--space-5); }
+  .gap[data-gap='6'] { --by-gap: var(--space-6); }
+  .gap[data-gap='7'] { --by-gap: var(--space-7); }
+  .gap[data-gap='8'] { --by-gap: var(--space-8); }
+  .gap[data-gap='gutter'] { --by-gap: var(--space-gutter); }
+  .gap[data-gap='section'] { --by-gap: var(--space-section); }
+}

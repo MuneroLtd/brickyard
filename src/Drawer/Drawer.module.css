@@ -1,0 +1,181 @@
+/* Drawer (surface-overlay, modal shadow, P71): below 1000 px a sheet held to
+   the bottom, full width, rounded at the top, at most 92 % of the window; from 1000 px (placement end) a 560 px panel
+   on the end edge for the full height, a border on its start side. Arrives with motion-overlay travelling its own
+   height or width (motion-travel-full), leaves with motion-overlay-exit; reduced motion: 1 ms, no travel. */
+@layer components {
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: color-mix(in srgb, var(--scrim) 55%, transparent);
+  }
+
+  .scrim[data-entering] {
+    animation: drawer-fade var(--motion-overlay);
+  }
+
+  .scrim[data-exiting] {
+    animation: drawer-fade var(--motion-overlay-exit) reverse forwards;
+  }
+
+  .modal {
+    display: flex;
+    width: 100%;
+    max-height: 92dvh;
+    outline: none;
+  }
+
+  .modal[data-entering] {
+    animation: drawer-rise var(--motion-overlay);
+  }
+
+  .modal[data-exiting] {
+    animation: drawer-rise var(--motion-overlay-exit) reverse forwards;
+  }
+
+  .bottom {
+    max-height: 92dvh;
+  }
+
+  .drawer {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: 92dvh;
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    background: var(--surface-overlay);
+    box-shadow: var(--shadow-modal);
+    color: var(--ink);
+    outline: none;
+  }
+
+  .head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: var(--border-width-1) solid var(--border);
+  }
+
+  .title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font: var(--type-label);
+    font-size: var(--font-size-lg);
+  }
+
+  .hint {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-height: 0;
+    padding: var(--space-3) var(--space-4);
+    --content-inset: 0px;
+    overflow: auto;
+    /* Scrolling a focused control into view leaves room for its ring, so the scroller never cuts it (2.4.13). */
+    scroll-padding-block: calc(var(--focus-width) + var(--focus-offset));
+  }
+
+  /* When the body scrolls it takes focus; the ring sits inside it, since the sheet is as wide as the screen and an
+     outer ring would run off it (2.4.13). */
+  .body:focus-visible {
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .foot {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding: var(--space-3) var(--space-4);
+    border-top: var(--border-width-1) solid var(--border);
+  }
+
+  @media (min-width: 1000px) {
+    .scrim:has(.end) {
+      align-items: stretch;
+      justify-content: flex-end;
+    }
+
+    .end {
+      width: var(--size-dialog-md);
+      max-height: none;
+    }
+
+    .end[data-entering],
+    .end[data-exiting] {
+      animation-name: drawer-slide;
+    }
+
+    .end .drawer {
+      height: 100dvh;
+      max-height: none;
+      border-width: 0;
+      border-inline-start-width: var(--border-width-1);
+      border-radius: 0;
+    }
+
+    .bottom {
+      width: min(var(--size-dialog-lg), 100%);
+    }
+  }
+
+  @media (max-height: 30em) {
+    .drawer {
+      overflow-y: auto;
+      /* Scrolling a focused control into view leaves room for its ring, so the scroller never cuts it (2.4.13). */
+      scroll-padding-block: calc(var(--focus-width) + var(--focus-offset));
+    }
+
+    .body {
+      min-height: auto;
+      overflow: visible;
+    }
+  }
+
+  /* RTL: the end edge is on the left, so the panel slides in from there. */
+  .end:dir(rtl)[data-entering],
+  .end:dir(rtl)[data-exiting] {
+    animation-name: drawer-slide-rtl;
+  }
+
+  @keyframes drawer-slide-rtl {
+    from {
+      opacity: 0;
+      transform: translateX(calc(-1 * var(--motion-travel-full)));
+    }
+  }
+
+  @keyframes drawer-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes drawer-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-travel-full));
+    }
+  }
+
+  @keyframes drawer-slide {
+    from {
+      opacity: 0;
+      transform: translateX(var(--motion-travel-full));
+    }
+  }
+}

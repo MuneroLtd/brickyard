@@ -1,0 +1,170 @@
+{
+  "name": "ActivityTrail",
+  "family": "Content",
+  "summary": "Shows what people, agents and rules did, to what and when, with an Undo where one is possible.",
+  "aliases": [
+    "activity log",
+    "audit log",
+    "history",
+    "activity feed",
+    "undo history"
+  ],
+  "status": "experimental",
+  "addedIn": "0.14.1",
+  "whenToUse": [
+    "People need to see who changed something, above all when some of the changes are made by an agent.",
+    "A change can be taken back later, and the undo can fail."
+  ],
+  "whenNot": [
+    {
+      "use": "RowList",
+      "when": "The list is of things, or of events that nobody can undo and whose actor does not matter"
+    },
+    {
+      "use": "LogView",
+      "when": "The lines are the output of a program and there are thousands of them"
+    },
+    {
+      "use": "StepList",
+      "when": "The steps are a plan known in advance, with one of them current"
+    }
+  ],
+  "variants": {
+    "groupBy": [
+      "day",
+      "batch",
+      "none"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "loading",
+    "error",
+    "empty"
+  ],
+  "states": {
+    "loading": "`isBusy`. Entries on screen stay, under a striped bar; with none, `loadingText`.",
+    "error": "`error` holds a LoadFailure: the load failed. An undo that fails is said on its entry and leaves the trail idle.",
+    "empty": "`events` is empty. `emptyText` says why."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "the trail, a group named by `label` or `labelledBy`"
+    },
+    {
+      "part": "zone",
+      "element": "says which time zone the times are in"
+    },
+    {
+      "part": "group",
+      "element": "the entries of one day or one run, under their heading"
+    },
+    {
+      "part": "event",
+      "element": "one entry, with data-key, `data-actor` (human, agent, system) and `data-undo` (available, pending, failed, undone)"
+    },
+    {
+      "part": "target",
+      "element": "what it was done to"
+    },
+    {
+      "part": "actor",
+      "element": "who did it, and the word for its kind"
+    },
+    {
+      "part": "time",
+      "element": "when, a `<time>` with the exact instant"
+    },
+    {
+      "part": "details",
+      "element": "more about it, from `details`"
+    },
+    {
+      "part": "undo",
+      "element": "the Undo button"
+    },
+    {
+      "part": "undo-error",
+      "element": "why it was not undone"
+    },
+    {
+      "part": "undone",
+      "element": "who undid it, and when"
+    },
+    {
+      "part": "loading",
+      "element": "the words while it loads with no entries"
+    },
+    {
+      "part": "empty",
+      "element": "the words with no entries"
+    },
+    {
+      "part": "error",
+      "element": "the LoadFailure"
+    },
+    {
+      "part": "announced",
+      "element": "the polite live region: an undo that is done"
+    },
+    {
+      "part": "announced-failure",
+      "element": "the live region for an undo that failed"
+    }
+  ],
+  "roles": [
+    "group",
+    "heading",
+    "list",
+    "listitem",
+    "button",
+    "status",
+    "alert"
+  ],
+  "a11y": [
+    "Each entry says in words whether a person, an agent or a system did it (WCAG 1.4.1).",
+    "Every Undo is named with its action, and described by the target and the time, so ten of them can be told apart (WCAG 2.4.6).",
+    "Focus stays on Undo while it is asked for and when it fails. When the button goes, focus moves to the entry; when the entry goes, to the next one (WCAG 2.4.3).",
+    "An undo that is done is announced politely, and one that failed at once (WCAG 4.1.3). New entries are not announced.",
+    "It is headings and lists, not a feed: nothing loads as the page scrolls."
+  ],
+  "keyboard": [
+    {
+      "key": "Tab",
+      "action": "Moves to each Undo, and to any link or control in `details`, `filters` and `foot`."
+    },
+    {
+      "key": "Enter",
+      "action": "Presses the focused Undo."
+    },
+    {
+      "key": "Space",
+      "action": "Presses the focused Undo."
+    }
+  ],
+  "apgPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+  "playwright": [
+    "const trail = page.getByRole('group', { name: 'Activity on the spring price list' })",
+    "const raised = trail.locator('[data-key=\"raised\"]')",
+    "await expect(raised).toHaveAttribute('data-actor', 'agent')",
+    "await raised.getByRole('button', { name: /^Undo/ }).click()",
+    "await expect(raised).toHaveAttribute('data-undo', 'undone')"
+  ],
+  "example": "<ActivityTrail\n  label=\"Activity on the spring price list\"\n  timeZone=\"Europe/London\"\n  events={[\n    {\n      id: 'raised',\n      at: '2026-12-26T14:02:00Z',\n      actor: {\n        kind: 'agent',\n        name: 'Tidy-up assistant',\n        onBehalfOf: 'Mira Novak',\n      },\n      action: 'Raised 12 prices',\n      target: 'Spring price list',\n      undo: { status: 'available' },\n    },\n  ]}\n  onUndo={(id) => undo(id)}\n  testId=\"prices.activity\"\n/>",
+  "notes": [
+    "The server enforces who may undo. This component only shows entries and asks for an undo: anyone can call the server without it.",
+    "The server writes the record and lets nobody edit it. It leaves out entries that this person may not see.",
+    "The server decides whether an undo is still possible when it is asked for, and treats a repeated undo as one.",
+    "After `onUndo`, set the entry's `undo` to `pending`, then set `undone`, or `undo` to `failed` with a reason. The component never says Undone by itself.",
+    "Keep an undone entry, and add a new entry for the undo.",
+    "For an undo with effects of its own, open an ActionReview in a Dialog from `onUndo`.",
+    "Take an actor's `kind` from what your server knows, not from its name.",
+    "To say \"14 more like this\", send one entry that says it: a page of entries cannot know what is on the next page."
+  ],
+  "principles": [
+    "P11",
+    "P16",
+    "P32"
+  ]
+}

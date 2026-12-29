@@ -1,0 +1,158 @@
+/* AppBar: a row at least a target tall plus padding, gutter-wide padding, on the header's surface (AppShell draws
+   the rule under it). The brand: logo and name in the display face, the link's focus ring around both. The context
+   takes the free space and may shrink; the actions sit at the end. Nothing is fixed-width, so the bar never pushes
+   past its container (WCAG 1.4.10): when brand, context and actions do not fit on one row, the bar wraps (the context,
+   then the actions, take a row of their own, the actions still at the end), a long name wraps inside the brand, and
+   actions wrap among themselves. Under 30rem the name is hidden visually when there is context beside it and a logo
+   to stand for it; with no logo the name stays, because it is the link's only visible content (2.5.5, P27).
+   A status sits before the actions, at the end; on a compact bar (data-status-row) it is the last row, all of it.
+   Flat: no shadow (P71). */
+@layer components {
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-width: 0;
+    min-height: calc(var(--size-target) + 2 * var(--space-2));
+    padding-block: var(--space-2);
+    padding-inline: var(--space-gutter);
+    container-type: inline-size;
+    /* As wide as if it were empty, so it takes its width from its parent. */
+    inline-size: 100%;
+  }
+
+  /* width: the row starts and ends where a Container of that width (with gutters) puts its content, so a site's header
+     lines up with the page below it; never less than the gutter. */
+  .bar[data-width='text'] {
+    padding-inline: max(var(--space-gutter), (100% - var(--size-measure)) / 2);
+  }
+
+  .bar[data-width='page'] {
+    padding-inline: max(var(--space-gutter), (100% - var(--size-container)) / 2);
+  }
+
+  .bar[data-width='wide'] {
+    padding-inline: max(var(--space-gutter), (100% - var(--size-container-wide)) / 2);
+  }
+
+  .brand {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--size-target);
+    max-width: 100%;
+    gap: var(--space-2);
+    min-height: var(--size-target);
+    padding-inline-end: var(--space-1);
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    font: var(--type-wordmark);
+    font-stretch: var(--type-wordmark-stretch);
+    text-decoration: none;
+  }
+
+  .brand[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (hover: hover) {
+    .brand[data-hovered] .name {
+      text-decoration: underline;
+      text-underline-offset: var(--underline-offset);
+    }
+  }
+
+  .name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .logo {
+    display: inline-flex;
+    flex: none;
+    width: calc(var(--size-icon) * 1.4);
+    height: calc(var(--size-icon) * 1.4);
+  }
+
+  .logo > :is(img, svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-1);
+    object-fit: contain;
+  }
+
+  .context {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .actions {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+
+  /* A button held to one line (Button's lineClamp: a person's name) asks for no more than its smallest width and grows
+     into the free room before anything else does, never past its own text. So a long name is cut where the row ends, and
+     sends the actions to a row of their own only where a short name would too. */
+  .actions:has(> [data-line-clamp]) {
+    flex-grow: 1000;
+    flex-basis: 0;
+    max-width: max-content;
+  }
+
+  .actions > [data-line-clamp] {
+    flex-grow: 1;
+    flex-basis: 0;
+    max-width: max-content;
+  }
+
+  /* It takes the free room, so the actions stay at the end on a row of their own too. */
+  .status {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .bar[data-status-row='true'] > .status {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+
+  /* Not measured yet (a server render): the same row, by the default start of the medium class. */
+  @container (max-width: 37.4rem) {
+    .bar[data-status-row='auto'] > .status {
+      flex-basis: 100%;
+      justify-content: flex-start;
+      order: 1;
+    }
+  }
+
+  @container (max-width: 30rem) {
+    .brand:has(> .logo):has(+ .context) .name {
+      position: absolute;
+      width: 1px; /* token-exempt: the visually-hidden pattern */
+      height: 1px; /* token-exempt: the visually-hidden pattern */
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}

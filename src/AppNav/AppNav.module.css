@@ -1,0 +1,383 @@
+/* AppNav: tab bar = equal columns, on more than one line when the words need it, on surface with a `border` rule on top,
+   each tab an icon over a semibold label (13 px in Munero), ink-muted, at least 48 px; the current one accent with a
+   bar on its top edge. Rail (inside an AppShell from the shell's medium size class, 600 px; on its own from 1000 px; or layout="rail") =
+   a column on surface with a `border` rule at its end, items icon beside label (wide) or icon over label in a --size-rail-compact column
+   (data-rail-size="compact"), the current one accent on selected-soft with a 3 px accent bar on its start edge. The More sheet's current
+   row has the same bar, so the current page is never told by colour alone (WCAG 1.4.1). On its own the nav is fixed to the viewport
+   edge by the app, so its switch is a media query (P29); inside an AppShell the shell's size class sets layout (data-layout), not this
+   query. What is inside a pressed item scales on --motion-state (transform only, and never the item, whose edge would leave the pointer; reduced motion collapses it to 1 ms). */
+@layer components {
+  .nav {
+    background: var(--surface);
+    color: var(--ink-muted);
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .link {
+    display: flex;
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .link[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .link[aria-current='page'],
+  .current {
+    color: var(--accent);
+  }
+
+  .icon {
+    display: inline-flex;
+    flex: none;
+    width: var(--size-icon);
+    height: var(--size-icon);
+  }
+
+  .icon > svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .header {
+    display: none;
+  }
+
+  /* --- tab bar --- */
+  /* On a phone with a home indicator the bar stays clear of it (the page sets viewport-fit=cover). */
+  .tabbar,
+  .auto {
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    border-top: var(--border-width-1) solid var(--border);
+  }
+
+  .tabbar .list,
+  .auto .list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Equal shares, but never narrower than the longest word of its label: with large text the bar takes a second line
+     rather than break a word. An item alone on a line does not stretch across it, or its current bar reads as a rule;
+     a word longer than that share still breaks. */
+  .tabbar .item,
+  .auto .item {
+    flex: 1 1 0;
+    max-width: 60%;
+  }
+
+  .tabbar .label,
+  .auto .label {
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .tabbar .link,
+  .auto .link {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-0-5);
+    width: 100%;
+    /* A short word still gets a whole target; what no longer fits takes the second line. */
+    min-width: var(--size-target);
+    min-height: var(--size-nav-item);
+    /* Two labels side by side stand at least space-2 apart, so they never read as one phrase. */
+    padding: var(--space-2) var(--space-1) var(--space-2-5);
+    border-radius: 0;
+    font: var(--font-weight-semibold) var(--font-size-xs)/var(--leading-tight) var(--font-body);
+    text-align: center;
+  }
+
+  /* The current tab also gets a 3 px bar on its top edge, so it is not colour alone (1.4.1). */
+  .tabbar .link[aria-current='page'],
+  .auto .link[aria-current='page'],
+  .tabbar .current,
+  .auto .current {
+    box-shadow: inset 0 var(--border-width-3) 0 var(--accent);
+  }
+
+  .tabbar .railOnly,
+  .auto .railOnly {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .link[data-hovered]:not([aria-current='page']) {
+      color: var(--ink);
+    }
+  }
+
+  /* --- rail --- */
+  /* A rail taller than the frame it is given (many items, long labels, 200% zoom) scrolls on its own rather than
+     spilling over the content beside it. */
+  .rail {
+    height: 100%;
+    overflow-y: auto;
+    scroll-padding-block: calc(var(--focus-width) + var(--focus-offset));
+    padding: var(--space-3) var(--space-2);
+    border-inline-end: var(--border-width-1) solid var(--border);
+  }
+
+  /* Inside an AppShell the shell's nav column draws the rule, the full height of the page. */
+  .inShell.rail {
+    border-inline-end: 0;
+  }
+
+  .rail .header {
+    display: block;
+    padding: var(--space-2) var(--space-3) var(--space-4);
+  }
+
+  .rail .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+  }
+
+  .rail .link {
+    position: relative;
+    overflow: hidden;
+    gap: var(--space-2-5);
+    min-height: var(--size-target);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-card);
+    font: var(--font-weight-semibold) var(--font-size-md)/var(--leading-tight) var(--font-body);
+  }
+
+  .rail .link > * {
+    transition: transform var(--motion-state);
+  }
+
+  .rail .link[data-pressed] > * {
+    transform: scale(0.95);
+  }
+
+  .rail .link[aria-current='page'] {
+    background: var(--selected-soft);
+  }
+
+  /* The current item's start-edge bar (rail and More sheet), clipped by the item's radius. A logical edge, so it
+     flips in a right-to-left page. */
+  .rail .link[aria-current='page']::before,
+  .sheetLink[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--border-width-3);
+    background: var(--accent);
+  }
+
+  /* railSize="compact": a narrow column, each item an icon over a short label that wraps (never truncated). */
+  .rail[data-rail-size='compact'] {
+    width: var(--size-rail-compact);
+    padding: var(--space-3) var(--space-2-5);
+  }
+
+  .rail[data-rail-size='compact'] .header {
+    display: flex;
+    justify-content: center;
+    padding: var(--space-2) 0 var(--space-4);
+  }
+
+  .rail[data-rail-size='compact'] .link {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: var(--size-nav-item);
+    padding: var(--space-2) var(--space-1);
+    font: var(--font-weight-semibold) var(--font-size-2xs)/var(--leading-tight) var(--font-body);
+    text-align: center;
+  }
+
+  .rail[data-rail-size='compact'] .label {
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .rail .moreItem {
+    display: none;
+  }
+
+  @media (min-width: 1000px) {
+    .auto {
+      height: 100%;
+      overflow-y: auto;
+      scroll-padding-block: calc(var(--focus-width) + var(--focus-offset));
+      padding: var(--space-3) var(--space-2);
+      border-top: 0;
+      border-inline-end: var(--border-width-1) solid var(--border);
+    }
+
+    .auto .header {
+      display: block;
+      padding: var(--space-2) var(--space-3) var(--space-4);
+    }
+
+    .auto .list {
+      display: flex;
+      flex-flow: column nowrap;
+      gap: var(--space-0-5);
+    }
+
+    .auto .item {
+      flex: none;
+    }
+
+    .auto .link {
+      position: relative;
+      overflow: hidden;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: var(--space-2-5);
+      min-height: var(--size-target);
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-card);
+      font: var(--font-weight-semibold) var(--font-size-md)/var(--leading-tight) var(--font-body);
+      text-align: start;
+    }
+
+    .auto .link > * {
+      transition: transform var(--motion-state);
+    }
+
+    .auto .link[data-pressed] > * {
+      transform: scale(0.95);
+    }
+
+    .auto .link[aria-current='page'] {
+      background: var(--selected-soft);
+      box-shadow: none;
+    }
+
+    .auto .link[aria-current='page']::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: var(--border-width-3);
+      background: var(--accent);
+    }
+
+    .auto[data-rail-size='compact'] {
+      width: var(--size-rail-compact);
+      padding: var(--space-3) var(--space-2-5);
+    }
+
+    .auto[data-rail-size='compact'] .header {
+      display: flex;
+      justify-content: center;
+      padding: var(--space-2) 0 var(--space-4);
+    }
+
+    .auto[data-rail-size='compact'] .link {
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-1);
+      min-height: var(--size-nav-item);
+      padding: var(--space-2) var(--space-1);
+      font: var(--font-weight-semibold) var(--font-size-2xs)/var(--leading-tight) var(--font-body);
+      text-align: center;
+    }
+
+    .auto[data-rail-size='compact'] .label {
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+
+    .auto .railOnly {
+      display: list-item;
+    }
+
+    .auto .moreItem {
+      display: none;
+    }
+  }
+
+  /* --- the More sheet --- */
+  .sheetList {
+    margin: 0 calc(-1 * var(--space-4));
+    padding: 0;
+    list-style: none;
+  }
+
+  .sheetLink {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--size-row);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: var(--border-width-1) solid var(--border);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  /* Label, then the detail line under it (wraps; the row grows, nothing is truncated). */
+  .sheetText {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-px);
+    min-width: 0;
+  }
+
+  .sheetLabel {
+    font: var(--font-weight-semibold) var(--font-size-base)/var(--leading-tight) var(--font-body);
+  }
+
+  .sheetDetail {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .sheetLink[data-pressed] {
+    background: var(--surface-raised);
+  }
+
+  @media (hover: hover) {
+    .sheetLink[data-hovered]:not([aria-current='page']) {
+      background: var(--surface-raised);
+    }
+  }
+
+  .sheetLink[aria-current='page'] {
+    color: var(--accent);
+    background: var(--selected-soft);
+  }
+
+  .sheetLink[data-focus-visible] {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  @media (forced-colors: active) {
+    .link[aria-current='page'],
+    .current,
+    .sheetLink[aria-current='page'] {
+      color: var(--system-selected, Highlight);
+      box-shadow: inset 0 var(--border-width-3) 0 var(--system-selected, Highlight);
+    }
+
+    /* Forced colours replace backgrounds, so the start-edge bar keeps Highlight on its own. */
+    .rail .link[aria-current='page']::before,
+    .auto .link[aria-current='page']::before,
+    .sheetLink[aria-current='page']::before {
+      forced-color-adjust: none;
+      background: var(--system-selected, Highlight);
+    }
+  }
+}

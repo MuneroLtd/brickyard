@@ -1,0 +1,143 @@
+/* Notice: ink on a soft tint inside a border of its tone, so
+   the words carry the condition and the colour only marks it. A banner arrives with motion-enter, a fade and a short
+   drop (transform and opacity only), which reduced motion and test mode collapse to the end state. */
+@layer components {
+  .notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    min-width: 0;
+    max-width: var(--size-measure);
+  }
+
+  .title {
+    font-weight: var(--font-weight-bold);
+  }
+
+  /* A banner's or box's body holds paragraphs and lists: they lose their own margins (the reset's paragraph margin
+     would add to the padding) and sit the paragraph gap apart (WCAG 1.4.8); a list keeps an indent in the body's own
+     type. An inline notice's body is a span inside its paragraph, so these never match there. */
+  .body > * {
+    margin: 0;
+  }
+
+  .body > * + * {
+    margin-top: var(--space-paragraph);
+  }
+
+  .body :is(ul, ol) {
+    padding-inline-start: 1.4em;
+  }
+
+  .icon {
+    display: inline-flex;
+    flex: none;
+    margin-top: var(--space-px);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-1-5);
+  }
+
+  .banner {
+    padding: var(--space-2-5) var(--space-3);
+    --content-inset: 0px;
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-card);
+    background: var(--surface-raised);
+    font-size: var(--font-size-md);
+    line-height: 1.5;
+    animation: notice-enter var(--motion-enter);
+  }
+
+  /* A box may run to several lines, so its corners are never rounder than a card's: a theme whose control radius is a
+     pill would otherwise draw a tall box as an ellipse whose curve cuts into the text. */
+  .box {
+    padding: var(--space-2) var(--space-2-5);
+    --content-inset: 0px;
+    border: var(--border-width-1) solid var(--border);
+    border-radius: min(var(--radius-control), var(--radius-card));
+    background: var(--surface-raised);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+  }
+
+  .inline {
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .neutral {
+    --notice-tone: var(--ink-muted);
+  }
+
+  .banner.info,
+  .box.info {
+    border-color: var(--info);
+    background: var(--info-soft);
+  }
+
+  .banner.success,
+  .box.success {
+    border-color: var(--success);
+    background: var(--success-soft);
+  }
+
+  .banner.warning,
+  .box.warning {
+    border-color: var(--warning);
+    background: var(--warning-soft);
+  }
+
+  .banner.danger,
+  .box.danger {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  .info .icon {
+    color: var(--info);
+  }
+
+  .success .icon {
+    color: var(--success);
+  }
+
+  .warning .icon {
+    color: var(--warning);
+  }
+
+  .danger .icon {
+    color: var(--danger);
+  }
+
+  .inline.danger {
+    color: var(--danger);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  @media (forced-colors: active) {
+    .banner,
+    .box {
+      border-color: CanvasText;
+    }
+  }
+
+  @keyframes notice-enter {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--motion-travel)));
+    }
+  }
+}

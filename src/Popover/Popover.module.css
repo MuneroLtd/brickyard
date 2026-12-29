@@ -1,0 +1,65 @@
+/* Popover: surface-overlay, a `border` outline, radius-2, the overlay shadow (elevation: docs/PRINCIPLES.md P71), 12/14 px
+   padding, at most 320 px wide (less the gutters on a phone). Arrives with motion-enter, leaves with motion-exit.
+   Sections are ruled off by the same `border`. */
+@layer components {
+  .popover {
+    width: max-content;
+    max-width: min(var(--size-popover), calc(100vw - 2 * var(--space-4)));
+    border: var(--border-width-1) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface-overlay);
+    color: var(--ink);
+    box-shadow: var(--shadow-overlay);
+    outline: none;
+  }
+
+  .popover[data-entering] {
+    animation: popover-enter var(--motion-enter);
+  }
+
+  .popover[data-exiting] {
+    animation: popover-enter var(--motion-exit) reverse forwards;
+  }
+
+  .dialog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    --content-inset: 0px;
+    outline: none;
+  }
+
+  .title {
+    margin: 0;
+    font: var(--type-label);
+  }
+
+  /* PopoverSection: one group of the content, ruled off from the next edge to edge (the rule spans the popover's
+     padding), none after the last. */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4);
+    padding-block-end: var(--space-3);
+    border-block-end: var(--border-width-1) solid var(--border);
+  }
+
+  .section:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
+  .section > p {
+    margin: 0;
+  }
+
+  @keyframes popover-enter {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--motion-travel)));
+    }
+  }
+}

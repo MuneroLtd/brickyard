@@ -1,0 +1,107 @@
+@layer app {
+  .footer {
+    display: grid;
+    gap: var(--space-4) var(--space-7);
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-start: var(--space-5);
+    border-block-start: var(--border-width-1) solid var(--border);
+  }
+
+  /* Each link is a target tall, so rows need no gap between them. */
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    white-space: nowrap;
+  }
+
+  /* The menu. A link has room round it for its target, and the current page's has a rule under it as well as its colour,
+     so the mark is never colour alone. */
+  .menu a {
+    position: relative;
+    padding-inline: var(--space-2);
+    color: var(--ink);
+    text-decoration-line: none;
+    white-space: nowrap;
+  }
+
+  .menu a:is([data-hovered], [data-focus-visible]) {
+    text-decoration-line: underline;
+  }
+
+  .menu a[aria-current] {
+    color: var(--accent);
+  }
+
+  .menu a[aria-current]::after {
+    content: '';
+    position: absolute;
+    inset-inline: var(--space-2);
+    inset-block-end: 0;
+    border-block-end: var(--border-width-2) solid currentcolor;
+  }
+
+  @media (min-width: 960px) {
+    .menu a,
+    .menu a[aria-current]::after {
+      --_room: var(--space-3);
+    }
+
+    .menu a {
+      padding-inline: var(--_room);
+    }
+
+    .menu a[aria-current]::after {
+      inset-inline: var(--_room);
+    }
+  }
+
+  /* The parts of AppShell and AppBar are found by their test IDs, Brickyard's stable part contract. */
+  @media (min-width: 600px) {
+    .frame [data-testid='site.shell.nav'] {
+      display: none;
+    }
+  }
+
+  /* On a phone the menu is the tab bar, and the name has the room AppBar gave the menu. */
+  @media (max-width: 599.98px) {
+    .menu {
+      display: none;
+    }
+
+    .frame [data-testid='site.bar.home'] > span:last-child {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+
+  /* Between the two there is room for the menu or the name; the mark stays, and the link keeps its name. */
+  @media (min-width: 600px) and (max-width: 767.98px) {
+    .frame [data-testid='site.bar.home'] > span:last-child {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  .frame[data-front] [data-testid='site.shell.main'] {
+    padding-block-start: 0;
+  }
+
+  .end > div > div {
+    border-block-start: 0;
+  }
+
+  /* The footer's links and its owner stand in the page's two columns. */
+  @media (min-width: 840px) {
+    .footer {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+}

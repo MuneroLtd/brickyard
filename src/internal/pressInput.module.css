@@ -1,0 +1,49 @@
+/* The native input of a checkbox, a radio or a switch, laid unseen where a press on it lands. The whole label is the
+   target; the input takes the presses on the control's mark, and the words beside it stay the label's own, which passes
+   a press on. So a test can press the control by its role (the middle of the input) or by its words, a link among the
+   words takes its own press, and axe's target-size rule, which measures the input, finds the target size each way.
+   React Aria Components renders the input in a visually hidden span, sized and clipped by inline styles. `display:
+   contents` takes that span's box away and every one of those styles with it, so nothing here depends on which they
+   are; !important because they are inline. It depends on the span being the label's child and the input the span's: if
+   that changes, the input goes back to a hidden 1 px box and presses land on the label, as React Aria has it. */
+@layer components {
+  .press {
+    position: relative;
+  }
+
+  .press > :has(> input) {
+    display: contents !important;
+  }
+
+  /* The target size wide, from the start of the label (about its middle when the label is narrower), so the middle of
+     the input is on the mark or in the gap after it, never under the words. */
+  .press > :has(> input) > input {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: min(0px, calc((100% - var(--size-target)) / 2));
+    width: var(--size-target);
+    height: max(100%, var(--size-target));
+    margin: 0;
+    /* A native radio is round, and a press in the corners of its box would miss it. */
+    appearance: none;
+    border-radius: 0;
+    opacity: 0;
+    cursor: inherit;
+    translate: 0 -50%;
+  }
+
+  /* A read-only or pending control does not take a press: the label is what is there. */
+  .press[data-readonly] > :has(> input) > input {
+    pointer-events: none;
+  }
+
+  /* The mark is drawn over the input and lets a press through to it. */
+  .mark {
+    pointer-events: none;
+  }
+
+  /* The words, over the input where it reaches under them. */
+  .words {
+    position: relative;
+  }
+}

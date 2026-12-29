@@ -1,0 +1,72 @@
+/* Progress: a 10 px pill track on surface-raised with a border-control edge, the fill in
+   selected (success when done, danger-hatched when stopped). The fill grows by transform (scaleX from the start edge),
+   so changes animate on the compositor with motion-enter; reduced motion and test mode jump. Indeterminate is a
+   static hatch. */
+@layer components {
+  .progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    min-width: 0;
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-0-5) var(--space-3);
+  }
+
+  .label {
+    font: var(--type-label);
+    font-size: var(--font-size-sm);
+  }
+
+  .value {
+    color: var(--ink-muted);
+    font: var(--type-data);
+    font-variant-ligatures: no-contextual;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track {
+    position: relative;
+    display: block;
+    height: var(--size-meter);
+    overflow: hidden;
+    border: var(--border-width-1) solid var(--border-control);
+    border-radius: var(--radius-pill);
+    background: var(--surface-raised);
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0;
+    background: var(--selected);
+    transform-origin: left center;
+    transition: transform var(--motion-enter);
+  }
+
+  .fill:dir(rtl) {
+    transform-origin: right center;
+  }
+
+  .done .fill {
+    background: var(--success);
+  }
+
+  .stopped .fill {
+    background: repeating-linear-gradient(135deg, var(--danger) 0 var(--size-stripe), var(--danger-soft) var(--size-stripe) var(--size-stripe-repeat));
+  }
+
+  .indeterminate {
+    background: repeating-linear-gradient(135deg, var(--selected) 0 var(--space-1-5), var(--surface-raised) var(--space-1-5) var(--space-3));
+  }
+
+  @media (forced-colors: active) {
+    .fill {
+      background: var(--system-selected, Highlight);
+    }
+  }
+}

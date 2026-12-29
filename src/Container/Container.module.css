@@ -1,0 +1,21 @@
+/* Container: centred, a max width from the theme, gutters from the theme's space scale. Never wider than the space it
+   is given: inside a flex column (a Stack) the auto margins would size it to fit its content, so its width is 100%
+   and the max width does the rest. That is capped at 100% of the parent, less the gutters, so content with a wide
+   minimum (a code block, a wide table) never pushes it, or the page, past the screen (WCAG 1.4.10). */
+@layer components {
+  .container {
+    box-sizing: content-box;
+    width: 100%;
+    min-width: 0;
+    max-width: min(var(--_max, 100%), 100%);
+    margin-inline: auto;
+  }
+
+  .container[data-gutters] {
+    padding-inline: var(--space-gutter);
+    max-width: min(var(--_max, 100%), 100% - 2 * var(--space-gutter));
+  }
+  .container[data-width='text'] { --_max: var(--size-measure); }
+  .container[data-width='page'] { --_max: var(--size-container); }
+  .container[data-width='wide'] { --_max: var(--size-container-wide); }
+}

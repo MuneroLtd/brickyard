@@ -1,0 +1,82 @@
+/* EmptyState: a bold first sentence, a muted sentence under it, one
+   action; compact inside a card, page-sized centred in place of a page. error: the alert icon and the first sentence in danger, the trace
+   id in mono on surface-raised. */
+@layer components {
+  .empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    padding: var(--space-4) var(--content-inset, var(--space-4));
+    color: var(--ink);
+  }
+
+  .page {
+    align-items: center;
+    max-width: var(--size-prose);
+    margin-inline: auto;
+    padding: var(--space-8) var(--space-4);
+    text-align: center;
+  }
+
+  .title {
+    max-width: var(--size-measure);
+    margin: 0;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .page .title {
+    font: var(--type-display-l);
+    font-stretch: var(--type-display-l-stretch);
+    font-size: var(--font-size-xl);
+  }
+
+  .error .title {
+    color: var(--danger);
+  }
+
+  /* In the line, so a wrapped or centred title keeps it by its first word. */
+  .icon {
+    margin-inline-end: var(--space-1-5);
+    vertical-align: -0.2em;
+  }
+
+  .body {
+    max-width: var(--size-measure);
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+
+  .body > p {
+    margin: 0 0 var(--space-paragraph);
+  }
+
+  .body > p:last-child {
+    margin-bottom: 0;
+  }
+
+  .trace {
+    margin: 0;
+    color: var(--ink-muted);
+    font: var(--type-caption);
+  }
+
+  .trace code {
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-control);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font: var(--font-weight-regular) var(--font-size-xs) var(--font-mono);
+    font-variant-ligatures: no-contextual;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-1-5);
+  }
+
+  .page .actions {
+    justify-content: center;
+  }
+}

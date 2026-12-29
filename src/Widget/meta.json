@@ -1,0 +1,85 @@
+{
+  "name": "Widget",
+  "family": "Widgets",
+  "exports": [
+    "Widget",
+    "useWidgetFrame"
+  ],
+  "summary": "One panel of a dashboard, with its loading, empty and error states.",
+  "aliases": ["dashboard card", "tile"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "What a widget type's render function returns: <Widget title=\"Orders\">\u2026existing components\u2026</Widget>."
+  ],
+  "whenNot": [
+    {
+      "use": "Card",
+      "when": "A fixed panel on a page users cannot rearrange"
+    }
+  ],
+  "variants": {
+    "state": [
+      "ready",
+      "loading",
+      "empty",
+      "error"
+    ],
+    "flush": [
+      "false",
+      "true"
+    ],
+    "headingLevel": [
+      "2",
+      "3"
+    ]
+  },
+  "dataState": [
+    "idle (state ready)",
+    "loading",
+    "empty",
+    "error (on the wrapper); the Card inside has idle|loading"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the Card (in a WidgetGrid: <page>.widget.<id>.card)"
+    },
+    {
+      "part": "skeleton",
+      "element": "loading skeleton"
+    },
+    {
+      "part": "empty",
+      "element": "the empty state"
+    },
+    {
+      "part": "error",
+      "element": "the error state (with Try again)"
+    }
+  ],
+  "roles": [
+    "region (section with heading)",
+    "heading"
+  ],
+  "a11y": [
+    "Loading is aria-busy with a labelled skeleton; empty and error say why in words (P19, P19a).",
+    "A failed load is announced, and again each time a retry fails (`isRetrying` goes back to false); the focus stays on Try again.",
+    "The title is the widget's heading; keep levels right with `headingLevel`."
+  ],
+  "notes": [
+    "Widget passes `title`, `sub` and `actions` to its Card and nothing else: it has no `status`. Its state (loading, empty, error) is shown in the body; for a status beside the heading, use a Card."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('dashboard.widget.orders.card')).toHaveAttribute('data-state', 'idle')",
+    "await expect(page.getByRole('heading', { name: 'Orders' })).toBeVisible()"
+  ],
+  "example": "<Widget\n  title=\"Orders\"\n  sub=\"2 to pack\"\n  flush\n  actions={\n    <Button size=\"sm\">Add an order</Button>\n  }\n  testId=\"dashboard.orders\"\n>\n  <RowList label=\"Orders\">\n    <Row\n      id=\"1042\"\n      title=\"Order 1042\"\n      meta=\"Mira Okafor · 3 items\"\n    />\n    <Row\n      id=\"1041\"\n      title=\"Order 1041\"\n      meta=\"Harbour Lane · 12 items\"\n    />\n  </RowList>\n</Widget>",
+  "looks": "Card",
+  "principles": [
+    "P61",
+    "P19",
+    "P19a"
+  ]
+}

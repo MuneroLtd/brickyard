@@ -1,0 +1,95 @@
+{
+  "name": "EmptyState",
+  "family": "Feedback",
+  "exports": [
+    "EmptyState",
+    "LoadFailure"
+  ],
+  "summary": "Nothing to show yet, or it failed to load: what happened, why, and at most one action.",
+  "aliases": ["no results", "blank slate", "load error"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "`empty`: a list or page with nothing in it yet, saying why and what will fill it.",
+    "`empty` with `announce`: no results for a search or filter the user just ran.",
+    "`error`: a load failed, in place of the content.",
+    "`LoadFailure`: a failed load inside a RowList, Table, ChapterList or StepList, handed to its `error`. It takes the list's test ID (part `error`) and waits while the list's `isBusy` is set."
+  ],
+  "whenNot": [
+    {
+      "use": "Skeleton",
+      "when": "The content is still loading"
+    },
+    {
+      "use": "Notice",
+      "when": "A failure of one row or action, with the content still shown"
+    }
+  ],
+  "variants": {
+    "variant": [
+      "empty",
+      "error"
+    ],
+    "size": [
+      "compact",
+      "page"
+    ]
+  },
+  "dataState": [
+    "empty",
+    "error",
+    "pending"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "div"
+    },
+    {
+      "part": "title",
+      "element": "the bold first sentence"
+    },
+    {
+      "part": "body",
+      "element": "why, and what will fill it (children)"
+    },
+    {
+      "part": "announce",
+      "element": "the live region, mounted empty and filled after mount: alert (error) or status (empty with announce)"
+    },
+    {
+      "part": "trace",
+      "element": "the trace id"
+    },
+    {
+      "part": "retry",
+      "element": "Try again"
+    },
+    {
+      "part": "action",
+      "element": "the one action"
+    }
+  ],
+  "roles": [
+    "alert (error, a visually hidden region filled after mount)",
+    "status (empty with announce, a visually hidden region filled after mount)",
+    "button"
+  ],
+  "a11y": [
+    "Never \"No data\": say why in the words of the domain.",
+    "error: announced from a region that exists before the words arrive; a new `attempt` empties and refills it, so it is announced again. The visible card has no live role, so \"Trying again…\" is not read out.",
+    "empty: not announced, unless it replaces results the user just asked for (a search, a filter); `announce` then says the first sentence politely (role=\"status\", WCAG 4.1.3).",
+    "Do not show it while the content is loading: a false \"no items\" misleads (NN/g). Use Skeleton.",
+    "error has an alert icon before its title, so it is told from empty by shape as well as colour."
+  ],
+  "keyboard": [],
+  "playwright": [
+    "await expect(page.getByTestId('orders.empty')).toHaveAttribute('data-state', 'empty')",
+    "await page.getByTestId('dashboard.load-error.retry').click()"
+  ],
+  "example": "<EmptyState\n  title=\"No orders yet.\"\n  action={\n    <Button variant=\"primary\">\n      Add an order\n    </Button>\n  }\n  testId=\"orders.empty\"\n>\n  Orders you add appear here.\n</EmptyState>",
+  "principles": [
+    "P19a",
+    "P17"
+  ]
+}

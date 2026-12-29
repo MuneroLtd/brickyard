@@ -1,0 +1,135 @@
+{
+  "name": "RowList",
+  "family": "Content",
+  "exports": [
+    "RowList",
+    "Row"
+  ],
+  "summary": "Like things, one to a row: orders, notes, devices. A row can be a link and can hold actions.",
+  "aliases": ["list view", "feed"],
+  "status": "stable",
+  "addedIn": "0.4.0",
+  "whenToUse": [
+    "Orders, notes, devices, errors: like things one per row."
+  ],
+  "whenNot": [
+    {
+      "use": "Table",
+      "when": "Columns compared across rows"
+    },
+    {
+      "use": "KeyValue",
+      "when": "Facts about one thing"
+    }
+  ],
+  "variants": {
+    "Row kind (from props)": [
+      "plain",
+      "named",
+      "link",
+      "note"
+    ],
+    "tone": [
+      "neutral",
+      "danger"
+    ],
+    "isSelected": [
+      "true",
+      "false"
+    ],
+    "lineClamp (link rows)": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "empty",
+    "loading",
+    "error",
+    "idle on a Row, error on a Row with tone danger; a selected Row is aria-current"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "ul (RowList, with rows) or a div holding the empty or loading words / li (Row, with data-key, data-kind and data-tone)"
+    },
+    {
+      "part": "empty",
+      "element": "the empty words (a p)"
+    },
+    {
+      "part": "loading",
+      "element": "the loading words (a p), while busy with no rows yet"
+    },
+    {
+      "part": "start",
+      "element": "a mark before the title and meta (an Avatar); inside the link on a link row"
+    },
+    {
+      "part": "link",
+      "element": "a link row's link"
+    },
+    {
+      "part": "actions",
+      "element": "a row's actions"
+    },
+    {
+      "part": "end",
+      "element": "non-interactive content at the row's end (a status Tag); inside the link on a link row"
+    },
+    {
+      "part": "text",
+      "element": "the text under the meta line (children); data-line-clamp when a link row's lineClamp holds it"
+    },
+    {
+      "part": "error",
+      "element": "a failed load (EmptyState error: its parts are error.title, error.body, error.trace and error.retry), in place of the content or before it"
+    }
+  ],
+  "roles": [
+    "list",
+    "listitem",
+    "link"
+  ],
+  "a11y": [
+    "A link row is one link with no focusable descendants (HTML content model); actions are dropped from it.",
+    "The current row of a link list has aria-current.",
+    "Empty says why in words, and a list loading with no rows yet says so (`loadingText`): one paragraph each, never a one-item list. Loading is aria-busy.",
+    "A selected row is aria-current and has a bar on its start edge, not only a tint; the bar is kept in forced colours, where a danger edge is a double line and a selected bar a solid one.",
+    "A link row's focus ring is drawn inside the row, 3 px wide in Munero. Selection has no outline, so a ring always means focus.",
+    "A link row is named by everything it shows, title first, so a speech-input user can say what is on screen (2.5.3 Label in Name; the label at the start of the name is the best practice). Find one by its title with a pattern: `getByRole('link', { name: /^Logo too small/ })`.",
+    "Name the list with `label`, or with `labelledBy` when a visible heading (a Card heading) already names it.",
+    "lineClamp (link rows only) cuts the text with an ellipsis by CSS: every word stays in the DOM, so the link's name holds the whole text and the link leads to it. A row without href ignores it, since nothing would lead to the words cut.",
+    "A danger row has a danger edge on its inline start, a danger tint and data-state=\"error\". Its word goes in a Tag in `end` (\"failed\") or in its text (WCAG 1.4.1). No aria-invalid: a list item is not a form field.",
+    "A `start` mark sits inside the link on a link row. Make it aria-hidden when it repeats the title, as an Avatar does, so the link stays named by its words.",
+    "A refresh (`isBusy` with rows on screen) keeps them, under a striped bar that takes no room; the root has data-refreshing as well as aria-busy.",
+    "A failed load (`error`) has an alert icon, says what failed and offers Try again (`onRetry`). With no rows it takes their place; when a refresh failed it sits before them. It is announced (role=\"alert\"), and again if a retry fails; while one runs, Try again waits and keeps focus."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "On a link row, goes to its page."
+    }
+  ],
+  "playwright": [
+    "const row = page.locator('[data-testid=\"review.notes.row\"][data-key=\"n2\"]')",
+    "await row.getByRole('link').click()",
+    "await page.getByRole('link', { name: /^Logo too small/ }).click()",
+    "await expect(page.getByTestId('review.notes.loading')).toBeVisible()",
+    "await expect(row.getByTestId('review.notes.row.text')).toHaveAttribute('data-line-clamp', '2')",
+    "await expect(page.locator('[data-testid=\"exports.list.row\"][data-key=\"x2\"]')).toHaveAttribute('data-state', 'error')"
+  ],
+  "example": "<RowList\n  label=\"Notes\"\n  emptyText=\"No notes yet.\"\n  testId=\"review.notes\"\n>\n  <Row\n    id=\"n1\"\n    href=\"/notes/n1\"\n    title=\"Logo too small\"\n    meta=\"0:12\"\n    lineClamp={2}\n    testId=\"review.notes.row\"\n  >\n    It is hard to read on a phone.\n  </Row>\n  <Row\n    id=\"n2\"\n    href=\"/notes/n2\"\n    title=\"Sign cut off\"\n    meta=\"0:41\"\n    lineClamp={2}\n    testId=\"review.notes.row\"\n  >\n    Move the camera left, so that the last\n    letter is in the frame.\n  </Row>\n  <Row\n    id=\"n3\"\n    href=\"/notes/n3\"\n    title=\"Music too loud\"\n    meta=\"1:05\"\n    lineClamp={2}\n    testId=\"review.notes.row\"\n  >\n    The voice is lost from here to the end.\n  </Row>\n</RowList>",
+  "principles": [
+    "P5",
+    "P19a",
+    "P19b"
+  ],
+  "notes": [
+    "`lineClamp` takes 1 to 4 lines.",
+    "In a padded Card, Dialog, Drawer, Popover, Disclosure or Notice the words of a row start on the container's text edge. Elsewhere the list keeps an inset of its own; a padded box of your own removes it with `--content-inset: 0px`. A selected or failed row's tint reaches 8 px past the words there; a scrolling box of your own between the two would cut it, so give that box `--content-inset: var(--space-2)`."
+  ]
+}

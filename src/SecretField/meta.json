@@ -1,0 +1,126 @@
+{
+  "name": "SecretField",
+  "family": "Form controls",
+  "summary": "A masked box for a password or a key, with a button that shows it.",
+  "aliases": [
+    "password field",
+    "password input",
+    "api key field",
+    "token input",
+    "masked input"
+  ],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "Signing in (`purpose=\"current-password\"`) or choosing a password (`new-password`).",
+    "An API key or a token a person pastes in (`secret`)."
+  ],
+  "whenNot": [
+    {
+      "use": "TextField",
+      "when": "A code or an id that others may read"
+    },
+    {
+      "use": "TypedConfirm",
+      "when": "A word typed to confirm an action"
+    },
+    {
+      "use": "Tag",
+      "when": "A key that is already saved: say \"Saved\" and offer Replace, and never send the value back"
+    }
+  ],
+  "variants": {
+    "purpose": [
+      "current-password",
+      "new-password",
+      "secret"
+    ],
+    "width": [
+      "full",
+      "m",
+      "l"
+    ]
+  },
+  "dataState": [
+    "idle",
+    "error",
+    "disabled"
+  ],
+  "parts": [
+    {
+      "part": null,
+      "element": "the field wrapper (data-revealed while the value is shown)"
+    },
+    {
+      "part": "label",
+      "element": "the label"
+    },
+    {
+      "part": "description",
+      "element": "the hint"
+    },
+    {
+      "part": "input",
+      "element": "the box"
+    },
+    {
+      "part": "reveal",
+      "element": "the button that shows or hides the value"
+    },
+    {
+      "part": "error",
+      "element": "the error in words (data-error-for = the input id)"
+    }
+  ],
+  "roles": [
+    "button",
+    "textbox (while shown; a masked box has no role, so find it by its label)"
+  ],
+  "a11y": [
+    "Pasting and password managers always work (WCAG 3.3.8, 3.3.9): nothing blocks a paste, and `purpose` sets `autocomplete`.",
+    "The button is in words and says what a press does (\"Show password\", then \"Hide password\"). Focus stays on it.",
+    "With two of them on a page, give each button its own words (`revealLabel=\"Show new password\"`).",
+    "The label is always visible; the hint is part of the box's description. In a Form an error appears and clears only on a submit attempt.",
+    "Box and button at least 44 px; the theme's focus ring; invalid is a thicker danger border plus words, never colour alone.",
+    "While shown, the value is not spell-checked, corrected or capitalised, and is set in the mono face, where l, 1 and I differ."
+  ],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "action": "In the box, submits the form."
+    },
+    {
+      "key": "Space",
+      "action": "On the button, shows or hides the value."
+    },
+    {
+      "key": "Enter",
+      "action": "On the button, shows or hides the value."
+    }
+  ],
+  "playwright": [
+    "await page.getByLabel('Password', { exact: true }).fill('tin-lamp-harbour')",
+    "await page.getByRole('button', { name: 'Show password' }).click()",
+    "await expect(page.getByTestId('sign-in.password')).toHaveAttribute('data-revealed', 'true')",
+    "await page.getByRole('button', { name: 'Hide password' }).click()",
+    "await expect(page.getByTestId('sign-in.password.input')).toHaveAttribute('type', 'password')"
+  ],
+  "example": "<SecretField\n  name=\"password\"\n  label=\"Password\"\n  purpose=\"current-password\"\n  isRequired\n  errorMessage=\"Enter your password.\"\n  testId=\"sign-in.password\"\n/>",
+  "principles": [
+    "P7",
+    "P13",
+    "P14",
+    "P27",
+    "P32"
+  ],
+  "states": {
+    "error": "as TextField: isInvalid, a failed check, or a server error from the Form; in a Form, as of the latest submit attempt.",
+    "shown": "`data-revealed` on the root. It hides again when the form is submitted or reset."
+  },
+  "notes": [
+    "Masking hides a value from someone looking at the screen. It does not protect a value already sent to the browser: anyone who can open the page's tools, and every script on the page, can read it. Never send a saved secret back.",
+    "The value is in no attribute, test ID, error or log of this component, and not in the server's HTML. Keep it out of `errorMessage` and `validate` too.",
+    "`purpose=\"secret\"` asks the browser not to fill or save the value (`autocomplete=\"off\"`). A browser may still offer to save it.",
+    "There is no copy button. Show a new key once, in a page made for it."
+  ]
+}

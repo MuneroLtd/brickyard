@@ -1,0 +1,79 @@
+{
+  "name": "DataTable",
+  "family": "Content",
+  "summary": "A table whose rows can be sorted and selected.",
+  "aliases": ["data grid", "sortable table", "selectable table"],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "Records people put in order by a column: orders by total, files by date.",
+    "Records people pick several of, to act on them together."
+  ],
+  "whenNot": [
+    { "use": "Table", "when": "The rows are only read" },
+    { "use": "RowList", "when": "There are no columns to compare" },
+    { "use": "CheckboxGroup", "when": "A few choices in a form, with no facts beside them" }
+  ],
+  "variants": {
+    "selectionMode": ["none", "single", "multiple"],
+    "sortMode": ["client", "server"],
+    "density": ["md", "compact"],
+    "narrowLayout": ["scroll", "stack"],
+    "stackBelow": ["medium", "expanded"]
+  },
+  "dataState": ["idle", "empty", "loading", "error"],
+  "parts": [
+    { "part": null, "element": "the scroll region (role=region), as Table's" },
+    { "part": "table", "element": "the table" },
+    { "part": "caption", "element": "the caption, above the table" },
+    { "part": "selection-status", "element": "how many are selected: a polite live region" },
+    { "part": "selection-actions", "element": "the actions for what is selected, while anything is" },
+    { "part": "sort-status", "element": "the sort in words, for a screen reader: a polite live region" },
+    { "part": "sort", "element": "a column's sort button; `data-key` is the column, `data-direction` the way it is sorted" },
+    { "part": "select-all", "element": "the checkbox that selects every row on screen" },
+    { "part": "row", "element": "each body row; `data-key` is its id, `data-selected` while it is selected" },
+    { "part": "select", "element": "a row's checkbox; `data-key` is the row's id" },
+    { "part": "reason", "element": "why a row cannot be selected" },
+    { "part": "cell-label", "element": "stacked only: the column's name beside each value" },
+    { "part": "empty", "element": "the empty cell" },
+    { "part": "loading", "element": "the loading cell, while busy with no rows yet" },
+    { "part": "error", "element": "a failed load, in place of the rows or over them" }
+  ],
+  "roles": ["region", "table", "columnheader (aria-sort)", "rowheader", "cell", "button (a sort)", "checkbox", "status"],
+  "a11y": [
+    "A native table, not a grid: each control is a tab stop and the arrow keys are the browser's own.",
+    "`aria-sort` is on the one sorted header. The sort and the number selected are announced politely (WCAG 4.1.3).",
+    "Each checkbox is named by its row's `label`; select all is named Select all rows shown, and shows a bar when some are.",
+    "A selected row has a ticked box as well as its tint, and a sorted column one arrow in place of two, so colour is never the only sign.",
+    "Select all skips disabled rows. `disabledReason` says under the row's name why it cannot be selected.",
+    "Stacked, the header row is out of sight, so its sort buttons and select all stand above the rows.",
+    "When an action clears the selection, its button goes too, and focus moves to the count."
+  ],
+  "keyboard": [
+    { "key": "Tab", "action": "Moves through the sort buttons, the checkboxes and the controls in cells." },
+    { "key": "Enter", "action": "Sorts by the column; again, the other way." },
+    { "key": "Space", "action": "Sorts on a header; selects or clears on a checkbox." }
+  ],
+  "playwright": [
+    "const table = page.getByRole('table', { name: 'Orders' })",
+    "await table.getByRole('button', { name: 'Customer' }).click()",
+    "await expect(table.getByRole('columnheader', { name: 'Customer' })).toHaveAttribute('aria-sort', 'ascending')",
+    "await expect(page.getByTestId('orders.table.row').first()).toHaveAttribute('data-key', '1039')",
+    "await table.getByRole('checkbox', { name: 'Order 1040' }).click()",
+    "await expect(page.getByTestId('orders.table.selection-status')).toHaveText('1 selected')",
+    "await table.getByRole('checkbox', { name: 'Select all rows shown' }).click()",
+    "await expect(page.getByTestId('orders.table.selection-status')).toHaveText('3 selected')"
+  ],
+  "example": "<DataTable\n  caption=\"Orders\"\n  columns={[\n    {\n      key: 'order',\n      header: 'Order',\n      isSortable: true,\n    },\n    {\n      key: 'customer',\n      header: 'Customer',\n      isSortable: true,\n    },\n    {\n      key: 'total',\n      header: 'Total (£)',\n      isSortable: true,\n      numeric: true,\n    },\n  ]}\n  rows={orders}\n  defaultSort={{\n    column: 'total',\n    direction: 'descending',\n  }}\n  selectionMode=\"multiple\"\n  testId=\"orders.table\"\n/>",
+  "principles": ["P19b", "P27", "P30", "P32"],
+  "states": {},
+  "notes": [
+    "A row is `{ id, label, cells }`, plain data, so a server component can pass it. `sortValues` gives a column something else to sort by: `cells: { placed: '12 March' }, sortValues: { placed: '2026-03-12' }`.",
+    "Sorted in the browser (the default): pass every row, and `defaultSort` if it starts sorted. Text sorts by BrickyardProvider's `locale` (the browser's language when it is not set), with 9 before 10; a row with no value comes last. A column whose cells are elements, such as links, needs `sortValues`.",
+    "Sorted by a server: set `sortMode=\"server\"`, pass `sort` and the rows in that order, and ask for the new order in `onSortChange`, with `isBusy` while it loads. Use this whenever the rows are one page of a longer list.",
+    "`selectedKeys` may hold rows of other pages: they stay selected and are counted. Select all changes only the rows on screen.",
+    "`selectionActions` is there while anything is selected; put Buttons in it. `name` sends the ids selected on screen with a form. A form that is reset puts back the selection the table started with.",
+    "Show at most 500 rows at a time, and put Pagination or LoadMore under the table for the rest. Every row shown is in the page, so find in page, printing and a screen reader reach all of them.",
+    "With `selectionMode=\"single\"` the rows still have checkboxes: a press on another row moves the selection, and a press on the same one clears it."
+  ]
+}

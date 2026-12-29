@@ -1,0 +1,109 @@
+{
+  "name": "Toast",
+  "family": "Feedback",
+  "exports": [
+    "ToastRegion",
+    "createToasts"
+  ],
+  "summary": "A message in a corner about work that ended after the person moved on. It stays until it is closed.",
+  "aliases": ["snackbar", "notification", "flash message"],
+  "status": "experimental",
+  "addedIn": "0.13.0",
+  "whenToUse": [
+    "Work that goes on in the background and ends when the person may be on another page: an export, an import, an upload.",
+    "Put one `ToastRegion` at the root of the app. Call `toasts.show` from wherever the end of the work is heard of; it needs no hook."
+  ],
+  "whenNot": [
+    {
+      "use": "StatusLine",
+      "when": "What a press just did (\"Note saved.\"): say it beside the button"
+    },
+    {
+      "use": "Notice",
+      "when": "A failure of something on this page, or a condition that lasts"
+    },
+    {
+      "use": "Dialog",
+      "when": "The person must answer before they go on"
+    }
+  ],
+  "variants": {
+    "tone": [
+      "neutral",
+      "success",
+      "danger"
+    ]
+  },
+  "dataState": [
+    "empty",
+    "idle"
+  ],
+  "states": {
+    "empty": "no messages: the two live regions are in the page, and there is nothing to see or to reach.",
+    "same work": "a message with the `id` of one that is shown takes its place, and is announced again."
+  },
+  "parts": [
+    {
+      "part": null,
+      "element": "`role=\"region\"` while there are messages"
+    },
+    {
+      "part": "toast",
+      "element": "one message, `role=\"group\"` named by its title, with `data-key`; `data-state` is error for danger, else idle"
+    },
+    {
+      "part": "action",
+      "element": "its action, a button or a link"
+    },
+    {
+      "part": "close",
+      "element": "its close button"
+    },
+    {
+      "part": "close-all",
+      "element": "the button that closes them all, with two or more messages"
+    }
+  ],
+  "roles": [
+    "region",
+    "status",
+    "alert"
+  ],
+  "a11y": [
+    "No message leaves by itself (2.2.3). `toasts.close` is for one that is no longer true.",
+    "A message is announced politely and a failure at once (4.1.3). Focus does not move.",
+    "Closing one moves focus to the next, else to the one before, else back to where it was in the page.",
+    "The region moves to the top of the window while it would cover the focused element at the bottom (2.4.12)."
+  ],
+  "keyboard": [
+    {
+      "key": "F6",
+      "action": "Goes to the messages; from there, back to the page. With no messages, F6 is left to the browser."
+    },
+    {
+      "key": "Enter",
+      "action": "On a close button: closes that message."
+    }
+  ],
+  "playwright": [
+    "await page.getByRole('button', { name: 'Export March' }).click()",
+    "await expect(page.getByRole('status')).toContainText('The March export is ready.')",
+    "await page.keyboard.press('F6')",
+    "await expect(page.getByRole('region', { name: 'Messages' })).toBeFocused()",
+    "await page.getByRole('button', { name: 'Close: The March export is ready.' }).click()",
+    "await expect(page.getByRole('region', { name: 'Messages' })).toHaveCount(0)"
+  ],
+  "example": "const toasts = createToasts()\n\nconst exportMarch = () =>\n  toasts.show({\n    id: 'export-march',\n    title: 'The March export is ready.',\n    tone: 'success',\n  })\n\nfunction App() {\n  return (\n    <>\n      <Button onPress={exportMarch}>\n        Export March\n      </Button>\n      <ToastRegion\n        toasts={toasts}\n        testId=\"app.messages\"\n      />\n    </>\n  )\n}",
+  "notes": [
+    "A message: `toasts.show({ id, title, text, tone, action })`. Only `title` is required. `action` is `{ label, href }` or `{ label, onPress }`. It gives back the id for `toasts.close(id)`; `toasts.closeAll()` closes them all.",
+    "The page that shows the work should say how it ended too. A toast is lost when the page is loaded again.",
+    "Give each piece of work an `id`. Its next message then replaces its last one, so messages do not pile up.",
+    "`toasts.show` does nothing on a server, where one person's message could reach another.",
+    "An action closes its message, then runs. Offer the same action on a page too."
+  ],
+  "principles": [
+    "P17",
+    "P32",
+    "P40"
+  ]
+}
