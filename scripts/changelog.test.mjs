@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { changelogReleases, changelogSection, changesFor, latestRelease } from './changelog.mjs'
+import { changelogReleases, changelogSection, changesFor, latestRelease, leadAlone } from './changelog.mjs'
 
 const CHANGELOG = '# Changelog\n\nIntro.\n\n## Unreleased\n\n- Coming.\n\n## 0.7.0 (2026-12-01)\n\nNew things.\n\n### Added\n\n- A prop.\n\n## 0.6.1 (2026-11-30)\n\nOld fix.\n'
 
@@ -85,6 +85,11 @@ describe('changesFor', () => {
     expect(changesFor(releases, 'TagGroup')).toEqual([{ heading: 'Unreleased', version: 'Unreleased', leads: ['TagGroup: focus after the last tag'] }])
     expect(changesFor(releases, 'RadioGroup')).toEqual([{ heading: '0.9.2 (2026-12-03)', version: '0.9.2', leads: ['RadioGroup and Tag: both changed'] }])
     for (const name of ['Tag', 'TagGroup', 'RadioGroup']) expect(changesFor(releases, name).flatMap((r) => r.leads)).not.toContain('Nothing: a component that does not exist')
+  })
+
+  it('shows a lead alone without the punctuation that led into its text, and keeps the rest', () => {
+    for (const lead of ['Guide:', 'Guide,', 'Guide;', 'Guide: ', 'Guide']) expect(leadAlone(lead)).toBe('Guide')
+    expect(leadAlone('Tag: a link, and a pill.')).toBe('Tag: a link, and a pill.')
   })
 
   it('takes the colon off a lead that ends on one, since the text after it is not shown', () => {

@@ -64,9 +64,8 @@ describe('virtual:brickyard/recent-labels and virtual:brickyard/release-summarie
     expect(summaries['0101-2026-12-18']).toEqual({ components: [], leads: ['Five named colour primitives in the Munero theme'] })
   })
 
-  it('take the colon off a lead, since the text after it is not shown', () => {
-    expect(summaries['0191-2026-12-29']).toEqual({ components: [], leads: ['Contributing guide', 'README'] })
-    for (const s of Object.values(summaries)) for (const lead of s.leads) expect(lead).not.toMatch(/:$/)
+  it('end no lead on the punctuation before its text, which is not shown', () => {
+    for (const s of Object.values(summaries)) for (const lead of s.leads) expect(lead).not.toMatch(/[\s:,;]$/)
   })
 })
 
