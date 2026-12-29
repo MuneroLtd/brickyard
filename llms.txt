@@ -1,6 +1,6 @@
 # Brickyard
 
-> React components built to WCAG 2.2 AAA that tests and AI agents can read: React Aria behaviour, CSS Modules on semantic design tokens. @munero/brickyard 0.19.0: 83 components, each publishing its props, states, test-ID parts, roles and example Playwright steps in a machine-readable index, so an agent can build with, test and drive an app made from them.
+> React components built to WCAG 2.2 AAA that tests and AI agents can read: React Aria behaviour, CSS Modules on semantic design tokens. @munero/brickyard 0.19.1: 83 components, each publishing its props, states, test-ID parts, roles and example Playwright steps in a machine-readable index, so an agent can build with, test and drive an app made from them.
 
 Base URL: https://brickyard.munero.co.uk/
 
@@ -25,7 +25,7 @@ The same file ships in the package as `@munero/brickyard/llms.txt`.
 ## Component index
 
 - [Component list](components.md): every component in one line.
-- [index.json, @munero/brickyard 0.19.0](components/index.json): for tools. Machine-readable component index, for tools; an agent reads agent-docs/<Name>.md in the package instead. Per component its props, states, test-ID parts (with the data-state values each part carries), roles, keyboard interactions (keyboard), WAI-ARIA pattern (apgPattern), status (stable, experimental, or deprecated with a deprecation), the release it was added in (addedIn) and example Playwright steps. The release it describes is its `version`; the same file ships in the package as `@munero/brickyard/index.json`.
+- [index.json, @munero/brickyard 0.19.1](components/index.json): for tools. Machine-readable component index, for tools; an agent reads agent-docs/<Name>.md in the package instead. Per component its props, states, test-ID parts (with the data-state values each part carries), roles, keyboard interactions (keyboard), WAI-ARIA pattern (apgPattern), status (stable, experimental, or deprecated with a deprecation), the release it was added in (addedIn) and example Playwright steps. The release it describes is its `version`; the same file ships in the package as `@munero/brickyard/index.json`.
 - [Component catalogue](catalogue/): every component in every state, light and dark, with copyable usage, Playwright steps and each component's test-ID table.
 - [Catalogue in test mode](catalogue/?test): the catalogue with `?test`: no animation, a fixed clock and seed, as a Playwright run sees it. It draws a component as it comes near the window; add `&filter=Button` for one component.
 

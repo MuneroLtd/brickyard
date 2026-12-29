@@ -2,6 +2,11 @@
 
 Every release names each changed prop, part and `data-state` value (0.x: a minor version may change them).
 
+## 0.19.1 (2026-12-29)
+
+- **Contributing guide:** how to report a fault, ask for a change and send a pull request on GitHub.
+- **README:** links to the issues and the contributing guide.
+
 ## 0.19.0 (2026-12-29)
 
 - **Button: `lineClamp={1}`** holds the label, and the `detail`, to one line each and cuts what does not fit with an
