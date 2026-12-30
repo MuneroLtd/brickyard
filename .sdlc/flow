@@ -4,3 +4,6 @@ mirror: github
 tool: openproject
 tool_project: brickyard
 tool_owner: 8
+public: yes
+public_check: ci.yml / scope
+public_check_files: scripts/check-public.mjs scripts/internal-words.mjs scripts/is-main.mjs vitest.config.ts eslint.config.ts vite.config.ts tsconfig.json tsconfig.build.json tsconfig.audit.json scripts/test-changed.mjs scripts/side-by-side.mjs scripts/check-component-pages.mjs scripts/check-contrast.mjs scripts/check-copy.mjs scripts/check-css-tokens.mjs scripts/check-eslint-plugin.mjs scripts/check-next.mjs scripts/check-package.mjs scripts/check-use-client.mjs scripts/check-visual-audit.mjs scripts/gen-tokens.mjs scripts/gen-agent-docs.mjs scripts/gen-llms-txt.mjs scripts/release.mjs scripts/npmjs.mjs scripts/registry.mjs scripts/pack-modes.mjs scripts/site-build.sh ctl.sh scripts/css-mono.mjs scripts/build-styles.mjs scripts/check-consumer-lock.mjs apps/catalog/tsconfig.json apps/site/tsconfig.json
