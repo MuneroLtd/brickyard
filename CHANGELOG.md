@@ -1,6 +1,15 @@
 # Changelog
 
-Every release names each changed prop, part and `data-state` value (0.x: a minor version may change them).
+Every release names each changed prop, part and `data-state` value. Since 1.0.0 a breaking change to a stable component
+comes only in a major release; an experimental component may change in any release.
+
+## 1.0.0 (2027-01-01)
+
+- **Stable components:** 55 components are stable. A change that breaks their props, parts, `data-state` values or roles
+  now comes only in a major release.
+- **Experimental components:** 28 components are still experimental and may change in any release. A component's status is
+  on its page, in `llms.txt` and in `index.json`.
+- **Upgrading from 0.19.1:** nothing to change. No component, theme or token differs.
 
 ## 0.19.1 (2026-12-29)
 

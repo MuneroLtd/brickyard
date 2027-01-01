@@ -102,8 +102,9 @@ A component's status is in its page's header, `llms.txt` and `index.json`.
 
 ## Releases
 
-Brickyard follows semantic versioning. While the version is 0.x, a minor release may change a prop, a part or a
-`data-state` value, and the changelog says so. The maintainers publish each release and update this site with it.
+Brickyard follows semantic versioning. A change that breaks a stable component's props, parts, `data-state` values or
+roles comes only in a major release. An experimental component may change in any release, and the changelog says so. The
+maintainers publish each release and update this site with it.
 
 ## Record accessibility results
 
