@@ -29,8 +29,16 @@ export const ALWAYS = [
   'src/eslint/noInternalClass.test.ts',
   'apps/site/src/docs/build.test.ts',
 ]
-/** The tests of what the site takes from CHANGELOG.md as it builds: no import leads from that file to them. */
-export const CHANGELOG_READERS = ['apps/site/src/changelog.test.ts', 'apps/site/src/pages/ComponentIndex.test.tsx']
+/** What the site builds its release line, labels, recent changes and release summaries from. */
+const CHANGELOG_INPUTS = ['CHANGELOG.md', 'index.json', 'scripts/changelog.mjs', 'apps/site/changelog-modules.ts']
+/** The tests that hold the site to those files: no import leads from most of them to a test. */
+export const CHANGELOG_READERS = [
+  'apps/site/src/changelog.test.ts',
+  'apps/site/src/pages/Changelog.test.tsx',
+  'apps/site/src/pages/ComponentIndex.test.tsx',
+  'apps/site/src/pages/ComponentPage.test.tsx',
+  'apps/site/src/pages/Landing.test.tsx',
+]
 /** The largest share of the test files one change may run. */
 const MOST = 0.5
 const INDEX = 'src/index.test.tsx'
@@ -63,7 +71,7 @@ export function select({ files, changed, read }) {
         if (user !== undefined && /\.tsx?$/.test(f) && !isTest(f) && !f.includes('.catalogue.') && importsIt.test(read(f))) inFolder(`src/${user}`)
       }
     }
-    if (file === 'CHANGELOG.md') CHANGELOG_READERS.forEach((t) => chosen.add(t))
+    if (CHANGELOG_INPUTS.includes(file)) CHANGELOG_READERS.forEach((t) => chosen.add(t))
     if (file === 'ctl.sh' || file.startsWith('.forgejo/')) chosen.add('scripts/ctl.test.mjs')
     if (/^(?:Dockerfile|\.dockerignore|\.gitattributes|deploy\/.*)$/.test(file)) chosen.add('scripts/staging-image.test.mjs')
   }

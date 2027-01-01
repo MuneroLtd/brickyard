@@ -27,7 +27,7 @@ declare module 'virtual:brickyard/component-changes' {
 }
 
 declare module 'virtual:brickyard/recent-labels' {
-  /** The New and Updated labels over the window: every dated release in the newest minor line. */
+  /** The New and Updated labels over the window: every dated release in the newest minor line that changed a component. */
   const recent: {
     /** The window's minor line: "0.10.x". */
     readonly line: string

@@ -48,7 +48,8 @@ describe('test-changed', () => {
 
   it('a release\'s own files (version, changelog, index) add only the tests of what the site reads from the changelog, and the index test is never run twice', () => {
     expect(chosen('package.json', 'CHANGELOG.md', 'index.json', 'llms.txt', 'src/index.test.tsx')).toEqual(CHANGELOG_READERS)
-    expect(chosen('package.json', 'index.json', 'llms.txt')).toEqual([])
+    for (const file of ['CHANGELOG.md', 'index.json', 'scripts/changelog.mjs', 'apps/site/changelog-modules.ts']) expect(chosen(file), file).toEqual(CHANGELOG_READERS)
+    expect(chosen('package.json', 'llms.txt')).toEqual([])
   })
 
   it('the tests that always run exist', () => {

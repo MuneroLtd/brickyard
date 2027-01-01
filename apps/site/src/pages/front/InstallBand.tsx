@@ -64,7 +64,7 @@ export function InstallBand() {
           </div>
           <p className={styles.news} data-testid="site.whats-new">
             <a href={latest.href}>What changed in version {latest.version}</a>, released <time dateTime={latest.date}>{longDate(latest.date)}</time>. A change that breaks a stable
-            component comes only in a major release.
+            component comes only in a major release; an experimental component may change in any release.
           </p>
         </section>
       </Container>

@@ -5,7 +5,7 @@
 // hidden), since a link named only "Link" would not say where it goes (WCAG 2.4.9). The current component is text, not
 // a link to itself, marked aria-current="page". The number left after filtering is announced politely (StatusLine,
 // WCAG 4.1.3). Shown from 840 px; the page gives a back link below that. A component new or updated in the newest minor
-// line carries that word inside its row, after the name and before the hidden "component", so the link's
+// line that changed any carries that word inside its row, after the name and before the hidden "component", so the link's
 // name starts with the name on screen ("Button New component", WCAG 2.5.3).
 import { type FocusEventHandler, type Ref, useState } from 'react'
 import { SearchField } from '@munero/brickyard/SearchField'
