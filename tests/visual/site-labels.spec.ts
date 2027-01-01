@@ -20,10 +20,10 @@ const require = createRequire(import.meta.url)
 const INDEX = require('../../index.json') as { components: { name: string; addedIn: string }[] }
 const CHANGELOG = fs.readFileSync(path.join(import.meta.dirname, '../../CHANGELOG.md'), 'utf8')
 const RELEASES = changelogReleases(CHANGELOG)
-const WINDOW = recentWindow(RELEASES)
+const WINDOW = recentWindow(RELEASES, INDEX.components)
 const WORD = { new: 'New', updated: 'Updated' } as const
 const EXPECTED = new Map(INDEX.components.flatMap((c) => {
-  const label = recentLabel(RELEASES, c)
+  const label = recentLabel(WINDOW, c)
   return label ? [[c.name, WORD[label]] as const] : []
 }))
 

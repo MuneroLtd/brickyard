@@ -19,6 +19,7 @@ import { ComponentIndex, families } from './ComponentIndex'
 
 const ROOT = path.resolve(import.meta.dirname, '../../../..')
 const RELEASES = changelogReleases(fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'))
+const WINDOW = recentWindow(RELEASES, index.components)
 const WORD = { new: 'New', updated: 'Updated' } as const
 
 function renderIndex() {
@@ -32,7 +33,7 @@ function renderIndex() {
 describe('the component index labels', () => {
   it("carries recentLabel's answer for every component, and only the labelled ones", () => {
     const expected = Object.fromEntries(index.components.flatMap((c) => {
-      const label = recentLabel(RELEASES, c)
+      const label = recentLabel(WINDOW, c)
       return label ? [[c.name, label]] : []
     }))
     expect(recent.labels).toEqual(expected)
@@ -57,10 +58,10 @@ describe('the component index labels', () => {
   it("names the window in the intro and links that line's newest release on the changelog", () => {
     renderIndex()
     const intro = screen.getByTestId('components.recent')
-    expect(intro).toHaveTextContent(`new or updated in ${recentWindow(RELEASES)?.line ?? ''}`)
+    expect(intro).toHaveTextContent(`new or updated in ${WINDOW?.line ?? ''}`)
     const link = within(intro).getByRole('link')
     expect(link).toHaveAttribute('href', recent.href)
-    expect(recent.href).toMatch(new RegExp(`^/changelog/#${(recentWindow(RELEASES)?.releases[0]?.version ?? 'x').replace(/\./g, '')}-`))
+    expect(recent.href).toMatch(new RegExp(`^/changelog/#${(WINDOW?.releases[0]?.version ?? 'x').replace(/\./g, '')}-`))
   })
 
   it('has no axe violations', async () => {

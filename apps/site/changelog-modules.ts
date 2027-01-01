@@ -73,12 +73,13 @@ function readEntries(root: string): readonly LabelEntry[] {
 /** The labels on /components/ and the side list; the build fails when the changelog names no dated release. */
 export function readRecentLabels(root: string): { readonly line: string; readonly version: string; readonly href: string; readonly labels: Record<string, RecentLabel> } {
   const releases = readReleases(root)
-  const window = recentWindow(releases)
+  const entries = readEntries(root)
+  const window = recentWindow(releases, entries)
   const newest = window?.releases[0]
   if (!window || !newest) throw new Error('CHANGELOG.md names no release as "## <version> (<YYYY-MM-DD>)": the component index has no New or Updated window')
   const labels: Record<string, RecentLabel> = {}
-  for (const entry of readEntries(root)) {
-    const label = recentLabel(releases, entry)
+  for (const entry of entries) {
+    const label = recentLabel(window, entry)
     if (label) labels[entry.name] = label
   }
   return { line: window.line, version: newest.version, href: `/changelog/#${idOf(releaseIds(root), newest.heading)}`, labels }

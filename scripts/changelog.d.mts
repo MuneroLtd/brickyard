@@ -50,7 +50,7 @@ export interface LabelEntry {
   readonly addedIn: string
 }
 
-/** The releases the labels look at: every dated release in the newest released minor line, newest first. */
+/** The releases the labels look at: every dated release in the newest released minor line that touched a component, newest first. */
 export interface RecentWindow {
   /** "0.10.x" */
   readonly line: string
@@ -60,8 +60,8 @@ export interface RecentWindow {
 /** The releases whose heading is dated, newest first: Unreleased and undated headings left out. */
 export function datedReleases(releases: readonly ChangelogRelease[]): ChangelogRelease[]
 
-export function recentWindow(releases: readonly ChangelogRelease[]): RecentWindow | null
+export function recentWindow(releases: readonly ChangelogRelease[], entries: readonly LabelEntry[]): RecentWindow | null
 
-export function recentLabel(releases: readonly ChangelogRelease[], entry: LabelEntry): RecentLabel | null
+export function recentLabel(window: RecentWindow | null, entry: LabelEntry): RecentLabel | null
 
 export function releaseLabels(releases: readonly ChangelogRelease[], version: string, entries: readonly LabelEntry[]): { readonly name: string; readonly label: RecentLabel }[]

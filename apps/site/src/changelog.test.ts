@@ -114,13 +114,22 @@ const ENTRIES = [
   { name: 'RadioGroup', addedIn: '0.1.0' },
   { name: 'Tag', addedIn: '0.1.0' },
 ]
-const label = (name: string) => recentLabel(FIXTURE, ENTRIES.find((e) => e.name === name) ?? { name, addedIn: '' })
+const label = (name: string) => recentLabel(recentWindow(FIXTURE, ENTRIES), ENTRIES.find((e) => e.name === name) ?? { name, addedIn: '' })
 
 describe('recentLabel', () => {
   it('looks at every dated release in the newest minor line, Unreleased and older lines left out', () => {
-    expect(recentWindow(FIXTURE)).toEqual({ line: '0.2.x', releases: FIXTURE.filter((r) => r.version === '0.2.1' || r.version === '0.2.0') })
-    expect(recentWindow(changelogReleases('# Changelog\n\n## Unreleased\n\n- **Alpha** x\n'))).toBeNull()
-    expect(recentLabel(changelogReleases('# Changelog\n\n## Unreleased\n\n- **Alpha** x\n'), { name: 'Alpha', addedIn: '0.2.0' })).toBeNull()
+    expect(recentWindow(FIXTURE, ENTRIES)).toEqual({ line: '0.2.x', releases: FIXTURE.filter((r) => r.version === '0.2.1' || r.version === '0.2.0') })
+    expect(recentWindow(changelogReleases('# Changelog\n\n## Unreleased\n\n- **Alpha** x\n'), ENTRIES)).toBeNull()
+    expect(recentLabel(null, { name: 'Alpha', addedIn: '0.2.0' })).toBeNull()
+  })
+
+  it('passes over a newer line that touched no component, and keeps the newest line when none touched any', () => {
+    const release = (version: string, lead: string) => `## ${version} (2026-03-01)\n\n- **${lead}:** x.\n\n`
+    const quiet = changelogReleases(`# Changelog\n\n${release('1.0.0', 'Stable components')}${release('0.2.1', 'Alpha')}${release('0.1.0', 'Bravo')}`)
+    const window = recentWindow(quiet, ENTRIES)
+    expect(window?.line).toBe('0.2.x')
+    expect(recentLabel(window, { name: 'Alpha', addedIn: '0.1.0' })).toBe('updated')
+    expect(recentWindow(changelogReleases(`# Changelog\n\n${release('1.0.0', 'Licence')}${release('0.3.1', 'Docs')}`), ENTRIES)?.line).toBe('1.0.x')
   })
 
   it('is New when added in the window, even with a bullet there too: New wins over Updated', () => {

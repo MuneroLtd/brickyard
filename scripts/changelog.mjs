@@ -90,15 +90,16 @@ export function datedReleases(releases) {
 const minorLine = (version) => version.split('.').slice(0, 2).join('.');
 
 /**
- * The window the New and Updated labels look at: every dated release in the newest released minor line, newest first
- * ("Unreleased" and undated headings left out). Its line ("0.10.x") and its releases; null when no release is dated.
+ * The window the New and Updated labels look at: every dated release in the newest released minor line that touched one
+ * of these components, newest first ("Unreleased" and undated headings left out). A line that touched none (1.0.0 changed
+ * no component) is passed over, or the component index would promise labels and show none. Its line ("0.10.x") and its
+ * releases; the newest line when none touched any; null when no release is dated.
  */
-export function recentWindow(releases) {
+export function recentWindow(releases, entries) {
   const dated = datedReleases(releases);
-  const newest = dated[0];
-  if (!newest) return null;
-  const line = minorLine(newest.version);
-  return { line: `${line}.x`, releases: dated.filter((r) => minorLine(r.version) === line) };
+  const windows = [...new Set(dated.map((r) => minorLine(r.version)))]
+    .map((line) => ({ line: `${line}.x`, releases: dated.filter((r) => minorLine(r.version) === line) }));
+  return windows.find((w) => entries.some((e) => labelOver(w.releases, e) !== null)) ?? windows[0] ?? null;
 }
 
 /** New when the entry was added in one of these releases, else Updated when one has a bullet led by its name, else null. */
@@ -111,8 +112,7 @@ function labelOver(releases, entry) {
  * A component's label on the component index and the side list: 'new' when its index.json addedIn is a release in the
  * recent window, else 'updated' when a release there has a bullet led by its name (the changesFor rule), else null.
  */
-export function recentLabel(releases, entry) {
-  const window = recentWindow(releases);
+export function recentLabel(window, entry) {
   return window ? labelOver(window.releases, entry) : null;
 }
 

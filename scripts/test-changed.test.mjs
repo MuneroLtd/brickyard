@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ALWAYS, lastPublished, select } from './test-changed.mjs'
+import { ALWAYS, CHANGELOG_READERS, lastPublished, select } from './test-changed.mjs'
 
 const FILES = {
   'src/Button/Button.tsx': "import { tid } from '../internal/testid'",
@@ -18,7 +18,7 @@ const FILES = {
   'scripts/ctl.test.mjs': '',
   'scripts/npmjs.mjs': '',
   'scripts/npmjs.test.mjs': '',
-  ...Object.fromEntries(ALWAYS.map((file) => [file, ''])),
+  ...Object.fromEntries([...ALWAYS, ...CHANGELOG_READERS].map((file) => [file, ''])),
 }
 const chosen = (...changed) => select({ files: Object.keys(FILES), changed, read: (file) => FILES[file] }).filter((t) => !ALWAYS.includes(t))
 
@@ -46,11 +46,12 @@ describe('test-changed', () => {
     expect(chosen('.forgejo/workflows/ci.yml')).toEqual(['scripts/ctl.test.mjs'])
   })
 
-  it('a release\'s own files (version, changelog, index) add nothing, and the index test is never run twice', () => {
-    expect(chosen('package.json', 'CHANGELOG.md', 'index.json', 'llms.txt', 'src/index.test.tsx')).toEqual([])
+  it('a release\'s own files (version, changelog, index) add only the tests of what the site reads from the changelog, and the index test is never run twice', () => {
+    expect(chosen('package.json', 'CHANGELOG.md', 'index.json', 'llms.txt', 'src/index.test.tsx')).toEqual(CHANGELOG_READERS)
+    expect(chosen('package.json', 'index.json', 'llms.txt')).toEqual([])
   })
 
   it('the tests that always run exist', () => {
-    for (const file of ALWAYS) expect(fs.existsSync(path.resolve(import.meta.dirname, '..', file)), file).toBe(true)
+    for (const file of [...ALWAYS, ...CHANGELOG_READERS]) expect(fs.existsSync(path.resolve(import.meta.dirname, '..', file)), file).toBe(true)
   })
 })

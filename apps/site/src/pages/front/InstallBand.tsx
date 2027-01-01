@@ -63,8 +63,8 @@ export function InstallBand() {
             <CopyBox text={AGENT_FILE} what="the address of llms.txt" testId="site.agent" />
           </div>
           <p className={styles.news} data-testid="site.whats-new">
-            <a href={latest.href}>What changed in version {latest.version}</a>, released <time dateTime={latest.date}>{longDate(latest.date)}</time>. Before 1.0, a minor release may change a component's
-            props.
+            <a href={latest.href}>What changed in version {latest.version}</a>, released <time dateTime={latest.date}>{longDate(latest.date)}</time>. A change that breaks a stable
+            component comes only in a major release.
           </p>
         </section>
       </Container>
