@@ -19,8 +19,9 @@
 //       docs.npmjs.com/trusted-publishers). <folder> must hold one file, the tarball, with that integrity. It is unpacked
 //       into a new folder, which must hold package/ alone with the tag's own package.json in it, byte for byte, and npm is
 //       given that folder, never the tarball: npm drops the first part of every path in a tarball, so a second
-//       package.json under another folder would be the one it reads. So what was packed can neither name another package
-//       nor add a dependency or a script. Then it publishes with --access public under the dist-tag distTagFor gives
+//       package.json under another folder would be the one it reads. An npm-shrinkwrap.json or a binding.gyp beside it is
+//       refused too: one sets dependencies, the other an install script. So what was packed can neither name another
+//       package nor add a dependency or a script. Then it publishes with --access public under the dist-tag distTagFor gives
 //       against npmjs.com's latest, and runs no package script. No token is read or passed, and every npm token variable is
 //       stripped from npm's environment: npm exchanges the run's OIDC token for a one-publish credential. Provenance is
 //       left to npm: it attests a trusted publish on its own from a public repository, and "Provenance generation is not
@@ -164,7 +165,7 @@ function publish(deps, args) {
   const distTags = npmjsView(deps, [deps.pkg.name, 'dist-tags'], `${deps.pkg.name} dist-tags`);
   const distTag = distTagFor(version, distTags?.latest);
   run(deps, ['publish', unpacked.folder, '--ignore-scripts', '--registry', NPMJS, '--access', 'public', '--tag', distTag]);
-  deps.log(['status: published', `package: ${spec}`, `registry: ${NPMJS}`, `commit: ${head}`, `integrity: ${integrity}`, `dist-tag: ${distTag}`].join('\n'));
+  deps.log(['status: published', `package: ${spec}`, `registry: ${NPMJS}`, `commit: ${head}`, `integrity of the packed tarball: ${integrity}`, `dist-tag: ${distTag}`].join('\n'));
 }
 
 /** The whole script: returns the exit code. Every collaborator comes from deps, so the tests run it on stubs. */
@@ -182,9 +183,12 @@ export async function runNpmjs(argv, deps) {
   }
 }
 
+/** Files npm acts on at install without package.json naming them: pinned dependencies, and a native build. */
+const INSTALL_FILES = ['npm-shrinkwrap.json', 'binding.gyp'];
+
 /**
  * What a folder holds and, of its first file, the integrity npm gives it. unpack() unpacks that file into a new folder and
- * gives the package's folder there with its package.json, and refuses a tarball that holds anything beside package/.
+ * gives the package's folder there with its package.json, and refuses a tarball that holds anything beside package/ or one of INSTALL_FILES.
  */
 export function readTarball(dir) {
   const names = readdirSync(dir);
@@ -202,6 +206,8 @@ export function readTarball(dir) {
       const manifest = join(folder, 'package.json');
       // Neither may be a link, which could lead npm to another file than the one compared.
       if (!lstatSync(folder).isDirectory() || !lstatSync(manifest, { throwIfNoEntry: false })?.isFile()) refuse(`${path} holds no package/package.json`);
+      const added = readdirSync(folder).filter((name) => INSTALL_FILES.includes(name.toLowerCase()));
+      if (added.length) refuse(`${path} holds ${added.join(', ')}, which changes what an install does`);
       return { folder, manifest: readFileSync(manifest, 'utf8') };
     },
   };

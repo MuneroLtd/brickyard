@@ -259,6 +259,11 @@ describe('readTarball', () => {
     expect(() => t.unpack()).toThrow(/must hold package\/ alone; it holds package, zz/)
   })
 
+  it.each(['npm-shrinkwrap.json', 'binding.gyp'])('refuses %s beside the package.json', (file) => {
+    const t = tarball(file, [['package/package.json', MANIFEST], [`package/${file}`, '{}']])
+    expect(() => t.unpack()).toThrow(`holds ${file}, which changes what an install does`)
+  })
+
   it('refuses a package.json that is a link or is missing', () => {
     const link = tarball('link', [['package/other.json', MANIFEST], ['package/package.json', { link: 'other.json' }]])
     const none = tarball('none', [['package/index.js', '']])
