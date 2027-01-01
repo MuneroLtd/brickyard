@@ -50,7 +50,7 @@ let tmp, bin, site, server, url, calls
 // sed reads its version.
 const fakeNpm = `#!/bin/bash
 echo "npm $*" >> "$CALLS"
-echo "$TEST_SINCE|$TEST_FILES|$FORGE_TOKEN$GITHUB_TOKEN" > "$CALLS.env"
+echo "$TEST_SINCE|$TEST_FILES|$FORGE_TOKEN$GITHUB_TOKEN$TEST_DEPTH" > "$CALLS.env"
 v=$(sed -n 's/.*"version":"\\([^"]*\\)".*/\\1/p' package.json)
 [ "$*" != "$NPM_FAIL" ] || exit 7
 case "$*" in
@@ -147,7 +147,9 @@ afterEach(() => {
 // given. input, when given, is written to the script's stdin and closed, so a command that forwards its stdin shows it.
 const spawnCtl = (script, args, env, cwd, input) =>
   new Promise((resolve) => {
-    const all = { ...process.env, PATH: `${bin}:${process.env.PATH}`, CALLS: calls, ...env }
+    // A release runs this file with its own choice of tests in the environment, which ctl.sh reads too.
+    const own = Object.fromEntries(['TEST_DEPTH', 'TEST_LIST', 'TEST_SINCE', 'TEST_FILES', 'FORGE_TOKEN', 'GITHUB_TOKEN'].map((k) => [k, undefined]))
+    const all = { ...process.env, ...own, PATH: `${bin}:${process.env.PATH}`, CALLS: calls, ...env }
     for (const k of Object.keys(all)) if (all[k] === undefined) delete all[k]
     const p = spawn('bash', [script, ...args], { cwd, env: all })
     if (input !== undefined) p.stdin.end(input)

@@ -313,17 +313,17 @@ cmd_release() {
 }
 
 cmd_test() {
-  [ $# = 0 ] || die "usage: ./ctl.sh test (it takes no arguments: the release runs the tests of what changed since the tag before it)"
+  [ $# = 0 ] || die "usage: ./ctl.sh test (it takes no arguments: a release runs the tests of what changed since the last release whose run ended green)"
   if [ "${TEST_DEPTH:-}" = release ]; then
     local answer
     answer="$(python3 -I ci/test-scope.py release)" || die "ci/test-scope.py did not say what this release tests (its message is above)"
     TEST_SINCE="$(sed -n 's/^since=//p' <<<"$answer")"
     TEST_FILES="$(sed -n 's/^tests=//p' <<<"$answer")"
-    [ -n "$TEST_SINCE" ] || die "ci/test-scope.py named no commit to compare with, and a release here never runs every test"
+    [ -n "$TEST_SINCE" ] || die "ci/test-scope.py named no commit to compare with. A Test-All: line in the tag's message does that, and this repository has no run of every test: take the line out"
     export TEST_SINCE TEST_FILES
   fi
-  # Only the question above needs the forge login: no dependency's code runs with it.
-  unset FORGE_TOKEN GITHUB_TOKEN
+  # Only the question above needs the forge login and the depth, so npm and the tests inherit neither.
+  unset FORGE_TOKEN GITHUB_TOKEN TEST_DEPTH
   if [ "${TEST_LIST:-}" = 1 ]; then
     node scripts/test-changed.mjs --list
     return

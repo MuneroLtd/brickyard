@@ -81,6 +81,13 @@ export function select({ files, changed, read, also = [] }) {
   return [...chosen].filter((t) => known.has(t)).sort()
 }
 
+/** The files of `also` that `chosen` leaves out: browser tests, and names that are no test here. */
+export function leftOut(also, chosen) {
+  const left = also.filter((file) => !chosen.includes(file) && file !== INDEX)
+  const isBrowser = (file) => /^tests\/visual\/.+\.spec\.ts$/.test(file)
+  return { browser: left.filter(isBrowser), unknown: left.filter((file) => !isBrowser(file)) }
+}
+
 /** The newest tag whose version is published. `tags` is newest first. */
 export const lastPublished = (tags, versions) => tags.find((tag) => versions.includes(tag.slice(1)))
 
@@ -105,8 +112,12 @@ function main(args) {
   const chosen = select({ files, changed, read: (file) => fs.readFileSync(file, 'utf8'), also })
   const all = files.filter(isTest).length
   console.log(`${list ? 'test: would run the tests of' : 'test-changed:'} ${changed.length} files changed since ${base}; ${chosen.length} of ${all} test files:\n  ${chosen.join('\n  ')}`)
-  const left = also.filter((file) => !chosen.includes(file) && file !== INDEX)
-  if (left.length > 0) console.log(`test-changed: named and not run here (a browser test is started by hand): ${left.join(' ')}`)
+  const { browser, unknown } = leftOut(also, chosen)
+  if (browser.length > 0) console.log(`test-changed: browser tests named and not run here, they are started by hand: ${browser.join(' ')}`)
+  if (unknown.length > 0) {
+    console.error(`test-changed: refused: TEST_FILES names what is no test file here: ${unknown.join(' ')}`)
+    return 1
+  }
   if (chosen.length > all * MOST) {
     console.error('test-changed: refused: that is nearly the whole suite. Name a nearer commit: node scripts/test-changed.mjs <commit>')
     return 1

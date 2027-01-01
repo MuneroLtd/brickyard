@@ -348,7 +348,7 @@ describe('markdown twins, sitemap.xml and robots.txt', () => {
   it('refuses a README link to a file the site does not publish, naming the file and the link', async () => {
     const { siteFiles } = await gen()
     const dir = fixture((file, text) => (file === 'src/Tag/README.md' ? `${text}\nSee [the notes](../../notes/secret.md).\n` : text))
-    expect(() => siteFiles(dir)).toThrow(/src\/Tag\/README\.md: the link \.\.\/\.\.\/plan\/secret\.md goes to plan\/secret\.md/)
+    expect(() => siteFiles(dir)).toThrow(/src\/Tag\/README\.md: the link \.\.\/\.\.\/notes\/secret\.md goes to notes\/secret\.md/)
   })
 
   it('writes sitemap.xml with every route as an absolute URL, and robots.txt that blocks nothing and names the sitemap', async () => {

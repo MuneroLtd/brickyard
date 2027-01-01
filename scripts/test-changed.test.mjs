@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ALWAYS, CHANGELOG_READERS, lastPublished, select } from './test-changed.mjs'
+import { ALWAYS, CHANGELOG_READERS, lastPublished, leftOut, select } from './test-changed.mjs'
 
 const FILES = {
   'src/Button/Button.tsx': "import { tid } from '../internal/testid'",
@@ -55,6 +55,11 @@ describe('test-changed', () => {
   it('runs the test files it is handed beside its own, and leaves out a name that is no test here', () => {
     const got = select({ files: Object.keys(FILES), changed: [], read: () => '', also: ['src/Card/Card.test.tsx', 'src/index.test.tsx', 'tests/visual/site.spec.ts'] })
     expect(got.filter((t) => !ALWAYS.includes(t))).toEqual(['src/Card/Card.test.tsx'])
+  })
+
+  it('tells a browser test it leaves out from a name that is no test here', () => {
+    const also = ['src/Card/Card.test.tsx', 'src/index.test.tsx', 'tests/visual/site.spec.ts', 'docs/gone.test.js']
+    expect(leftOut(also, ['src/Card/Card.test.tsx'])).toEqual({ browser: ['tests/visual/site.spec.ts'], unknown: ['docs/gone.test.js'] })
   })
 
   it('ci/test-scope.conf names the same tests in its short list', () => {
