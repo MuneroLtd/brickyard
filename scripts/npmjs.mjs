@@ -16,10 +16,12 @@
 //       answer refuses. In a GitHub job it sets the outputs packed (yes or no) and integrity (the tarball's sha512).
 //   node scripts/npmjs.mjs publish <X.Y.Z> <folder> <integrity>
 //       The same refusals, and npm older than 11.5.1 or Node older than 22.14.0 (the minimum for trusted publishing,
-//       docs.npmjs.com/trusted-publishers). <folder> must hold one file, the tarball, with that integrity and with the
-//       tag's own package.json in it, byte for byte: what was packed can neither name another package nor add a dependency
-//       or a script. Then it publishes the tarball with --access public under the dist-tag distTagFor gives against
-//       npmjs.com's latest, and runs no package script. No token is read or passed, and every npm token variable is
+//       docs.npmjs.com/trusted-publishers). <folder> must hold one file, the tarball, with that integrity. It is unpacked
+//       into a new folder, which must hold package/ alone with the tag's own package.json in it, byte for byte, and npm is
+//       given that folder, never the tarball: npm drops the first part of every path in a tarball, so a second
+//       package.json under another folder would be the one it reads. So what was packed can neither name another package
+//       nor add a dependency or a script. Then it publishes with --access public under the dist-tag distTagFor gives
+//       against npmjs.com's latest, and runs no package script. No token is read or passed, and every npm token variable is
 //       stripped from npm's environment: npm exchanges the run's OIDC token for a one-publish credential. Provenance is
 //       left to npm: it attests a trusted publish on its own from a public repository, and "Provenance generation is not
 //       supported for private repositories" (docs.npmjs.com/trusted-publishers), so --provenance is not passed.
@@ -28,7 +30,8 @@
 // them. It can no longer ask npm for a publish of its own.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { appendFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './is-main.mjs';
@@ -154,12 +157,13 @@ function publish(deps, args) {
   if (tarball.names.length !== 1 || !tarball.names[0].endsWith('.tgz')) refuse(`${folder} must hold one file, the tarball; it holds ${tarball.names.join(', ') || 'nothing'}`);
   const found = tarball.integrity();
   if (found !== integrity) refuse(`${tarball.names[0]} is not the tarball that was packed: its integrity is ${found}, not ${integrity}`);
-  if (tarball.manifest() !== deps.manifest) refuse(`${tarball.names[0]} does not hold the package.json of v${version}`);
+  const unpacked = tarball.unpack();
+  if (unpacked.manifest !== deps.manifest) refuse(`${tarball.names[0]} does not hold the package.json of v${version}`);
 
   if (alreadyPublished(deps, spec)) return;
   const distTags = npmjsView(deps, [deps.pkg.name, 'dist-tags'], `${deps.pkg.name} dist-tags`);
   const distTag = distTagFor(version, distTags?.latest);
-  run(deps, ['publish', tarball.path, '--ignore-scripts', '--registry', NPMJS, '--access', 'public', '--tag', distTag]);
+  run(deps, ['publish', unpacked.folder, '--ignore-scripts', '--registry', NPMJS, '--access', 'public', '--tag', distTag]);
   deps.log(['status: published', `package: ${spec}`, `registry: ${NPMJS}`, `commit: ${head}`, `integrity: ${integrity}`, `dist-tag: ${distTag}`].join('\n'));
 }
 
@@ -178,18 +182,27 @@ export async function runNpmjs(argv, deps) {
   }
 }
 
-/** What a folder holds, and of its first file the path, the integrity npm gives it and the package.json in it. */
+/**
+ * What a folder holds and, of its first file, the integrity npm gives it. unpack() unpacks that file into a new folder and
+ * gives the package's folder there with its package.json, and refuses a tarball that holds anything beside package/.
+ */
 export function readTarball(dir) {
   const names = readdirSync(dir);
   const path = join(dir, names[0] ?? '');
   return {
     names,
-    path,
     integrity: () => `sha512-${createHash('sha512').update(readFileSync(path)).digest('base64')}`,
-    manifest: () => {
-      const r = spawnSync('tar', ['-xzOf', path, 'package/package.json'], { encoding: 'utf8' });
-      if (r.status !== 0) refuse(`${path} holds no package/package.json (tar exit ${r.status})`);
-      return r.stdout;
+    unpack: () => {
+      const out = mkdtempSync(join(tmpdir(), 'brickyard-npmjs-'));
+      const r = spawnSync('tar', ['-xzpf', path, '-C', out], { encoding: 'utf8' });
+      if (r.status !== 0) refuse(`${path} could not be unpacked (tar exit ${r.status}): ${r.stderr}`);
+      const top = readdirSync(out);
+      if (top.length !== 1 || top[0] !== 'package') refuse(`${path} must hold package/ alone; it holds ${top.join(', ') || 'nothing'}`);
+      const folder = join(out, 'package');
+      const manifest = join(folder, 'package.json');
+      // Neither may be a link, which could lead npm to another file than the one compared.
+      if (!lstatSync(folder).isDirectory() || !lstatSync(manifest, { throwIfNoEntry: false })?.isFile()) refuse(`${path} holds no package/package.json`);
+      return { folder, manifest: readFileSync(manifest, 'utf8') };
     },
   };
 }

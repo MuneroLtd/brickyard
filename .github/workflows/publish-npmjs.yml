@@ -16,8 +16,8 @@
 #            package.json, answers a version npmjs.com already holds as a green no-op (so a re-run publishes nothing), runs
 #            check:release and consumer:check and packs once. It hands on the tarball and its integrity.
 #   publish  holds the right to publish (id-token: write) and installs nothing: no npm ci, and only this repository's own
-#            script on Node's built-in modules. npmjs.mjs publish refuses a tarball with another integrity or another
-#            package.json than the tag's, then publishes it with --access public.
+#            script on Node's built-in modules. npmjs.mjs publish refuses a tarball with another integrity, unpacks
+#            it, refuses another package.json than the tag's, then publishes the unpacked folder with --access public.
 # Node 24.22.2 brings npm 11.19.1; trusted publishing "requires npm CLI version 11.5.1 or later and Node version 22.14.0 or
 # higher" (docs.npmjs.com/trusted-publishers).
 #

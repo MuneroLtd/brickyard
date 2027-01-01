@@ -52,7 +52,7 @@ function world({ head = COMMIT, tagged = COMMIT, onMain = 0, dirty = '', npmVers
     emptyFolder: (folder) => folder,
     tarball: (folder) => {
       const t = { names: [PACK.filename], integrity: INTEGRITY, manifest: MANIFEST, ...tarball }
-      return { names: t.names, path: `${folder}/${t.names[0]}`, integrity: () => t.integrity, manifest: () => t.manifest }
+      return { names: t.names, integrity: () => t.integrity, unpack: () => ({ folder: `${folder}-unpacked/package`, manifest: t.manifest }) }
     },
     outputs: {},
     output: (name, value) => (deps.outputs[name] = value),
@@ -111,14 +111,14 @@ describe('npmjs.mjs pack (the job that runs the dependencies)', () => {
 })
 
 describe('npmjs.mjs publish (the job that may publish)', () => {
-  it('publishes the tarball it is given to npmjs.com with --access public, running no script and no check, with no token', async () => {
+  it('publishes the unpacked tarball to npmjs.com with --access public, running no script and no check, with no token', async () => {
     const w = world()
     expect(await w.run(PUBLISHING)).toBe(0)
     expect(npmCalls(w.calls)).toEqual([
       '--version',
       `view @munero/brickyard@0.12.0 --json --registry ${NPMJS}`,
       `view @munero/brickyard dist-tags --json --registry ${NPMJS}`,
-      `publish /tmp/pack/munero-brickyard-0.12.0.tgz --ignore-scripts --registry ${NPMJS} --access public --tag latest`,
+      `publish /tmp/pack-unpacked/package --ignore-scripts --registry ${NPMJS} --access public --tag latest`,
     ])
     expect(w.deps.out.join('\n')).toMatch(/^status: published$/m)
     // Trusted publishing: no --provenance (npm attests on its own where the repository allows it) and no token flag.
@@ -214,21 +214,55 @@ describe('npmjs.mjs, both commands', () => {
 
 describe('readTarball', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'npmjs-test-'))
-  afterAll(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const made = [dir]
+  afterAll(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })))
 
-  it("reads what npm packed: the same integrity as npm's own, and the package.json as it is in the folder", () => {
+  /** A folder with one tarball in it, made by tar from files (or links) in the order given. */
+  const tarball = (name, entries) => {
+    const source = path.join(dir, name)
+    const out = path.join(dir, `${name}-out`)
+    fs.mkdirSync(out)
+    for (const [file, content] of entries) {
+      fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true })
+      if (typeof content === 'string') fs.writeFileSync(path.join(source, file), content)
+      else fs.symlinkSync(content.link, path.join(source, file))
+    }
+    const r = spawnSync('tar', ['-czf', path.join(out, 'x.tgz'), '-C', source, ...entries.map(([file]) => file)], { encoding: 'utf8' })
+    expect(r.status, r.stderr).toBe(0)
+    return readTarball(out)
+  }
+
+  it("reads what npm packed: npm's own integrity, and a folder npm packs into the same tarball again", () => {
     const source = path.join(dir, 'source')
     const out = path.join(dir, 'out')
     fs.mkdirSync(source)
     fs.mkdirSync(out)
     fs.writeFileSync(path.join(source, 'package.json'), MANIFEST)
-    const r = spawnSync('npm', ['pack', '--json', '--pack-destination', out], { cwd: source, encoding: 'utf8' })
-    expect(r.status, r.stderr).toBe(0)
-    const [packed] = JSON.parse(r.stdout)
+    fs.writeFileSync(path.join(source, 'index.js'), 'export {}\n')
+    const pack = (args) => {
+      const r = spawnSync('npm', ['pack', '--json', ...args], { cwd: dir, encoding: 'utf8' })
+      expect(r.status, r.stderr).toBe(0)
+      return JSON.parse(r.stdout)[0]
+    }
+    const packed = pack(['--pack-destination', out, source])
     const t = readTarball(out)
     expect(t.names).toEqual([packed.filename])
     expect(t.integrity()).toBe(packed.integrity)
-    expect(t.manifest()).toBe(MANIFEST)
+    const unpacked = t.unpack()
+    made.push(path.dirname(unpacked.folder))
+    expect(unpacked.manifest).toBe(MANIFEST)
+    expect(pack(['--dry-run', unpacked.folder]).integrity).toBe(packed.integrity)
+  })
+
+  it('refuses a second package.json under another folder, which npm would read in place of the first', () => {
+    const t = tarball('second', [['package/package.json', MANIFEST], ['zz/package.json', MANIFEST.replace(PKG.name, 'another')]])
+    expect(() => t.unpack()).toThrow(/must hold package\/ alone; it holds package, zz/)
+  })
+
+  it('refuses a package.json that is a link or is missing', () => {
+    const link = tarball('link', [['package/other.json', MANIFEST], ['package/package.json', { link: 'other.json' }]])
+    const none = tarball('none', [['package/index.js', '']])
+    for (const t of [link, none]) expect(() => t.unpack()).toThrow(/holds no package\/package\.json/)
   })
 })
 
