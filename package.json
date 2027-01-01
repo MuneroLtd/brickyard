@@ -1,6 +1,6 @@
 {
   "name": "@munero/brickyard",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "React components built to WCAG 2.2 AAA that tests and AI agents can read: React Aria behaviour, CSS Modules on semantic design tokens.",
   "repository": {
     "type": "git",

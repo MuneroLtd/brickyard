@@ -3,6 +3,13 @@
 Every release names each changed prop, part and `data-state` value. Since 1.0.0 a breaking change to a stable component
 comes only in a major release; an experimental component may change in any release.
 
+## 1.0.1 (2027-01-02)
+
+- **How a release is published:** the code of the library's dependencies no longer runs where it could reach the right to
+  publish to npm. One job builds and packs; another checks the packed file, installs nothing and publishes it.
+- **Components page:** it names the current release, and says what the New and Updated labels mean.
+- **Upgrading from 1.0.0:** nothing to change. No component, theme or token differs.
+
 ## 1.0.0 (2027-01-01)
 
 - **Stable components:** 55 components are stable. A change that breaks their props, parts, `data-state` values or roles
