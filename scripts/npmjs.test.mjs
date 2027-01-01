@@ -1,25 +1,33 @@
 // The npmjs.com publish (scripts/npmjs.mjs), on a stubbed git and npm. At the tag on the GitHub mirror it refuses a
 // version or checkout that disagrees before anything runs, answers a version npmjs.com already holds as a green no-op,
-// gates itself with npm run check and npm run consumer:check, and publishes the packed tarball with --access public under
-// trusted publishing: no npm token anywhere, and every token variable stripped from npm's environment.
-import { describe, expect, it } from 'vitest'
-import { NPMJS, atLeast, npmEnv, runNpmjs } from './npmjs.mjs'
+// gates itself with npm run check:release and npm run consumer:check when it packs, and publishes only the tarball that
+// was packed, with --access public under trusted publishing: no npm token anywhere, and every token variable stripped from
+// npm's environment.
+import { spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { afterAll, describe, expect, it } from 'vitest'
+import { NPMJS, atLeast, npmEnv, readTarball, runNpmjs } from './npmjs.mjs'
 
 const COMMIT = 'a'.repeat(40)
 const PKG = { name: '@munero/brickyard', version: '0.12.0' }
 const E404 = { status: 1, stdout: JSON.stringify({ error: { code: 'E404', summary: 'Not Found' } }) }
-const PACK = { filename: 'munero-brickyard-0.12.0.tgz', name: '@munero/brickyard', version: '0.12.0', shasum: 'c'.repeat(40), integrity: 'sha512-zz', entryCount: 1041 }
+const MANIFEST = `${JSON.stringify(PKG)}\n`
+const INTEGRITY = `sha512-${'z'.repeat(86)}==`
+const PACK = { filename: 'munero-brickyard-0.12.0.tgz', name: '@munero/brickyard', version: '0.12.0', shasum: 'c'.repeat(40), integrity: INTEGRITY, entryCount: 1041 }
 
 /**
  * A world: git answers from a few facts (HEAD, the tag's commit, whether it is on main, the tree's status); npm answers
  * view from `view` and `distTags` (an object is found, { status, stdout } a raw answer such as E404), `run <script>` from
  * `fail` (the script that exits 1), and records every call.
  */
-function world({ head = COMMIT, tagged = COMMIT, onMain = 0, dirty = '', npmVersion = '11.19.1', nodeVersion = '24.22.2', view = E404, distTags = { latest: '0.11.1' }, pack = PACK, fail = null, pkg = PKG } = {}) {
+function world({ head = COMMIT, tagged = COMMIT, onMain = 0, dirty = '', npmVersion = '11.19.1', nodeVersion = '24.22.2', view = E404, distTags = { latest: '0.11.1' }, pack = PACK, fail = null, pkg = PKG, tarball = {} } = {}) {
   const calls = []
   const answer = (v) => (v && 'status' in v ? v : { status: 0, stdout: JSON.stringify(v) })
   const deps = {
     pkg,
+    manifest: MANIFEST,
     nodeVersion,
     git: (args) => {
       calls.push(['git', ...args])
@@ -41,7 +49,13 @@ function world({ head = COMMIT, tagged = COMMIT, onMain = 0, dirty = '', npmVers
       throw new Error(`unexpected npm ${args.join(' ')}`)
     },
     setPackModes: () => calls.push(['modes']),
-    packDir: () => '/tmp/pack',
+    emptyFolder: (folder) => folder,
+    tarball: (folder) => {
+      const t = { names: [PACK.filename], integrity: INTEGRITY, manifest: MANIFEST, ...tarball }
+      return { names: t.names, path: `${folder}/${t.names[0]}`, integrity: () => t.integrity, manifest: () => t.manifest }
+    },
+    outputs: {},
+    output: (name, value) => (deps.outputs[name] = value),
     out: [],
     err: [],
   }
@@ -51,87 +65,170 @@ function world({ head = COMMIT, tagged = COMMIT, onMain = 0, dirty = '', npmVers
 }
 const npmCalls = (calls) => calls.filter(([w]) => w === 'npm').map(([, ...a]) => a.join(' '))
 
-describe('npmjs.mjs publish (the mirror publishes the tag to npmjs.com)', () => {
-  it('runs check and consumer:check, then publishes the packed tarball to npmjs.com with --access public, with no token', async () => {
+const PACKING = ['pack', '0.12.0', '/tmp/pack']
+const PUBLISHING = ['publish', '0.12.0', '/tmp/pack', INTEGRITY]
+const held = { name: PKG.name, version: '0.12.0', dist: { shasum: 'd'.repeat(40), fileCount: 1041 } }
+
+describe('npmjs.mjs pack (the job that runs the dependencies)', () => {
+  it('runs check:release and consumer:check, packs once and hands on the integrity, and publishes nothing', async () => {
     const w = world()
-    expect(await w.run(['publish', '0.12.0'])).toBe(0)
+    expect(await w.run(PACKING)).toBe(0)
+    expect(npmCalls(w.calls)).toEqual([
+      `view @munero/brickyard@0.12.0 --json --registry ${NPMJS}`,
+      'run check:release',
+      'run consumer:check',
+      'pack --json --pack-destination /tmp/pack',
+    ])
+    expect(w.deps.outputs).toEqual({ packed: 'yes', integrity: INTEGRITY })
+    expect(w.deps.out.join('\n')).toMatch(/^status: packed$/m)
+    expect(w.deps.out.join('\n')).toMatch(/^files: 1041$/m)
+  })
+
+  it('a version npmjs.com already holds is a green no-op: no check and no pack', async () => {
+    const w = world({ view: held })
+    expect(await w.run(PACKING)).toBe(0)
+    expect(npmCalls(w.calls)).toEqual([`view @munero/brickyard@0.12.0 --json --registry ${NPMJS}`])
+    expect(w.deps.outputs).toEqual({ packed: 'no' })
+    expect(w.deps.out.join('\n')).toMatch(/^status: already-published$/m)
+  })
+
+  it('a red check or consumer:check stops the run before anything is packed', async () => {
+    for (const script of ['run check:release', 'run consumer:check']) {
+      const w = world({ fail: script })
+      expect(await w.run(PACKING)).toBe(1)
+      expect(w.deps.err.join('\n')).toContain(`npm ${script} failed`)
+      expect(npmCalls(w.calls).some((c) => c.startsWith('pack'))).toBe(false)
+      expect(w.deps.outputs).toEqual({})
+    }
+  })
+
+  it('refuses a tarball that is not this package at X.Y.Z, and hands nothing on', async () => {
+    const w = world({ pack: { ...PACK, version: '0.12.1' } })
+    expect(await w.run(PACKING)).toBe(1)
+    expect(w.deps.err.join('\n')).toMatch(/not @munero\/brickyard@0\.12\.0/)
+    expect(w.deps.outputs).toEqual({})
+  })
+})
+
+describe('npmjs.mjs publish (the job that may publish)', () => {
+  it('publishes the tarball it is given to npmjs.com with --access public, running no script and no check, with no token', async () => {
+    const w = world()
+    expect(await w.run(PUBLISHING)).toBe(0)
     expect(npmCalls(w.calls)).toEqual([
       '--version',
       `view @munero/brickyard@0.12.0 --json --registry ${NPMJS}`,
       `view @munero/brickyard dist-tags --json --registry ${NPMJS}`,
-      'run check:release',
-      'run consumer:check',
-      'pack --json --pack-destination /tmp/pack',
-      `publish /tmp/pack/munero-brickyard-0.12.0.tgz --registry ${NPMJS} --access public --tag latest`,
+      `publish /tmp/pack/munero-brickyard-0.12.0.tgz --ignore-scripts --registry ${NPMJS} --access public --tag latest`,
     ])
     expect(w.deps.out.join('\n')).toMatch(/^status: published$/m)
-    expect(w.deps.out.join('\n')).toMatch(/^files: 1041$/m)
     // Trusted publishing: no --provenance (npm attests on its own where the repository allows it) and no token flag.
     expect(npmCalls(w.calls).join('\n')).not.toMatch(/provenance|_authToken|--otp/)
   })
 
   it('publishes a patch to an older line under release-X.Y, never moving latest', async () => {
     const w = world({ distTags: { latest: '0.13.0' } })
-    expect(await w.run(['publish', '0.12.0'])).toBe(0)
+    expect(await w.run(PUBLISHING)).toBe(0)
     expect(npmCalls(w.calls).at(-1)).toMatch(/--tag release-0\.12$/)
   })
 
-  it('a version npmjs.com already holds is a green no-op: no check, no pack, no publish', async () => {
-    const w = world({ view: { name: PKG.name, version: '0.12.0', dist: { shasum: 'd'.repeat(40), fileCount: 1041 } } })
-    expect(await w.run(['publish', '0.12.0'])).toBe(0)
-    expect(npmCalls(w.calls)).toEqual(['--version', `view @munero/brickyard@0.12.0 --json --registry ${NPMJS}`])
-    expect(w.deps.out.join('\n')).toMatch(/^status: already-published$/m)
+  it('a version npmjs.com already holds is a green no-op', async () => {
+    const w = world({ view: held })
+    expect(await w.run(PUBLISHING)).toBe(0)
+    expect(npmCalls(w.calls).some((c) => c.startsWith('publish'))).toBe(false)
   })
 
-  it('an npmjs.com answer that is neither found nor E404 refuses (never read as absent)', async () => {
-    const w = world({ view: { status: 1, stdout: JSON.stringify({ error: { code: 'E500' } }) } })
-    expect(await w.run(['publish', '0.12.0'])).toBe(1)
-    expect(w.deps.err.join('\n')).toMatch(/npmjs\.com did not answer .*E500/)
-    expect(npmCalls(w.calls)).not.toContain('run check:release')
-  })
-
-  it('a red check or consumer:check stops the run before anything is packed or published', async () => {
-    for (const script of ['run check:release', 'run consumer:check']) {
-      const w = world({ fail: script })
-      expect(await w.run(['publish', '0.12.0'])).toBe(1)
-      expect(w.deps.err.join('\n')).toContain(`npm ${script} failed`)
-      expect(npmCalls(w.calls).some((c) => c.startsWith('pack') || c.startsWith('publish'))).toBe(false)
+  it('refuses a folder or a tarball that is not what was packed, before it asks npmjs.com anything', async () => {
+    for (const [tarball, msg] of [
+      [{ names: [] }, /it holds nothing/],
+      [{ names: ['a.tgz', 'b.tgz'] }, /it holds a\.tgz, b\.tgz/],
+      [{ names: ['package.json'] }, /must hold one file, the tarball/],
+      [{ integrity: `sha512-${'y'.repeat(86)}==` }, /is not the tarball that was packed/],
+      [{ manifest: MANIFEST.replace('0.12.0', '0.12.1') }, /does not hold the package\.json of v0\.12\.0/],
+    ]) {
+      const w = world({ tarball })
+      expect(await w.run(PUBLISHING), `${msg}`).toBe(1)
+      expect(w.deps.err.join('\n')).toMatch(msg)
+      expect(npmCalls(w.calls)).toEqual(['--version'])
     }
   })
 
-  it('refuses a tarball that is not this package at X.Y.Z, before publishing, and a failed publish fails the run', async () => {
-    const w = world({ pack: { ...PACK, version: '0.12.1' } })
-    expect(await w.run(['publish', '0.12.0'])).toBe(1)
-    expect(w.deps.err.join('\n')).toMatch(/not @munero\/brickyard@0\.12\.0/)
-    expect(npmCalls(w.calls).some((c) => c.startsWith('publish'))).toBe(false)
-    const p = world({ fail: 'publish' })
-    expect(await p.run(['publish', '0.12.0'])).toBe(1)
-    expect(p.deps.err.join('\n')).toMatch(/npm publish .* failed/)
+  it('a failed publish fails the run', async () => {
+    const w = world({ fail: 'publish' })
+    expect(await w.run(PUBLISHING)).toBe(1)
+    expect(w.deps.err.join('\n')).toMatch(/npm publish .* failed/)
   })
 
-  it('refuses before anything runs: a bad version, old npm or Node, a checkout that is not the tag on main', async () => {
+  it('refuses a bad integrity, and npm or Node too old for trusted publishing', async () => {
     for (const [opts, argv, msg] of [
-      [{}, ['publish', '0.12.0-rc.1'], /usage/],
-      [{}, ['publish'], /usage/],
-      [{}, ['publish', '0.12.0', 'extra'], /usage/],
-      [{ npmVersion: '10.9.2' }, ['publish', '0.12.0'], /npm 10\.9\.2 is older than 11\.5\.1/],
-      [{ nodeVersion: '20.19.2' }, ['publish', '0.12.0'], /Node 20\.19\.2 is older than 22\.14\.0/],
-      [{ tagged: 'f'.repeat(40) }, ['publish', '0.12.0'], /v0\.12\.0 names f+, not HEAD/],
-      [{ tagged: null }, ['publish', '0.12.0'], /reading v0\.12\.0 failed/],
-      [{ onMain: 1 }, ['publish', '0.12.0'], /is not on origin\/main/],
-      [{ onMain: 128 }, ['publish', '0.12.0'], /could not tell whether/],
-      [{ dirty: ' M index.json\n' }, ['publish', '0.12.0'], /not clean/],
-      [{ pkg: { ...PKG, version: '0.11.9' } }, ['publish', '0.12.0'], /package\.json is 0\.11\.9, not 0\.12\.0/],
+      [{}, PUBLISHING.slice(0, 3), /usage/],
+      [{}, [...PUBLISHING.slice(0, 3), 'sha512-zz'], /usage/],
+      [{}, [...PUBLISHING, 'extra'], /usage/],
+      [{ npmVersion: '10.9.2' }, PUBLISHING, /npm 10\.9\.2 is older than 11\.5\.1/],
+      [{ nodeVersion: '20.19.2' }, PUBLISHING, /Node 20\.19\.2 is older than 22\.14\.0/],
     ]) {
       const w = world(opts)
       expect(await w.run(argv), `${msg}`).toBe(1)
       expect(w.deps.err.join('\n')).toMatch(msg)
-      expect(npmCalls(w.calls).filter((c) => !c.startsWith('--version'))).toEqual([])
+      expect(npmCalls(w.calls).filter((c) => c !== '--version')).toEqual([])
+    }
+  })
+})
+
+describe('npmjs.mjs, both commands', () => {
+  it('refuse before anything runs: a bad version, a checkout that is not the tag on main', async () => {
+    for (const command of [PACKING, PUBLISHING]) {
+      const at = (version) => [command[0], version, ...command.slice(2)]
+      for (const [opts, argv, msg] of [
+        [{}, at('0.12.0-rc.1'), /usage/],
+        [{}, command.slice(0, 1), /usage/],
+        [{}, command.slice(0, 2), /usage/],
+        [{}, [...command, 'extra'], /usage/],
+        [{ tagged: 'f'.repeat(40) }, command, /v0\.12\.0 names f+, not HEAD/],
+        [{ tagged: null }, command, /reading v0\.12\.0 failed/],
+        [{ onMain: 1 }, command, /is not on origin\/main/],
+        [{ onMain: 128 }, command, /could not tell whether/],
+        [{ dirty: ' M index.json\n' }, command, /not clean/],
+        [{ pkg: { ...PKG, version: '0.11.9' } }, command, /package\.json is 0\.11\.9, not 0\.12\.0/],
+      ]) {
+        const w = world(opts)
+        expect(await w.run(argv), `${command[0]} ${msg}`).toBe(1)
+        expect(w.deps.err.join('\n')).toMatch(msg)
+        expect(npmCalls(w.calls).filter((c) => c !== '--version')).toEqual([])
+      }
+    }
+  })
+
+  it('refuse an npmjs.com answer that is neither found nor E404 (never read as absent)', async () => {
+    for (const command of [PACKING, PUBLISHING]) {
+      const w = world({ view: { status: 1, stdout: JSON.stringify({ error: { code: 'E500' } }) } })
+      expect(await w.run(command)).toBe(1)
+      expect(w.deps.err.join('\n')).toMatch(/npmjs\.com did not answer .*E500/)
+      expect(npmCalls(w.calls).filter((c) => !/^(?:--version|view )/.test(c))).toEqual([])
     }
   })
 
   it('refuses an unknown command', async () => {
     expect(await world().run(['frobnicate', '0.12.0'])).toBe(1)
+  })
+})
+
+describe('readTarball', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'npmjs-test-'))
+  afterAll(() => fs.rmSync(dir, { recursive: true, force: true }))
+
+  it("reads what npm packed: the same integrity as npm's own, and the package.json as it is in the folder", () => {
+    const source = path.join(dir, 'source')
+    const out = path.join(dir, 'out')
+    fs.mkdirSync(source)
+    fs.mkdirSync(out)
+    fs.writeFileSync(path.join(source, 'package.json'), MANIFEST)
+    const r = spawnSync('npm', ['pack', '--json', '--pack-destination', out], { cwd: source, encoding: 'utf8' })
+    expect(r.status, r.stderr).toBe(0)
+    const [packed] = JSON.parse(r.stdout)
+    const t = readTarball(out)
+    expect(t.names).toEqual([packed.filename])
+    expect(t.integrity()).toBe(packed.integrity)
+    expect(t.manifest()).toBe(MANIFEST)
   })
 })
 

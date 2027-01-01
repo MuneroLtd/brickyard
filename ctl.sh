@@ -10,7 +10,8 @@
 #   ./ctl.sh release --tag vX.Y.Z                             the Forgejo Release from .publish-record (release.mjs forgejo-release)
 #   ./ctl.sh test                                             npm ci --ignore-scripts, then npm run check:release. With
 #                                                             TEST_DEPTH=release, ci/test-scope.py names the release to compare
-#                                                             with; with TEST_LIST=1 it lists the tests and starts nothing
+#                                                             with and both run in a container (release_checks);
+#                                                             with TEST_LIST=1 it lists the tests and starts nothing
 #   ./ctl.sh visual-build --commit <sha>
 #   ./ctl.sh visual --commit <sha> --engine <browser> --shard <i>/<n> [--specs "<names>"] [--skip "<names>"] [--dry-run]
 #                                                             one shard of the browser suite on that commit; CI, by hand
@@ -312,20 +313,40 @@ cmd_release() {
   node "$SCRIPT_DIR/scripts/release.mjs" forgejo-release "$version" --record-file .publish-record
 }
 
+# The image a release's checks run in: the Node version the staging image and the publish receiver build with.
+CHECKS_IMAGE=node:22.24.0-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+
+# release_checks: the install and the checks of a release, in a container. They run the dependencies' code, and on this
+# forge the runner puts the run's login into every step's environment: dropping the variables here would leave them in
+# the parent processes, which a program of the same user can read. The container sees none of those processes, is handed
+# no login, and works on a clone that is deleted afterwards, so nothing it writes is read outside.
+release_checks() {
+  private_tmp
+  git clone --quiet --no-hardlinks "$SCRIPT_DIR" "$DEPLOY_TMP/src"
+  docker run --rm --init --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges \
+    -e HOME=/tmp -e CI -e TEST_SINCE -e TEST_FILES -v "$DEPLOY_TMP/src":/work -w /work "$CHECKS_IMAGE" \
+    bash -c 'npm ci --ignore-scripts && npm run check:release'
+}
+
 cmd_test() {
   [ $# = 0 ] || die "usage: ./ctl.sh test (it takes no arguments: a release runs the tests of what changed since the last release whose run ended green)"
+  local release=0 answer
   if [ "${TEST_DEPTH:-}" = release ]; then
-    local answer
+    release=1
     answer="$(python3 -I ci/test-scope.py release)" || die "ci/test-scope.py did not say what this release tests (its message is above)"
     TEST_SINCE="$(sed -n 's/^since=//p' <<<"$answer")"
     TEST_FILES="$(sed -n 's/^tests=//p' <<<"$answer")"
     [ -n "$TEST_SINCE" ] || die "ci/test-scope.py named no commit to compare with. A Test-All: line in the tag's message does that, and this repository has no run of every test: take the line out"
     export TEST_SINCE TEST_FILES
   fi
-  # Only the question above needs the forge login and the depth, so npm and the tests inherit neither.
-  unset FORGE_TOKEN GITHUB_TOKEN TEST_DEPTH
+  # Only the question above needs the forge login and the depth, so nothing started below inherits either.
+  unset FORGE_TOKEN FORGEJO_TOKEN GITHUB_TOKEN TEST_DEPTH
   if [ "${TEST_LIST:-}" = 1 ]; then
     node scripts/test-changed.mjs --list
+    return
+  fi
+  if [ "$release" = 1 ]; then
+    release_checks
     return
   fi
   npm ci --ignore-scripts

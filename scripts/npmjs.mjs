@@ -6,21 +6,30 @@
 // waiting for Forgejo's publish: a GitHub-hosted runner cannot reach the Forgejo server, which is on a private network, and a cross-forge token would be the one secret
 // this path otherwise does without.
 //
-//   node scripts/npmjs.mjs publish <X.Y.Z>
-//       Refuses, before anything is run: a version that is not x.y.z (no pre-release); npm older than 11.5.1 or Node
-//       older than 22.14.0 (the minimum for trusted publishing, docs.npmjs.com/trusted-publishers); a tag vX.Y.Z that is
-//       not HEAD; a commit not on origin/main; a dirty tree; a package.json that is not X.Y.Z. Then asks npmjs.com: a
-//       version already there is a green no-op (status: already-published, nothing run or published); an E404 runs npm
-//       run check:release and npm run consumer:check, packs once, refuses a tarball that is not this package at X.Y.Z, and
-//       publishes that tarball with --access public under the dist-tag distTagFor gives against npmjs.com's latest; any
-//       other answer refuses. No token is read or passed, and every npm token variable is stripped from npm's
-//       environment: npm exchanges the run's OIDC token for a one-publish credential. Provenance is left to npm: it
-//       attests a trusted publish on its own from a public repository, and "Provenance generation is not supported for
-//       private repositories" (docs.npmjs.com/trusted-publishers), so --provenance is not passed.
+// Two commands, for two jobs: pack runs the dependencies' code and may not publish; publish may, and installs nothing.
+//
+//   node scripts/npmjs.mjs pack <X.Y.Z> <folder>
+//       Refuses, before anything is run: a version that is not x.y.z (no pre-release); a tag vX.Y.Z that is not HEAD; a
+//       commit not on origin/main; a dirty tree; a package.json that is not X.Y.Z. Then asks npmjs.com: a version already
+//       there is a green no-op (status: already-published, nothing run or packed); an E404 runs npm run check:release and
+//       npm run consumer:check, packs once into <folder> and refuses a tarball that is not this package at X.Y.Z; any other
+//       answer refuses. In a GitHub job it sets the outputs packed (yes or no) and integrity (the tarball's sha512).
+//   node scripts/npmjs.mjs publish <X.Y.Z> <folder> <integrity>
+//       The same refusals, and npm older than 11.5.1 or Node older than 22.14.0 (the minimum for trusted publishing,
+//       docs.npmjs.com/trusted-publishers). <folder> must hold one file, the tarball, with that integrity and with the
+//       tag's own package.json in it, byte for byte: what was packed can neither name another package nor add a dependency
+//       or a script. Then it publishes the tarball with --access public under the dist-tag distTagFor gives against
+//       npmjs.com's latest, and runs no package script. No token is read or passed, and every npm token variable is
+//       stripped from npm's environment: npm exchanges the run's OIDC token for a one-publish credential. Provenance is
+//       left to npm: it attests a trusted publish on its own from a public repository, and "Provenance generation is not
+//       supported for private repositories" (docs.npmjs.com/trusted-publishers), so --provenance is not passed.
+//
+// What the split does not do: the packed files are built with the dependencies, so a bad one could still change what is in
+// them. It can no longer ask npm for a publish of its own.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { appendFileSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './is-main.mjs';
 import { setPackModes } from './pack-modes.mjs';
@@ -79,17 +88,12 @@ function run(deps, args) {
   if (r.status !== 0) refuse(`npm ${args.join(' ')} failed (exit ${r.status})`);
 }
 
-async function publish(deps, args) {
-  const [version, ...extra] = args;
-  if (!RELEASE_VERSION.test(version ?? '') || extra.length) refuse('usage: npmjs.mjs publish <X.Y.Z> (a release is x.y.z: no pre-release)');
-  const { pkg } = deps;
+const USAGE = 'npmjs.mjs pack <X.Y.Z> <folder> | publish <X.Y.Z> <folder> <integrity> (a release is x.y.z: no pre-release)';
+const INTEGRITY = /^sha512-[A-Za-z0-9+/]{86}==$/;
+
+/** Refuses a checkout that is not version's tag on main, clean; returns the commit. */
+function releaseCommit(deps, version) {
   const tag = `v${version}`;
-
-  const npmVersion = deps.npm(['--version']);
-  if (npmVersion.status !== 0) refuse(`npm --version exited ${npmVersion.status}`);
-  if (!atLeast(npmVersion.stdout.trim(), MIN_NPM)) refuse(`npm ${npmVersion.stdout.trim()} is older than ${MIN_NPM}, the first that publishes by trusted publishing`);
-  if (!atLeast(deps.nodeVersion, MIN_NODE)) refuse(`Node ${deps.nodeVersion} is older than ${MIN_NODE}, the first trusted publishing supports`);
-
   const head = gitOut(deps, ['rev-parse', 'HEAD'], 'reading HEAD');
   const tagged = gitOut(deps, ['rev-parse', '--verify', `refs/tags/${tag}^{commit}`], `reading ${tag}`);
   if (tagged !== head) refuse(`${tag} names ${tagged}, not HEAD ${head}: publish from a checkout of the tag`);
@@ -98,49 +102,74 @@ async function publish(deps, args) {
   if (onMain !== 0) refuse(`could not tell whether ${head} is on origin/main (git merge-base exit ${onMain})`);
   const dirty = gitOut(deps, ['status', '--porcelain', '--untracked-files=normal'], 'reading the working tree');
   if (dirty) refuse(`the working tree is not clean:\n${dirty}`);
-  if (pkg.version !== version) refuse(`package.json is ${pkg.version}, not ${version}: the tag is on the wrong commit`);
+  if (deps.pkg.version !== version) refuse(`package.json is ${deps.pkg.version}, not ${version}: the tag is on the wrong commit`);
+  return head;
+}
 
-  const spec = `${pkg.name}@${version}`;
+/** Whether npmjs.com holds the version already, said in the log when it does. */
+function alreadyPublished(deps, spec) {
   const view = npmjsView(deps, [spec], spec);
-  if (view) {
-    deps.log(`status: already-published\npackage: ${spec}\nregistry: ${NPMJS}\nshasum: ${view.dist?.shasum ?? 'not recorded'}\nfiles: ${view.dist?.fileCount ?? 'not recorded'}`);
+  if (!view) return false;
+  deps.log(`status: already-published\npackage: ${spec}\nregistry: ${NPMJS}\nshasum: ${view.dist?.shasum ?? 'not recorded'}\nfiles: ${view.dist?.fileCount ?? 'not recorded'}`);
+  return true;
+}
+
+function pack(deps, args) {
+  const [version, folder, ...extra] = args;
+  if (!RELEASE_VERSION.test(version ?? '') || !folder || extra.length) refuse(`usage: ${USAGE}`);
+  const head = releaseCommit(deps, version);
+  const spec = `${deps.pkg.name}@${version}`;
+  if (alreadyPublished(deps, spec)) {
+    deps.output('packed', 'no');
     return;
   }
-  const distTags = npmjsView(deps, [pkg.name, 'dist-tags'], `${pkg.name} dist-tags`);
-  const distTag = distTagFor(version, distTags?.latest);
 
   // The gate the publish receiver runs before its own publish, on this same commit.
   run(deps, ['run', 'check:release']);
   run(deps, ['run', 'consumer:check']);
 
   deps.setPackModes();
-  const dir = deps.packDir();
+  const dir = deps.emptyFolder(folder);
   const packed = deps.npm(['pack', '--json', '--pack-destination', dir]);
   if (packed.status !== 0) refuse(`npm pack failed (exit ${packed.status})`);
   const [tarball] = JSON.parse(packed.stdout.slice(packed.stdout.indexOf('[')));
-  if (tarball.name !== pkg.name || tarball.version !== version) refuse(`npm pack made ${tarball.name}@${tarball.version}, not ${spec}`);
+  if (tarball.name !== deps.pkg.name || tarball.version !== version) refuse(`npm pack made ${tarball.name}@${tarball.version}, not ${spec}`);
+  deps.output('packed', 'yes');
+  deps.output('integrity', tarball.integrity);
+  deps.log(['status: packed', `package: ${spec}`, `commit: ${head}`, `shasum: ${tarball.shasum}`, `integrity: ${tarball.integrity}`, `files: ${tarball.entryCount}`].join('\n'));
+}
 
-  run(deps, ['publish', join(dir, tarball.filename), '--registry', NPMJS, '--access', 'public', '--tag', distTag]);
-  deps.log(
-    [
-      'status: published',
-      `package: ${spec}`,
-      `registry: ${NPMJS}`,
-      `commit: ${head}`,
-      `shasum: ${tarball.shasum}`,
-      `integrity: ${tarball.integrity}`,
-      `files: ${tarball.entryCount}`,
-      `dist-tag: ${distTag}`,
-    ].join('\n'),
-  );
+function publish(deps, args) {
+  const [version, folder, integrity, ...extra] = args;
+  if (!RELEASE_VERSION.test(version ?? '') || !folder || !INTEGRITY.test(integrity ?? '') || extra.length) refuse(`usage: ${USAGE}`);
+
+  const npmVersion = deps.npm(['--version']);
+  if (npmVersion.status !== 0) refuse(`npm --version exited ${npmVersion.status}`);
+  if (!atLeast(npmVersion.stdout.trim(), MIN_NPM)) refuse(`npm ${npmVersion.stdout.trim()} is older than ${MIN_NPM}, the first that publishes by trusted publishing`);
+  if (!atLeast(deps.nodeVersion, MIN_NODE)) refuse(`Node ${deps.nodeVersion} is older than ${MIN_NODE}, the first trusted publishing supports`);
+
+  const head = releaseCommit(deps, version);
+  const spec = `${deps.pkg.name}@${version}`;
+  const tarball = deps.tarball(folder);
+  if (tarball.names.length !== 1 || !tarball.names[0].endsWith('.tgz')) refuse(`${folder} must hold one file, the tarball; it holds ${tarball.names.join(', ') || 'nothing'}`);
+  const found = tarball.integrity();
+  if (found !== integrity) refuse(`${tarball.names[0]} is not the tarball that was packed: its integrity is ${found}, not ${integrity}`);
+  if (tarball.manifest() !== deps.manifest) refuse(`${tarball.names[0]} does not hold the package.json of v${version}`);
+
+  if (alreadyPublished(deps, spec)) return;
+  const distTags = npmjsView(deps, [deps.pkg.name, 'dist-tags'], `${deps.pkg.name} dist-tags`);
+  const distTag = distTagFor(version, distTags?.latest);
+  run(deps, ['publish', tarball.path, '--ignore-scripts', '--registry', NPMJS, '--access', 'public', '--tag', distTag]);
+  deps.log(['status: published', `package: ${spec}`, `registry: ${NPMJS}`, `commit: ${head}`, `integrity: ${integrity}`, `dist-tag: ${distTag}`].join('\n'));
 }
 
 /** The whole script: returns the exit code. Every collaborator comes from deps, so the tests run it on stubs. */
 export async function runNpmjs(argv, deps) {
   try {
     const [command, ...rest] = argv;
-    if (command === 'publish') await publish(deps, rest);
-    else refuse(`${command === undefined ? 'no command' : `unknown command "${command}"`}: usage: npmjs.mjs publish <X.Y.Z>`);
+    if (command === 'pack') pack(deps, rest);
+    else if (command === 'publish') publish(deps, rest);
+    else refuse(`${command === undefined ? 'no command' : `unknown command "${command}"`}: usage: ${USAGE}`);
     return 0;
   } catch (error) {
     if (!(error instanceof Refusal)) throw error;
@@ -149,21 +178,48 @@ export async function runNpmjs(argv, deps) {
   }
 }
 
+/** What a folder holds, and of its first file the path, the integrity npm gives it and the package.json in it. */
+export function readTarball(dir) {
+  const names = readdirSync(dir);
+  const path = join(dir, names[0] ?? '');
+  return {
+    names,
+    path,
+    integrity: () => `sha512-${createHash('sha512').update(readFileSync(path)).digest('base64')}`,
+    manifest: () => {
+      const r = spawnSync('tar', ['-xzOf', path, 'package/package.json'], { encoding: 'utf8' });
+      if (r.status !== 0) refuse(`${path} holds no package/package.json (tar exit ${r.status})`);
+      return r.stdout;
+    },
+  };
+}
+
 function realDeps() {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   const env = npmEnv(process.env);
-  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const manifest = readFileSync(join(root, 'package.json'), 'utf8');
+  const pkg = JSON.parse(manifest);
   return {
     pkg,
+    manifest,
     nodeVersion: process.versions.node,
     git: (args) => spawnSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }),
-    // pack, view and --version answer on stdout, which is read here; check, consumer:check and publish write to stderr.
+    // pack, view and --version answer on stdout, which is read here; check:release, consumer:check and publish write to stderr.
     npm: (args) => {
       const capture = args[0] === 'pack' || args[0] === 'view' || args[0] === '--version';
       return spawnSync('npm', args, { cwd: root, env, encoding: 'utf8', stdio: ['ignore', capture ? 'pipe' : 2, 'inherit'] });
     },
     setPackModes: () => setPackModes(root, pkg.files),
-    packDir: () => mkdtempSync(join(tmpdir(), 'brickyard-npmjs-')),
+    emptyFolder: (folder) => {
+      const dir = resolve(folder);
+      mkdirSync(dir, { recursive: true });
+      if (readdirSync(dir).length > 0) refuse(`${dir} is not empty`);
+      return dir;
+    },
+    tarball: (folder) => readTarball(resolve(folder)),
+    output: (name, value) => {
+      if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
+    },
     log: (line) => console.log(line),
     error: (line) => console.error(line),
   };

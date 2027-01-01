@@ -7,17 +7,22 @@
 # carries main and the release tags here, so a release tag arrives as a tag push and starts this run.
 #
 # The gate: this run cannot reach the Forgejo server, so it cannot wait for the private registry's publish. It gates
-# itself with the same checks on the same commit, inside scripts/npmjs.mjs publish. npm versions are immutable and a
+# itself with the same checks on the same commit, inside scripts/npmjs.mjs pack. npm versions are immutable and a
 # release tag is never moved, so both registries end with the same commit's package.
 #
-# The run: check out the tag with the full history (npmjs.mjs places it on origin/main); Node 24.22.2 (npm 11.19.1;
-# trusted publishing "requires npm CLI version 11.5.1 or later and Node version 22.14.0 or higher", docs.npmjs.com/
-# trusted-publishers); npm ci; then npmjs.mjs publish, which refuses a tag that is not HEAD, off origin/main or unlike
-# package.json, answers a version npmjs.com already holds as a green no-op (so a re-run publishes nothing), runs check
-# and consumer:check, packs once and publishes the tarball with --access public.
+# Two jobs, because the checks and the build run the dependencies' code and the publish must not:
+#   pack     may read the repository and nothing else. It checks out the tag with the full history (npmjs.mjs places it on
+#            origin/main), runs npm ci, then npmjs.mjs pack, which refuses a tag that is not HEAD, off origin/main or unlike
+#            package.json, answers a version npmjs.com already holds as a green no-op (so a re-run publishes nothing), runs
+#            check:release and consumer:check and packs once. It hands on the tarball and its integrity.
+#   publish  holds the right to publish (id-token: write) and installs nothing: no npm ci, and only this repository's own
+#            script on Node's built-in modules. npmjs.mjs publish refuses a tarball with another integrity or another
+#            package.json than the tag's, then publishes it with --access public.
+# Node 24.22.2 brings npm 11.19.1; trusted publishing "requires npm CLI version 11.5.1 or later and Node version 22.14.0 or
+# higher" (docs.npmjs.com/trusted-publishers).
 #
-# Least privilege: no secret at all. permissions are empty at the top and the one job gets contents: read (the
-# checkout) and id-token: write, "The critical requirement ... which allows GitHub Actions to generate OIDC tokens"
+# Least privilege: no secret at all. permissions are empty at the top; both jobs get contents: read (the checkout), and
+# publish alone id-token: write, "The critical requirement ... which allows GitHub Actions to generate OIDC tokens"
 # (docs.npmjs.com/trusted-publishers); npm exchanges that OIDC token for a short-lived publish credential. No npm token
 # exists in this repository, npmjs.mjs strips any npm token variable from npm's environment, and setup-node is given no
 # registry-url (which would write an .npmrc expecting NODE_AUTH_TOKEN). Provenance: npm attests a trusted
@@ -31,10 +36,44 @@ concurrency:
   group: publish-npmjs
   cancel-in-progress: false
 jobs:
-  publish:
-    name: publish
+  pack:
+    name: pack
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      packed: ${{ steps.pack.outputs.packed }}
+      integrity: ${{ steps.pack.outputs.integrity }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 24.22.2
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check the tag and pack it
+        id: pack
+        env:
+          TAG: ${{ github.ref_name }}
+        run: node scripts/npmjs.mjs pack "${TAG#v}" "$RUNNER_TEMP/npm-package"
+      - name: Hand the tarball on
+        if: steps.pack.outputs.packed == 'yes'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: publish
+    needs: pack
+    if: needs.pack.outputs.packed == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
       id-token: write
@@ -46,8 +85,12 @@ jobs:
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version: 24.22.2
-      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package
       - name: Publish to npmjs.com (trusted publishing)
         env:
           TAG: ${{ github.ref_name }}
-        run: node scripts/npmjs.mjs publish "${TAG#v}"
+          INTEGRITY: ${{ needs.pack.outputs.integrity }}
+        run: node scripts/npmjs.mjs publish "${TAG#v}" "$RUNNER_TEMP/npm-package" "$INTEGRITY"

@@ -50,7 +50,8 @@ let tmp, bin, site, server, url, calls
 // sed reads its version.
 const fakeNpm = `#!/bin/bash
 echo "npm $*" >> "$CALLS"
-echo "$TEST_SINCE|$TEST_FILES|$FORGE_TOKEN$GITHUB_TOKEN$TEST_DEPTH" > "$CALLS.env"
+echo "$TEST_SINCE|$TEST_FILES|$FORGE_TOKEN$FORGEJO_TOKEN$GITHUB_TOKEN$TEST_DEPTH" > "$CALLS.env"
+pwd > "$CALLS.pwd"
 v=$(sed -n 's/.*"version":"\\([^"]*\\)".*/\\1/p' package.json)
 [ "$*" != "$NPM_FAIL" ] || exit 7
 case "$*" in
@@ -62,6 +63,22 @@ case "$*" in
     echo "{\\"version\\": \\"$v\\"}" > apps/catalog/dist/index.json
     [ -z "$BUILD_DROP" ] || rm "$BUILD_DROP" ;;
 esac
+`
+// The stand-in docker: log the arguments, then run the command in the mounted folder with only the environment a container
+// gets: HOME, and the variables named with -e.
+const fakeDocker = `#!/bin/bash
+printf '%s\\n' "$*" > "$CALLS.docker"
+vars=(PATH="$PATH" CALLS="$CALLS" NPM_FAIL="$NPM_FAIL")
+shift
+while [ $# -gt 0 ]; do case "$1" in
+  -e) case "$2" in *=*) vars+=("$2") ;; *) [ -z "\${!2+x}" ] || vars+=("$2=\${!2}") ;; esac; shift 2 ;;
+  -v) folder="\${2%%:*}"; shift 2 ;;
+  --user | --cap-drop | --security-opt | -w) shift 2 ;;
+  --*) shift ;;
+  *) break ;;
+esac; done
+shift
+cd "$folder" && exec env -i "\${vars[@]}" "$@"
 `
 // The stand-in ssh: log the whole argument list (the tests read the options and the key file), drop the options and
 // the host, log the command, run it here with ssh's stdin. A command that is one release word (vX.Y.Z@<sha>) goes to
@@ -106,6 +123,7 @@ beforeAll(async () => {
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ctl-test-'))
   bin = path.join(tmp, 'bin')
   write(path.join(bin, 'npm'), fakeNpm, 0o755)
+  write(path.join(bin, 'docker'), fakeDocker, 0o755)
   write(path.join(bin, 'ssh'), fakeSsh, 0o755)
   write(path.join(bin, 'deploy-staging'), fakeDeployStaging, 0o755)
   write(path.join(bin, 'fake-receiver'), fakeReceiver, 0o755)
@@ -140,7 +158,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   fs.rmSync(site, { recursive: true, force: true })
-  for (const f of ['', '.argv', '.key', '.keymode', '.tar', '.stdin', '.release']) fs.rmSync(`${calls}${f}`, { force: true })
+  for (const f of ['', '.argv', '.docker', '.env', '.pwd', '.key', '.keymode', '.tar', '.stdin', '.release']) fs.rmSync(`${calls}${f}`, { force: true })
 })
 
 // An env value that is undefined is left out, so a test can run with the default the script would otherwise be
@@ -148,7 +166,7 @@ afterEach(() => {
 const spawnCtl = (script, args, env, cwd, input) =>
   new Promise((resolve) => {
     // A release runs this file with its own choice of tests in the environment, which ctl.sh reads too.
-    const own = Object.fromEntries(['TEST_DEPTH', 'TEST_LIST', 'TEST_SINCE', 'TEST_FILES', 'FORGE_TOKEN', 'GITHUB_TOKEN'].map((k) => [k, undefined]))
+    const own = Object.fromEntries(['TEST_DEPTH', 'TEST_LIST', 'TEST_SINCE', 'TEST_FILES', 'FORGE_TOKEN', 'FORGEJO_TOKEN', 'GITHUB_TOKEN'].map((k) => [k, undefined]))
     const all = { ...process.env, ...own, PATH: `${bin}:${process.env.PATH}`, CALLS: calls, ...env }
     for (const k of Object.keys(all)) if (all[k] === undefined) delete all[k]
     const p = spawn('bash', [script, ...args], { cwd, env: all })
@@ -448,7 +466,7 @@ describe('./ctl.sh release-tag commands (deploy --target live --tag, publish --t
   })
 
   describe('test on a release', () => {
-    const release = { TEST_DEPTH: 'release', FORGE_TOKEN: 'a-login', GITHUB_TOKEN: 'another' }
+    const release = { TEST_DEPTH: 'release', FORGE_TOKEN: 'a-login', GITHUB_TOKEN: 'another', FORGEJO_TOKEN: 'a third' }
     // The stand-in ci/test-scope.py answers only when it is asked about a release and can read the forge.
     const scope = (answer) =>
       write(path.join(checkout, 'ci/test-scope.py'), `import os, sys\nif sys.argv[1:] != ['release'] or os.environ.get('FORGE_TOKEN') != 'a-login': sys.exit(2)\n${answer}\n`)
@@ -456,12 +474,31 @@ describe('./ctl.sh release-tag commands (deploy --target live --tag, publish --t
       for (const file of ['ci/test-scope.py', 'scripts/test-changed.mjs']) fs.rmSync(path.join(checkout, file), { force: true })
     })
 
-    it('hands the checks the commit and the tests ci/test-scope.py names, and no login', async () => {
+    it('runs the install and the checks in a container, on a clone, with the commit and the tests ci/test-scope.py names and no login', async () => {
       scope("print('run=none\\nsince=abc123\\ntests=a.test.ts b.test.ts')")
       const r = await run(['test'], release)
       expect(r.status, r.out).toBe(0)
       expect(read(calls)).toBe('npm ci --ignore-scripts\nnpm run check:release\n')
       expect(read(`${calls}.env`)).toBe('abc123|a.test.ts b.test.ts|\n')
+      const docker = read(`${calls}.docker`)
+      expect(docker).toMatch(/^run --rm --init --user \d+:\d+ --cap-drop ALL --security-opt no-new-privileges /)
+      expect(docker).toMatch(/ node:[\d.]+-bookworm@sha256:[0-9a-f]{64} bash -c /)
+      expect(docker.match(/ -e \S+/g)).toEqual([' -e HOME=/tmp', ' -e CI', ' -e TEST_SINCE', ' -e TEST_FILES'])
+      expect(docker.match(/ -v \S+/g)).toHaveLength(1)
+      expect(docker).not.toMatch(/a-login|another|a third|docker\.sock|--env-file|--privileged|host/)
+      // The clone, not the checkout, and gone afterwards.
+      const folder = read(`${calls}.pwd`).trim()
+      expect(docker).toContain(` -v ${folder}:/work `)
+      expect(folder).not.toBe(checkout)
+      expect(fs.existsSync(folder)).toBe(false)
+    })
+
+    it('fails when the install or the checks fail in the container', async () => {
+      scope("print('run=none\\nsince=abc123\\ntests=')")
+      for (const fail of ['ci --ignore-scripts', 'run check:release']) {
+        const r = await run(['test'], { ...release, NPM_FAIL: fail })
+        expect(r.status, r.out).toBe(7)
+      }
     })
 
     it('starts nothing when the script stops or names no commit', async () => {
@@ -769,11 +806,10 @@ describe('.forgejo/workflows', () => {
     const [j, body] = job(ls, 'test')
     expect(body.map(([, l]) => l)).toContain('runs-on: lab-ubuntu-24.04')
     const s = steps(ls, j)
-    expect(s.map((step) => step[0][1].split('@')[0])).toEqual(['uses: actions/checkout', 'uses: actions/setup-node', 'run: ./ctl.sh test'])
+    expect(s.map((step) => step[0][1].split('@')[0])).toEqual(['uses: actions/checkout', 'run: ./ctl.sh test'])
     expect(checkoutWith(ls, s[0])).toEqual(['fetch-depth: 0', 'persist-credentials: false'])
-    expect(checkoutWith(ls, s[1])).toEqual(['node-version-file: package.json'])
     // One login, the run's own, in the step that asks which release ended green. No other secret, variable or credential in the job.
-    expect(stepEnv(ls, s[2]).map(([, l]) => l)).toEqual(['TEST_DEPTH: release', 'FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}'])
+    expect(stepEnv(ls, s[1]).map(([, l]) => l)).toEqual(['TEST_DEPTH: release', 'FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}'])
     expect(body.filter(([i]) => credentialReads(ls).includes(i)).map(([, l]) => l)).toEqual(['FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}'])
   })
 
@@ -891,7 +927,7 @@ describe('.forgejo/workflows', () => {
 
   // The GitHub mirror's workflows, pull-request.yml and publish-npmjs.yml. Forgejo never runs them: it reads .github/workflows
   // only "In the absence of a .forgejo/workflows directory" (forgejo.org/docs/latest/user/actions/overview/). The mirrored
-  // release tag starts publish-npmjs.yml; it holds no secret, gets only contents: read and id-token: write (npm trusted publishing
+  // release tag starts publish-npmjs.yml; it holds no secret, and only its publish job gets id-token: write (npm trusted publishing
   // exchanges the OIDC token), and gates and publishes through scripts/npmjs.mjs.
   describe('.github/workflows/pull-request.yml (the GitHub mirror)', () => {
     const text = read(path.join(root, '.github', 'workflows', 'pull-request.yml')).replace(/(^|\s)#.*$/gm, '')
@@ -925,14 +961,14 @@ describe('.forgejo/workflows', () => {
       expect(under(ls, keyAt(ls, /^concurrency:$/)).map(([, l]) => l)).toEqual(['group: publish-npmjs', 'cancel-in-progress: false'])
     })
 
-    it('grants nothing at the top and the one job only contents: read and id-token: write, on a GitHub-hosted runner', () => {
+    const permissions = (name) => under(ls, job(ls, name)[1].find(([, l]) => l === 'permissions:')[0]).map(([, l]) => l)
+
+    it('grants nothing at the top, and id-token: write only to the job that publishes, on GitHub-hosted runners', () => {
       keyAt(ls, /^permissions: \{\}$/)
-      expect(jobNames(ls)).toEqual(['publish'])
-      const [, body] = job(ls, 'publish')
-      expect(body.map(([, l]) => l)).toContain('runs-on: ubuntu-24.04')
-      const perms = body.find(([, l]) => l === 'permissions:')
-      expect(perms, 'the job sets its permissions').toBeDefined()
-      expect(under(ls, perms[0]).map(([, l]) => l)).toEqual(['contents: read', 'id-token: write'])
+      expect(jobNames(ls)).toEqual(['pack', 'publish'])
+      for (const name of ['pack', 'publish']) expect(job(ls, name)[1].map(([, l]) => l)).toContain('runs-on: ubuntu-24.04')
+      expect(permissions('pack')).toEqual(['contents: read'])
+      expect(permissions('publish')).toEqual(['contents: read', 'id-token: write'])
     })
 
     it('reads no secret and no token: setup-node writes no .npmrc and npm takes only the OIDC token', () => {
@@ -940,21 +976,35 @@ describe('.forgejo/workflows', () => {
       expect(ls.filter((l) => /token/i.test(l)).map((l) => l.trim())).toEqual(['id-token: write'])
     })
 
-    it('checks out the tag with the full history, installs at Node 24.22.2 and publishes through npmjs.mjs', () => {
-      const [j] = job(ls, 'publish')
-      const s = steps(ls, j)
-      expect(s.map((step) => step[0][1].split('@')[0])).toEqual([
+    it('installs, checks and packs in one job, and publishes in another that installs nothing', () => {
+      const s = Object.fromEntries(['pack', 'publish'].map((name) => [name, steps(ls, job(ls, name)[0])]))
+      const names = (list) => list.map((step) => (step.find(([, l]) => l.startsWith('uses: ')) ?? step.find(([, l]) => l.startsWith('run: ')))[1].split('@')[0])
+      expect(names(s.pack)).toEqual([
         'uses: actions/checkout',
         'uses: actions/setup-node',
         'run: npm ci --ignore-scripts --no-audit --no-fund',
-        'name: Publish to npmjs.com (trusted publishing)',
+        'run: node scripts/npmjs.mjs pack "${TAG#v}" "$RUNNER_TEMP/npm-package"',
+        'uses: actions/upload-artifact',
       ])
-      for (const step of s.filter((st) => st[0][1].startsWith('uses: '))) expect(step[0][1]).toMatch(/@[0-9a-f]{40}$/)
-      expect(checkoutWith(ls, s[0])).toEqual(['fetch-depth: 0', 'persist-credentials: false'])
-      expect(checkoutWith(ls, s[1])).toEqual(['node-version: 24.22.2'])
-      // The tag name reaches the shell only through env; npmjs.mjs refuses anything that is not x.y.z.
-      expect(stepEnv(ls, s[3]).map(([, l]) => l)).toEqual(['TAG: ${{ github.ref_name }}'])
-      expect(stepRun(s[3])).toBe('node scripts/npmjs.mjs publish "${TAG#v}"')
+      // Nothing here may install or run a dependency: this job can publish.
+      expect(names(s.publish)).toEqual([
+        'uses: actions/checkout',
+        'uses: actions/setup-node',
+        'uses: actions/download-artifact',
+        'run: node scripts/npmjs.mjs publish "${TAG#v}" "$RUNNER_TEMP/npm-package" "$INTEGRITY"',
+      ])
+      for (const list of Object.values(s)) {
+        expect(checkoutWith(ls, list[0])).toEqual(['fetch-depth: 0', 'persist-credentials: false'])
+        expect(checkoutWith(ls, list[1])).toEqual(['node-version: 24.22.2'])
+        for (const [, l] of list.flat().filter(([, l]) => l.startsWith('uses: '))) expect(l).toMatch(/@[0-9a-f]{40}$/)
+      }
+      // The tag's name and the integrity reach the shell only through env; npmjs.mjs refuses any other form of either.
+      expect(stepEnv(ls, s.pack[3]).map(([, l]) => l)).toEqual(['TAG: ${{ github.ref_name }}'])
+      expect(stepEnv(ls, s.publish[3]).map(([, l]) => l)).toEqual(['TAG: ${{ github.ref_name }}', 'INTEGRITY: ${{ needs.pack.outputs.integrity }}'])
+      // A version npmjs.com already holds packs nothing, and the publish is then left out.
+      const publish = job(ls, 'publish')[1].map(([, l]) => l)
+      expect(publish).toContain('needs: pack')
+      expect(publish).toContain("if: needs.pack.outputs.packed == 'yes'")
     })
   })
 
