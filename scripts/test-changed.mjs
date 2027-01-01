@@ -1,4 +1,5 @@
-// test-changed.mjs [since]: runs the tests of what changed since a commit, by default the last published release before HEAD.
+// test-changed.mjs [--list] [since]: runs the tests of what changed since a commit: the one named, else TEST_SINCE, else the
+// last published release before HEAD. TEST_FILES (separated by spaces) names test files to run beside them. --list starts nothing.
 // ./ctl.sh test (npm run check:release) and a pull request (npm test with TEST_SINCE) use it.
 //
 // `vitest --changed` is not used: the tests read many files as text (READMEs, meta.json, stylesheets), so
@@ -46,11 +47,11 @@ const isTest = (file) => /\.test\.(?:tsx?|mjs)$/.test(file)
 const stem = (file) => path.posix.basename(file).replace(/(?:\.module)?\.[^.]+$/, '')
 
 /**
- * The test files to run. `files` is every tracked file, `changed` the changed ones, `read(file)` a file's text.
+ * The test files to run. `files` is every tracked file, `changed` the changed ones, `read(file)` a file's text, `also` test files to add.
  */
-export function select({ files, changed, read }) {
+export function select({ files, changed, read, also = [] }) {
   const tests = files.filter((file) => isTest(file) && /^(?:src|scripts|apps\/site\/src)\//.test(file))
-  const chosen = new Set(ALWAYS)
+  const chosen = new Set([...ALWAYS, ...also])
   const inFolder = (folder) => tests.filter((t) => t.startsWith(`${folder}/`)).forEach((t) => chosen.add(t))
   const component = (file) => /^src\/([A-Z][^/]*|eslint|formSchema)\//.exec(file)?.[1]
   for (const file of changed) {
@@ -90,8 +91,9 @@ const firstCommit = () => (git('rev-parse', '--is-shallow-repository') === 'true
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 
-function main(since) {
-  const base = since || lastPublished(git('tag', '--list', 'v[0-9]*', '--sort=-v:refname', '--no-contains', 'HEAD').split('\n'), published()) || firstCommit()
+function main(args) {
+  const list = args.includes('--list')
+  const base = args.find((arg) => arg !== '--list') || process.env.TEST_SINCE || lastPublished(git('tag', '--list', 'v[0-9]*', '--sort=-v:refname', '--no-contains', 'HEAD').split('\n'), published()) || firstCommit()
   if (!base) {
     console.error('test-changed: no published release tag to compare with in a shallow clone. Fetch the whole history, or name a commit: node scripts/test-changed.mjs <commit>')
     return 1
@@ -99,14 +101,16 @@ function main(since) {
   const lines = (text) => text.split('\n').filter(Boolean)
   const files = lines(git('ls-files')).filter((file) => fs.existsSync(file))
   const changed = lines(git('diff', '--name-only', base, 'HEAD'))
-  const chosen = select({ files, changed, read: (file) => fs.readFileSync(file, 'utf8') })
+  const also = (process.env.TEST_FILES ?? '').split(/\s+/).filter(Boolean)
+  const chosen = select({ files, changed, read: (file) => fs.readFileSync(file, 'utf8'), also })
   const all = files.filter(isTest).length
-  console.log(`test-changed: ${changed.length} files changed since ${base}; ${chosen.length} of ${all} test files run:\n  ${chosen.join('\n  ')}`)
+  console.log(`${list ? 'test: would run the tests of' : 'test-changed:'} ${changed.length} files changed since ${base}; ${chosen.length} of ${all} test files:\n  ${chosen.join('\n  ')}`)
   if (chosen.length > all * MOST) {
     console.error('test-changed: refused: that is nearly the whole suite. Name a nearer commit: node scripts/test-changed.mjs <commit>')
     return 1
   }
+  if (list) return 0
   return spawnSync('npx', ['vitest', 'run', ...chosen], { stdio: 'inherit' }).status ?? 1
 }
 
-if (isMain(import.meta.url)) process.exit(main(process.argv[2]))
+if (isMain(import.meta.url)) process.exit(main(process.argv.slice(2)))

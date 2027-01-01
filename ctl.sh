@@ -8,7 +8,9 @@
 #   ./ctl.sh deploy --target live --tag vX.Y.Z [--dry-run]    brickyard.munero.co.uk: sends vX.Y.Z@<sha> to the deploy receiver; CI
 #   ./ctl.sh publish --tag vX.Y.Z [--dry-run]                 the package: sends vX.Y.Z@<sha> to the publish receiver; CI
 #   ./ctl.sh release --tag vX.Y.Z                             the Forgejo Release from .publish-record (release.mjs forgejo-release)
-#   ./ctl.sh test                                             npm ci --ignore-scripts, then npm run check:release
+#   ./ctl.sh test                                             npm ci --ignore-scripts, then npm run check:release. With
+#                                                             TEST_DEPTH=release, ci/test-scope.py names the release to compare
+#                                                             with; with TEST_LIST=1 it lists the tests and starts nothing
 #   ./ctl.sh visual-build --commit <sha>
 #   ./ctl.sh visual --commit <sha> --engine <browser> --shard <i>/<n> [--specs "<names>"] [--skip "<names>"] [--dry-run]
 #                                                             one shard of the browser suite on that commit; CI, by hand
@@ -312,6 +314,20 @@ cmd_release() {
 
 cmd_test() {
   [ $# = 0 ] || die "usage: ./ctl.sh test (it takes no arguments: the release runs the tests of what changed since the tag before it)"
+  if [ "${TEST_DEPTH:-}" = release ]; then
+    local answer
+    answer="$(python3 -I ci/test-scope.py release)" || die "ci/test-scope.py did not say what this release tests (its message is above)"
+    TEST_SINCE="$(sed -n 's/^since=//p' <<<"$answer")"
+    TEST_FILES="$(sed -n 's/^tests=//p' <<<"$answer")"
+    [ -n "$TEST_SINCE" ] || die "ci/test-scope.py named no commit to compare with, and a release here never runs every test"
+    export TEST_SINCE TEST_FILES
+  fi
+  # Only the question above needs the forge login: no dependency's code runs with it.
+  unset FORGE_TOKEN GITHUB_TOKEN
+  if [ "${TEST_LIST:-}" = 1 ]; then
+    node scripts/test-changed.mjs --list
+    return
+  fi
   npm ci --ignore-scripts
   npm run check:release
 }

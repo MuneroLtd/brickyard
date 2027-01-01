@@ -52,6 +52,17 @@ describe('test-changed', () => {
     expect(chosen('package.json', 'llms.txt')).toEqual([])
   })
 
+  it('runs the test files it is handed beside its own, and leaves out a name that is no test here', () => {
+    const got = select({ files: Object.keys(FILES), changed: [], read: () => '', also: ['src/Card/Card.test.tsx', 'src/index.test.tsx', 'tests/visual/site.spec.ts'] })
+    expect(got.filter((t) => !ALWAYS.includes(t))).toEqual(['src/Card/Card.test.tsx'])
+  })
+
+  it('ci/test-scope.conf names the same tests in its short list', () => {
+    const conf = fs.readFileSync(path.resolve(import.meta.dirname, '../ci/test-scope.conf'), 'utf8')
+    const section = conf.split('[short-list]\n')[1].split(/^\[/m)[0]
+    expect([...section.matchAll(/^test: (.+)$/gm)].map((m) => m[1])).toEqual(ALWAYS)
+  })
+
   it('the tests that always run exist', () => {
     for (const file of [...ALWAYS, ...CHANGELOG_READERS]) expect(fs.existsSync(path.resolve(import.meta.dirname, '..', file)), file).toBe(true)
   })

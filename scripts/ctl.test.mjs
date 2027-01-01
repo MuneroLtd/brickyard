@@ -50,6 +50,7 @@ let tmp, bin, site, server, url, calls
 // sed reads its version.
 const fakeNpm = `#!/bin/bash
 echo "npm $*" >> "$CALLS"
+echo "$TEST_SINCE|$TEST_FILES|$FORGE_TOKEN$GITHUB_TOKEN" > "$CALLS.env"
 v=$(sed -n 's/.*"version":"\\([^"]*\\)".*/\\1/p' package.json)
 [ "$*" != "$NPM_FAIL" ] || exit 7
 case "$*" in
@@ -443,6 +444,42 @@ describe('./ctl.sh release-tag commands (deploy --target live --tag, publish --t
     expect(f.status, f.out).toBe(7)
     expect(read(calls)).toBe('npm ci --ignore-scripts\n')
   })
+
+  describe('test on a release', () => {
+    const release = { TEST_DEPTH: 'release', FORGE_TOKEN: 'a-login', GITHUB_TOKEN: 'another' }
+    // The stand-in ci/test-scope.py answers only when it is asked about a release and can read the forge.
+    const scope = (answer) =>
+      write(path.join(checkout, 'ci/test-scope.py'), `import os, sys\nif sys.argv[1:] != ['release'] or os.environ.get('FORGE_TOKEN') != 'a-login': sys.exit(2)\n${answer}\n`)
+    afterEach(() => {
+      for (const file of ['ci/test-scope.py', 'scripts/test-changed.mjs']) fs.rmSync(path.join(checkout, file), { force: true })
+    })
+
+    it('hands the checks the commit and the tests ci/test-scope.py names, and no login', async () => {
+      scope("print('run=none\\nsince=abc123\\ntests=a.test.ts b.test.ts')")
+      const r = await run(['test'], release)
+      expect(r.status, r.out).toBe(0)
+      expect(read(calls)).toBe('npm ci --ignore-scripts\nnpm run check:release\n')
+      expect(read(`${calls}.env`)).toBe('abc123|a.test.ts b.test.ts|\n')
+    })
+
+    it('starts nothing when the script stops or names no commit', async () => {
+      for (const answer of ['sys.exit(2)', "print('run=all\\nsince=\\ntests=')"]) {
+        scope(answer)
+        const r = await run(['test'], release)
+        expect(r.status, r.out).toBe(1)
+        expect(fs.existsSync(calls) ? read(calls) : '').toBe('')
+      }
+    })
+
+    it('with TEST_LIST=1 lists the tests and starts nothing', async () => {
+      scope("print('run=none\\nsince=abc123\\ntests=a.test.ts')")
+      write(path.join(checkout, 'scripts/test-changed.mjs'), "console.log('test: would run', process.argv.slice(2).join(), process.env.TEST_SINCE, process.env.TEST_FILES, process.env.FORGE_TOKEN ?? 'no login')\n")
+      const r = await run(['test'], { ...release, TEST_LIST: '1' })
+      expect(r.status, r.out).toBe(0)
+      expect(r.out).toContain('test: would run --list abc123 a.test.ts no login')
+      expect(fs.existsSync(calls) ? read(calls) : '').toBe('')
+    })
+  })
 })
 
 // shellcheck is not a package dependency, and whether the CI runner image carries it is not established here, so the
@@ -733,8 +770,9 @@ describe('.forgejo/workflows', () => {
     expect(s.map((step) => step[0][1].split('@')[0])).toEqual(['uses: actions/checkout', 'uses: actions/setup-node', 'run: ./ctl.sh test'])
     expect(checkoutWith(ls, s[0])).toEqual(['fetch-depth: 0', 'persist-credentials: false'])
     expect(checkoutWith(ls, s[1])).toEqual(['node-version-file: package.json'])
-    // No secret, variable or live credential anywhere in the test job.
-    for (const [i] of body) expect(credentialReads(ls)).not.toContain(i)
+    // One login, the run's own, in the step that asks which release ended green. No other secret, variable or credential in the job.
+    expect(stepEnv(ls, s[2]).map(([, l]) => l)).toEqual(['TEST_DEPTH: release', 'FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}'])
+    expect(body.filter(([i]) => credentialReads(ls).includes(i)).map(([, l]) => l)).toEqual(['FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}'])
   })
 
   it('deploy-live.yml publishes, releases and deploys the tag in that order, each secret only in its own step', () => {
@@ -771,7 +809,7 @@ describe('.forgejo/workflows', () => {
       ],
     ])
     // Every line in the file that reads a secret or a variable, or names a live credential, is one of those env lines.
-    const envLines = s.slice(1).flatMap((step) => stepEnv(ls, step).map(([i]) => i))
+    const envLines = [...steps(ls, job(ls, 'test')[0]), ...s.slice(1)].flatMap((step) => stepEnv(ls, step).map(([i]) => i))
     expect(credentialReads(ls)).toEqual(envLines.filter((i) => /secrets|vars\./.test(ls[i])))
   })
 

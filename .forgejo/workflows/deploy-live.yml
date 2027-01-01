@@ -1,8 +1,9 @@
 # A pushed release tag vX.Y.Z tests, publishes, releases and deploys itself.
 # A maintainer pushes the annotated tag; nothing else starts it.
 #
-#   test         ./ctl.sh test on the tag's commit: the static checks, the tests of what changed since the tag before it
-#                (scripts/test-changed.mjs), the builds and the packed package. Never the whole suite.
+#   test         ./ctl.sh test on the tag's commit: the static checks, the tests of what changed since the last release whose
+#                run ended green (ci/test-scope.py, scripts/test-changed.mjs), the builds and the packed package. Never the
+#                whole suite.
 #   deploy-live  needs test, so a red suite sends nothing. Three steps, in order, none with an if: (a failed step stops
 #                the job, and nothing after it runs):
 #                  ./ctl.sh publish --tag   sends vX.Y.Z@<sha> to the publish receiver, which
@@ -21,7 +22,8 @@
 # Least privilege. Forgejo ignores permissions: and scopes no secret by environment (every run gets every repository
 # secret), so the wall is twofold: each secret is read only in the env of the step that needs it, and each SSH key can
 # run only its receiver's forced command on that host, which takes one word and fetches the tag from the forge itself.
-# The test job runs dependencies' code (vite, vitest), so its checkout keeps no token and it reads no secret. The
+# The test job runs dependencies' code (vite, vitest), so its checkout keeps no token, and the one login it reads is the run's
+# own, in the step that asks the forge for the last green release. The
 # deploy-live job runs only this repository's ctl.sh and Node scripts (built-in modules only, on the runner's own Node);
 # its checkout keeps the job's automatic token because ctl.sh asks
 # origin, not the checkout, whether the tag is annotated and where it points (git ls-remote origin), and the
@@ -51,7 +53,11 @@ jobs:
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version-file: package.json
+      # The login answers one question, which earlier release ended green; ctl.sh drops it before any dependency runs.
       - run: ./ctl.sh test
+        env:
+          TEST_DEPTH: release
+          FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   deploy-live:
     name: deploy-live
