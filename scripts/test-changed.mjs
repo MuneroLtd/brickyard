@@ -105,6 +105,8 @@ function main(args) {
   const chosen = select({ files, changed, read: (file) => fs.readFileSync(file, 'utf8'), also })
   const all = files.filter(isTest).length
   console.log(`${list ? 'test: would run the tests of' : 'test-changed:'} ${changed.length} files changed since ${base}; ${chosen.length} of ${all} test files:\n  ${chosen.join('\n  ')}`)
+  const left = also.filter((file) => !chosen.includes(file) && file !== INDEX)
+  if (left.length > 0) console.log(`test-changed: named and not run here (a browser test is started by hand): ${left.join(' ')}`)
   if (chosen.length > all * MOST) {
     console.error('test-changed: refused: that is nearly the whole suite. Name a nearer commit: node scripts/test-changed.mjs <commit>')
     return 1
