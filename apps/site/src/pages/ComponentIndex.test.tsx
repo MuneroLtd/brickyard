@@ -10,9 +10,10 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import index from '@munero/brickyard/index.json'
 import { BrickyardProvider } from '@munero/brickyard/BrickyardProvider'
+import latest from 'virtual:brickyard/latest-release'
 import recent from 'virtual:brickyard/recent-labels'
 import { expectNoAxeViolations } from '../../../../src/test/a11y'
-import { changelogReleases, recentLabel, recentWindow } from '../../../../scripts/changelog.mjs'
+import { changelogReleases, datedReleases, recentLabel, recentWindow } from '../../../../scripts/changelog.mjs'
 import { PREVIEWS } from '../previews'
 import { WORDS } from '../words'
 import { ComponentIndex, families } from './ComponentIndex'
@@ -55,10 +56,16 @@ describe('the component index labels', () => {
     }
   })
 
+  it('names the newest release in the intro, whichever release last changed a component', () => {
+    renderIndex()
+    expect(latest.version).toBe(datedReleases(RELEASES)[0]?.version)
+    expect(screen.getByTestId('components.version')).toHaveTextContent(`${index.components.length} components in Brickyard ${latest.version}.`)
+  })
+
   it("names the window in the intro and links that line's newest release on the changelog", () => {
     renderIndex()
     const intro = screen.getByTestId('components.recent')
-    expect(intro).toHaveTextContent(`new or updated in ${WINDOW?.line ?? ''}`)
+    expect(intro).toHaveTextContent(`marked New or Updated last changed in ${WINDOW?.line.replace('.x', '') ?? ''}.`)
     const link = within(intro).getByRole('link')
     expect(link).toHaveAttribute('href', recent.href)
     expect(recent.href).toMatch(new RegExp(`^/changelog/#${(WINDOW?.releases[0]?.version ?? 'x').replace(/\./g, '')}-`))

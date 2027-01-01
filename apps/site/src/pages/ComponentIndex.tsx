@@ -17,6 +17,7 @@ import { SearchField } from '@munero/brickyard/SearchField'
 import { Stack } from '@munero/brickyard/Stack'
 import { StatusLine } from '@munero/brickyard/StatusLine'
 import { keyedTid } from '@munero/brickyard/testing'
+import latest from 'virtual:brickyard/latest-release'
 import recent from 'virtual:brickyard/recent-labels'
 import { Md } from '../../../copy'
 import { absentFor } from '../absent'
@@ -82,11 +83,11 @@ export function ComponentIndex({ previews }: { readonly previews?: Readonly<Reco
             <Stack gap="3">
               <PageHeader title="Components" testId="components.header" />
               <Prose>
-                <p>
-                  {COMPONENTS.length} components. Each one's page shows it live, in every state, with its props, keyboard use and test IDs.
+                <p data-testid="components.version">
+                  {COMPONENTS.length} components in Brickyard {latest.version}. Each one's page shows it live, in every state, with its props, keyboard use and test IDs.
                 </p>
                 <p data-testid="components.recent">
-                  A component new or updated in {recent.line} says so beside its name; <a href={recent.href}>the changelog from {recent.version}</a> says what changed.
+                  A component marked New or Updated last changed in {recent.line.replace('.x', '')}. <a href={recent.href}>See what changed in the changelog</a>.
                 </p>
               </Prose>
             </Stack>

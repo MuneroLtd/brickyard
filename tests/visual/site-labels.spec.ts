@@ -85,7 +85,7 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(rows).toHaveLength(INDEX.components.length)
       expect(Object.fromEntries(rows.filter(([, w]) => w !== null))).toEqual(Object.fromEntries(EXPECTED))
       const intro = page.getByTestId('components.recent')
-      await expect(intro).toContainText(`new or updated in ${WINDOW?.line ?? ''}`)
+      await expect(intro).toContainText(`marked New or Updated last changed in ${WINDOW?.line.replace('.x', '') ?? ''}.`)
       expect(await page.evaluate(pageOverflow)).toBeNull()
       expect(await axeViolations(page)).toEqual([])
       await page.getByTestId('components.tile.recent').first().evaluate((el) => el.scrollIntoView({ block: 'center' }))
