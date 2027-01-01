@@ -5,22 +5,24 @@
                   [--labels a,b] [--format text|json|github] [--allow-default]
     test-scope.py release       (what a release tests; ./ctl.sh test and test:e2e run it, see RELEASE)
     test-scope.py selection [--of N]   (a runner's file list on stdin, passed on unless it is nearly the whole suite)
+    test-scope.py slow SUITE REPORT... [--record]   (a suite's slowest tests from its JUnit reports; a new one over the limit needs a reason)
     test-scope.py gate          (in the aggregate gate job: reads NEEDS and SKIP from the environment)
     test-scope.py init          (prints the default config, the starting point of a project's list)
     test-scope.py check [--config ci/test-scope.conf]   (every area glob matches a tracked file)
 
-One script for CI and for a local run, so the PR job and a person at
-the keyboard make the same decision from the same list. Python standard library only; it shells out
-to git and nothing else. It is written to be shared; a project
-carries a byte-identical copy at ci/test-scope.py beside its ci/test-scope.conf.
+One script for CI and for a local run, so the PR job and whoever is at the keyboard make the same
+decision from the same list. Python standard library only; it shells out to git and nothing else. Every
+project carries the same file, byte for byte, at ci/test-scope.py; what is its own is ci/test-scope.conf beside it.
 
 THE DECISION
   * pull_request, a branch push, a dispatch and a local run are decided from the diff. A schedule (a nightly, where the
     project has one) runs everything: full=true, e2e=in-depth, every area and self-test on. Anything else does so on the maintainer's word alone:
     --test-all "<the maintainer's words>, <date>" (a dispatch's input), or a line "Test-All: <the maintainer's words>, <date>" in a
-    commit message (a dispatch reads none). What a release tests is the release subcommand's to say (RELEASE).
+    commit message (a dispatch reads none). The line is a record of the maintainer's words; this script checks its form and does not
+    verify that the maintainer said them. In commit messages the newest valid line counts, so a bad or repeated one needs no
+    rewritten history; with only invalid ones the scope is refused. What a release tests is the release subcommand's to say (RELEASE).
   * A dispatch takes --base (the workflow gives origin/<default branch> when the input is empty) and --cases, the test
-    files that must run whatever the diff says (cases a person named). A case that is no tracked test
+    files that must run whatever the diff says (the planned cases). A case that is no tracked test
     file, or that no area maps, is exit 2; so is a dispatch with an empty diff and no case.
   * In CI the event and the ref are the runner's own: GITHUB_EVENT_NAME and GITHUB_REF (set by both
     forges for every step: GitHub's default environment variables; forgejo/runner act/runner/
@@ -48,6 +50,9 @@ THE DECISION
         no area maps, or code the browser tests share), the e2e: files of [short-list]. Nothing else: the areas' e2e: lines, and
         the specs that import or read a changed file, are the release's; reasons names the areas whose specs wait for it. A spec
         the change adds or edits that no area holds, or only areas with no browser job, is exit 2: no job would run it;
+      - a browser spec is a .spec or .test file that an e2e: line names, or one in a folder called e2e or playwright. There a
+        .test file is a unit test when the e2e: globs that reach the folder say .spec and none says .test: tests/e2e/clean-up.test.ts
+        beside tests/e2e/*.spec.ts. It runs by name in the jobs of the area whose test: line names it; with no such line, exit 2;
       - [e2e-in-depth] paths and content regexes apply to changed files selected by an area with
         e2e: specs (an old config with [always-full]: to every changed file, as before). The label test-scope:e2e-in-depth or trailer "Test-Scope: e2e-in-depth" can
         also select e2e=in-depth: more engines for the specs chosen, never more specs. The default is e2e=quick (Chromium desktop);
@@ -56,8 +61,9 @@ THE DECISION
         builds): a prose-docs, plan or tracker-only change runs only the scope job and the gate.
 
 STANDS ON — a push that since the pull request's last green run changed only records and leaf tests runs those tests
-  alone, and names that run. Every other push, and any doubt, gets the whole pull request's selection as above. The conditions
-  and their reasons are in references/test-scope.md, *A later push*.
+  alone, and names that run. Every other push, and any doubt, gets the whole pull request's selection as above. It
+  holds only while that run's commit is in this head's history with the same merge base and nothing failed or was run
+  again, in it or since; where a condition fails, reasons says which.
 
 OUTPUT KEYS (--format github prints key=value lines for $GITHUB_OUTPUT; json prints one object)
   full          true|false
@@ -172,18 +178,19 @@ CHECK (test-scope.py check) — every [area], e2e:, [every-page] and [short-list
   follows callers and aliases.
   Unused optional globs in the other lists appear as notes.
 
-RELEASE (test-scope.py release) — the tests a release runs: those of what changed, never a whole suite
-  (guides/deployment.md, Release flow). The base is the nearest earlier tag of exactly the form vX.Y.Z in HEAD's
+RELEASE (test-scope.py release) — the tests a release runs: those of what changed, never a whole suite.
+  The base is the nearest earlier tag of exactly the form vX.Y.Z in HEAD's
   history (a tag on HEAD itself is not earlier) whose own release run ended green; a red one is passed over, because
   what failed there or never ran must stay in the selection. With none, the newest commit in that history with a green
   nightly (a scheduled run) of a workflow that calls this script; a dispatch tests a part, so it never counts. Both are
   asked of the forge (GITHUB_API_URL, GITHUB_REPOSITORY, FORGE_TOKEN). With none, the tag's message names the first sprint's start, "Test-Base: <full sha>".
   The short list runs too where the base proves nothing: in the engines the nightly does not run (nightly-engines),
   and in every one, with the unit half, after Test-Base.
-  Before the tag exists, RELEASE_MESSAGE_FILE names the file with the message it will carry (scripts/release-check.py
-  asks this at the head to be tagged, so a stop costs no version number); on a tag it is not read.
-  "Test-All: <the maintainer's words>, <date>" in the message runs everything. Only a maintainer asks for that: no variable
-  and no default does it, and nobody else writes the line. stdout:
+  Before the tag exists, RELEASE_MESSAGE_FILE names the file with the message it will carry (ask
+  at the head to be tagged, so a stop costs no version number); on a tag it is not read.
+  "Test-All: <the maintainer's words>, <date>" in the message runs everything. Only the maintainer asks for that: no variable
+  and no default does it, and nobody else writes the line from their own judgement: it is a record of the maintainer's words that
+  this script does not verify. A tag's message has one such line, and one Test-Base: line, at most. stdout:
     run        specs (the files in e2e_specs) | none (no browser test) | all (Test-All: since and tests are empty)
     e2e        engines (desktop Chromium, Firefox and WebKit) | in-depth (every project: a change the
                [e2e-in-depth] list names) | none
@@ -192,10 +199,12 @@ RELEASE (test-scope.py release) — the tests a release runs: those of what chan
     graph      on | off: with off ([list-alone]) they trace nothing, and tests is the whole list
     tests      unit and integration test files to run beside that (TEST_FILES)
     areas      the [area] sections a counted change is in: a suite with no selector of its own (ctest, swift test) runs
-               nothing when its area is not among them, and stops when it is
+               nothing when its area is not among them, and stops for the maintainer when it is
+    self_tests the [self-test] sections whose tooling changed since the base (all of them with Test-All): the checks of
+               ctl.sh, of the workflow files and of the conformance rules run for these and for no others
     base       what the base is, and its commit
     covers     what the base stands for: unit, integration, and the engines whose browser tests ran there
-    untested   changed files that no test names or covers; the log says NOT TESTED for each. With graph=on a code file the
+    untested   changed files that no test names or covers, but for tooling: a file a [self-test] holds and no [area] does; the log says NOT TESTED for each. With graph=on a code file the
                runner alone can trace is not among them: the log names it as left to the runner's import graph
     reason     one line
   stderr is the record for the log: how many commits back the base is, the tags passed over, each deleted test file; a stop
@@ -207,7 +216,7 @@ RELEASE (test-scope.py release) — the tests a release runs: those of what chan
   [ignore] is the base's: a path this release added to the list still counts, and the log says so.
   Not counted: a manifest or lockfile whose only change is the project's own version (version_only), and a file
   named CHANGELOG or CHANGES (.md or no extension), unless [every-page] names it without a wildcard.
-  Exit 2, nothing tested and the release stopped, with a message: a shallow checkout (its tags are
+  Exit 2, nothing tested and the release stopped, with a message for whoever runs the release: a shallow checkout (its tags are
   missing); git or the forge does not say what changed; no base at all; a needed half of [short-list] is missing;
   a Test-Base outside the history or with no change after it, or a Test-All without words and date; the selection is
   (nearly) the whole suite (NEARLY_ALL, or the project's own [release] stop-at; the share is always printed). readers finds a file by the name a test writes out, so
@@ -244,6 +253,7 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 from typing import NamedTuple
+from xml.etree import ElementTree
 
 try:
     import tomllib
@@ -253,6 +263,7 @@ except ImportError:   # Python < 3.11: a TOML manifest is then never "only the v
 DIFF_EVENTS = {"pull_request", "local", "push", "workflow_dispatch"}
 FULL_EVENTS = {"schedule"}
 SPEC = re.compile(r"\.(spec|test)\.[cm]?[jt]sx?$")
+BROWSER_FOLDER = re.compile(r"(?:^|/)(?:e2e|playwright)/")
 LABEL_FULL, LABEL_DEPTH = "test-scope:full", "test-scope:e2e-in-depth"
 LEGACY_WARNING = "warning: [always-full] is deprecated; map its paths in [area] or [self-test] sections"
 # Files no affected-test selector traces to a test (jest --changedSince, vitest --changed, pytest --testmon, the Go
@@ -300,9 +311,14 @@ PACKAGED = re.compile(r"\.(?:go|rs)$")
 # lower: past it a release needs the maintainer's word, and one that touches half the tests is still a selection. A project that
 # measured its own releases sets a lower one: [release] stop-at.
 NEARLY_ALL, SMALL_SUITE = 80, 20
+# slow: how many tests the list names, and the share of a suite's recorded tests that a new one may be as slow as. The limit
+# in seconds is the project's own measurement; both numbers here are ASSUMPTIONS (the slowest one in a hundred is an exception).
+SLOWEST, SLOW_RANK = 10, 99
 # STANDS ON: the plan and the tracker; test files that are used by an import or a class name alone (a Go or Rust test shares
 # code with its package unseen); the states of a run that speak of no failure
 RECORD = re.compile(r"(?:plan|\.sdlc|\.beads)/")
+# a ticket's own criteria and test plan: a proof made before they changed does not count, so its tests run again
+TICKET_PLAN = re.compile(r"plan/stories/[1-9][0-9]*/")
 LEAF = re.compile(SPEC.pattern + r"|(?:^|/)test_[^/]+\.py$|_test\.py$|Test\.php$")
 NOT_RED = {"success", "running", "waiting", "blocked", "cancelled", "skipped"}
 ENGINES = ("chromium", "firefox", "webkit")
@@ -317,7 +333,7 @@ DEFAULT_CONF = """\
 [ignore]
 # changes that run no job: prose docs, the plan and the tracker. A path an [area] owns runs that area
 # whatever this list says. Map any docs a build reads (docs/openapi.yaml, src/content/**/*.md).
-# .sdlc/** is settings of the tools that merge and plan.
+# .beads/** and .sdlc/** are a tracker's own metadata, where the project has one.
 docs/**/*.md
 /*.md
 plan/**
@@ -374,7 +390,7 @@ content: \\.focus\\(|focus-visible|focus-within|focus-trap|\\btabindex\\b|\\bine
 # Only when the nightly runs its browser tests in more than Chromium.
 # [release]
 # nightly-engines: chromium firefox webkit
-# A release whose selection reaches this share stops (80% without the line; set it from measured releases).
+# A release whose selection reaches this share stops for a maintainer (80% without the line; set it from measured releases).
 # stop-at: 50%
 #
 # The cheap gates (lint, typecheck, build): they run on any change outside [ignore].
@@ -727,13 +743,13 @@ def key(name: str) -> str:
 
 def parse_conf(text: str) -> dict:
     conf = {"legacy-paths": None, "ignore": [], "e2e-in-depth": [], "content": [], "depth-jobs": [], "areas": {},
-            "self-tests": {}, "any-change": [], "every-page": [], "short-e2e": [], "short-test": [], "short-always": [], "nightly-engines": ["chromium"], "stop-at": NEARLY_ALL, "list-alone": None}
+            "self-tests": {}, "any-change": [], "every-page": [], "short-e2e": [], "short-test": [], "short-always": [], "nightly-engines": ["chromium"], "stop-at": NEARLY_ALL, "list-alone": None, "slow-tests": []}
     section, seen_keys = None, set()
     for n, raw in enumerate(text.splitlines(), 1):
         line = raw.split(" #", 1)[0].strip() if not raw.lstrip().startswith("content:") else raw.strip()
         if not line or line.startswith("#"):
             continue
-        m = re.fullmatch(r"\[(always-full|ignore|e2e-in-depth|any-change|every-page|short-list|list-alone|release|(area|self-test)\s+([\w.-]+))\]", line)
+        m = re.fullmatch(r"\[(always-full|ignore|e2e-in-depth|any-change|every-page|short-list|list-alone|slow-tests|release|(area|self-test)\s+([\w.-]+))\]", line)
         if m:
             section = m.group(1) if not m.group(3) else (m.group(2), m.group(3))
             if section == "always-full":
@@ -753,6 +769,11 @@ def parse_conf(text: str) -> dict:
             raise ConfError(f"line {n}: unknown section {line}")
         if section is None:
             raise ConfError(f"line {n}: a pattern before any [section]")
+        if section == "slow-tests":   # a test's name may hold anything, " #" and ":" too
+            if not re.search(r"\S - \S", raw):
+                raise ConfError(f"line {n}: [slow-tests] takes '<test, as the list prints it> - <why it must be slow>'")
+            conf[section].append(raw.strip())
+            continue
         key_, _, val = line.partition(":")
         kv = key_.strip() if _ and re.fullmatch(r"content|job|e2e|test|folder|always|nightly-engines|stop-at", key_.strip()) else None
         val = val.strip()
@@ -869,10 +890,52 @@ def path_owners(sections: dict, path: str) -> set[str]:
     return glob_owners(sections, path) | region_owners(sections, path)
 
 
+@functools.lru_cache(maxsize=None)
+def glob_words(text: str) -> tuple[tuple[Glob, str], ...]:
+    """What a glob with a wildcard in its file name says of a folder: (any file of the folders it reaches, "spec" or "test"), for
+    each alternative that has the word. A line that names one file says nothing of the others."""
+    out = []
+    for alt in expand_braces(text):
+        folder, slash, name = alt.rpartition("/")
+        word_ = re.search(r"\.(spec|test)\b", name)
+        if word_ and re.search(r"[*?\[]", name):
+            out.append((Glob(f"{folder}{slash}*"), word_.group(1)))
+    return tuple(out)
+
+
 def is_browser(conf: dict, path: str) -> bool:
-    """A browser test: a spec an area or the [short-list] names as e2e:, or one in a folder called e2e or playwright."""
+    """A browser test: a spec an area or the [short-list] names as e2e:, or one in a folder called e2e or playwright, except a
+    .test file where the e2e: globs that reach the folder say .spec and none says .test."""
+    kind = SPEC.search(path)
+    if not kind:
+        return False
     globs = [g for a in conf["areas"].values() for g in a["e2e"]] + conf["short-e2e"]
-    return bool(SPEC.search(path)) and (matches(globs, path) or bool(re.search(r"(?:^|/)(?:e2e|playwright)/", path)))
+    if matches(globs, path):
+        return True
+    if not BROWSER_FOLDER.search(path):
+        return False
+    return kind.group(1) == "spec" or {w for g in globs for folder, w in glob_words(g.text) if folder.search(path)} != {"spec"}
+
+
+def beside_specs(conf: dict, path: str) -> bool:
+    """A unit test in a folder called e2e or playwright (is_browser says why it is none of the browser's)."""
+    return bool(SPEC.search(path) and BROWSER_FOLDER.search(path)) and not is_browser(conf, path)
+
+
+def test_line_areas(conf: dict, path: str) -> set[str]:
+    """The areas with a job whose test: line names the file."""
+    return {n for n, a in conf["areas"].items() if a["jobs"] and matches(a["tests"], path)}
+
+
+def unit_areas(conf: dict, path: str) -> set[str]:
+    """The areas whose job runs a unit test beside browser specs: a test: line says so, a glob of the folder does not."""
+    return test_line_areas(conf, path) if beside_specs(conf, path) else set()
+
+
+def unrun(conf: dict, chosen: set[str]) -> list[str]:
+    """What no job would run: each unit test beside browser specs that no area's test: line names."""
+    return [f"no [area] with a job names {f} on a test: line, so no job would run it: it is a unit test, as the e2e: globs of its folder say .spec. "
+            f"Add the line \"test: {f}\" to the area whose job runs it, or, if it is a browser test, \"e2e: {f}\" to an area whose job runs the browser tests" for f in sorted(chosen) if beside_specs(conf, f) and not unit_areas(conf, f)]
 
 
 def contents(revision: str, paths: list[str]) -> dict[str, str]:
@@ -1130,7 +1193,7 @@ def browser_folders(specs: set[str], tracked: set[str], alone: bool) -> set[str]
     """The folders of browser tests: those under e2e or playwright and, with [list-alone], those holding more specs than
     other files."""
     files, tests = (Counter(posixpath.dirname(f) for f in fs) for fs in (tracked, specs))
-    return {d for d, n in tests.items() if d and (re.search(r"(?:^|/)(?:e2e|playwright)/", d + "/") or alone and 2 * n > files[d])}
+    return {d for d, n in tests.items() if d and (BROWSER_FOLDER.search(d + "/") or alone and 2 * n > files[d])}
 
 
 def short_list_stands_in(conf: dict, read: dict[str, set[str]], specs: set[str], folders: set[str]) -> dict[str, set[str]]:
@@ -1553,7 +1616,7 @@ def reaches_nothing(conf: dict, path: str, head: str) -> bool:
     areas = conf["areas"]
     owners = path_owners(areas, path)
     test = bool(TEST_FILE.search(path))
-    if path in RULE_FILES or FLOW_FILE.match(path) or path_owners(conf["self-tests"], path):   # a self-test's job reads it
+    if path in RULE_FILES or FLOW_FILE.match(path) or TICKET_PLAN.match(path) or path_owners(conf["self-tests"], path):   # a self-test's job reads it
         return False
     if test:
         holders = {n for n, a in areas.items() if matches(a["e2e"], path)} or glob_owners(areas, path)
@@ -1645,13 +1708,13 @@ def decide(conf: dict, event: str, base: str | None, head: str, labels: set[str]
     trailers = []
     for m in re.finditer(r"(?im)^test-scope:[ \t]*(.+)$", log):
         trailers += re.split(r"[\s,]+", m.group(1).strip().lower())
-    words = test_all(log, "a commit message has a Test-All: line")
+    words = commits_test_all(log)
     if words:
         return everything(f"everything runs, on the maintainer's word: {words}")
     if "full" in trailers or LABEL_FULL in labels:
         raise ScopeError(f"{'the label ' + LABEL_FULL if LABEL_FULL in labels else 'a commit line Test-Scope: full'} asks for a whole run, and no commit message "
                          "carries the maintainer's words for it. Take it off, or, when the maintainer asked, add a commit whose message has the line "
-                         "Test-All: <the maintainer's words>, <YYYY-MM-DD>")
+                         "Test-All: <the maintainer's words>, <YYYY-MM-DD>: a record of those words, which this script does not verify")
 
     files = set(names("diff", "--no-renames", "--name-only", "-z", revision))
     local = event == "local" and head == "HEAD"
@@ -1685,7 +1748,7 @@ def decide(conf: dict, event: str, base: str | None, head: str, labels: set[str]
     region_paths = {r.path for a in sections.values() for r in a["regions"]}
     browser_files, owned, shared, search, region_why, unmapped = set(), {}, [], [], [], []
     for path in sorted(files):
-        owners = glob_owners(areas, path)
+        owners = glob_owners(areas, path) | unit_areas(conf, path)
         selftest_owners = glob_owners(selftests, path)
         untraced = matches(untraced_globs, path) or matches(conf["every-page"], path)
         if path in region_paths:
@@ -1729,9 +1792,12 @@ def decide(conf: dict, event: str, base: str | None, head: str, labels: set[str]
     for case in cases:
         if case not in tracked or not is_browser(conf, case) and case not in test_files:
             raise ScopeError(f"the case {case} is no test file of this commit: name each planned case's file as git has it")
-        owners = {n for n, a in areas.items() if matches(a["e2e"], case)} or glob_owners(areas, case) or nearest_areas(directories, case)
+        if stop := unrun(conf, {case}):
+            raise ScopeError(stop[0])
+        owners = ({n for n, a in areas.items() if matches(a["e2e"], case)} or unit_areas(conf, case) or glob_owners(areas, case)
+                  or nearest_areas(directories, case) or not is_browser(conf, case) and test_line_areas(conf, case))
         if not owners:
-            raise ScopeError(f"no [area] of ci/test-scope.conf names the case {case}, so no job would run it: add it to the area's e2e: line or globs")
+            raise ScopeError(f"no [area] of ci/test-scope.conf names the case {case}, so no job would run it: add it to the area's {'e2e' if is_browser(conf, case) else 'test'}: line or globs")
         res["changed"] = True
         res["areas"].update(dict.fromkeys(owners, True))
     all_specs = {f for f in tracked if is_browser(conf, f)}
@@ -1765,7 +1831,10 @@ def decide(conf: dict, event: str, base: str | None, head: str, labels: set[str]
         res["reasons"] += packaged_notes(packaged)
         if gone:
             res["diagnostics"].append(f"DELETED or renamed test, it no longer runs under this name: {', '.join(gone)}")
-    own = {f for f in files & test_files if not matches(conf["ignore"], f) or glob_owners(sections, f)}
+    pictured = {spec for p, spec in spec_of.items() if spec != p and beside_specs(conf, spec)}
+    own = {f for f in (files | pictured) & test_files if not matches(conf["ignore"], f) or glob_owners(sections, f) or unit_areas(conf, f)}
+    if own & pictured:
+        res["changed"] = True   # by its picture, which [ignore] may match
     if shared:
         short_tests = {f for f in tracked if matches(conf["short-test"], f)}
         res["reasons"].append(f"no test selector traces {', '.join(shared[:5])}{' and more' if len(shared) > 5 else ''}: the tests that name it and the [short-list]'s test: files run")
@@ -1791,7 +1860,7 @@ def decide(conf: dict, event: str, base: str | None, head: str, labels: set[str]
     by_code = {name for p, by in owned.items() if not TEST_FILE.search(p) and not is_browser(conf, p) for name in by}
     if alone:
         selected = [name for name in selected if name in by_code]
-    # the browser specs the change adds or edits and a dispatch's cases;
+    # the browser specs the change adds or edits and a dispatch's cases, so a pull request waits for its own tests alone;
     # with none added or edited, the [short-list]. An area's e2e: line, and the specs that read or import a changed file, are the release's
     specs = edited | {f for f in cases if f in all_specs}
     helpers = {p for p in shared + search if alone and TRACED.search(p) and any(p.startswith(d + "/") for d in folders)}
@@ -1812,6 +1881,8 @@ def decide(conf: dict, event: str, base: str | None, head: str, labels: set[str]
     res["reasons"].append(f"picked: {percent(len(specs & all_specs), len(all_specs))} of the browser tests, {percent(len(set(res['tests']) & units), len(units))} of the others"
                           + ("" if alone else " before the runner's own"))
     chosen = set(res["tests"]) | specs
+    if stops := unrun(conf, chosen):
+        raise ScopeError("; ".join(stops))
     res["diagnostics"] += apart_notes(apart, chosen) + dropped_notes(dropped, chosen)
     if alone:
         # a spec that waits for the release tests nothing here
@@ -1820,8 +1891,8 @@ def decide(conf: dict, event: str, base: str | None, head: str, labels: set[str]
                 and not stood.get(p, set()) & specs]
         if lost:
             res["diagnostics"].append(f"NOT TESTED by a test of its own: {', '.join(sorted(lost))}")
-    for f in sorted((chosen if alone else specs) - always):   # a test of an area that did not change needs that area's job
-        holders = {n for n, a in areas.items() if matches(a["e2e"], f)} or glob_owners(areas, f) or nearest_areas(directories, f)
+    for f in sorted((chosen if alone else specs) - always | {f for f in chosen if beside_specs(conf, f)}):   # a test of an area that did not change needs that area's job
+        holders = {n for n, a in areas.items() if matches(a["e2e"], f)} or unit_areas(conf, f) or glob_owners(areas, f) or nearest_areas(directories, f)
         if not holders:
             res["diagnostics"].append(f"{f} is picked and no [area] holds it: it runs only in a job that is on anyway")
         elif not holders & set(on):
@@ -1929,27 +2000,46 @@ def tag_message() -> str:
     return git("for-each-ref", "--format=%(contents)", ref) if git("cat-file", "-t", ref).strip() == "tag" else ""
 
 
-def message_line(message: str, name: str, where: str = "the tag's message") -> str | None:
-    """The value of the message's one "<name>: ..." line, else None."""
-    said = re.findall(rf"(?im)^{name}:[ \t]*(.*?)[ \t\r]*$", message)
+def said_lines(message: str, name: str) -> list[str]:
+    """The values of the "<name>: ..." lines, in their order."""
+    return re.findall(rf"(?im)^{name}:[ \t]*(.*?)[ \t\r]*$", message)
+
+
+def message_line(message: str, name: str) -> str | None:
+    """The value of the one "<name>: ..." line of a tag's message, else None."""
+    said = said_lines(message, name)
     if len(said) > 1:
-        raise ScopeError(f"{where} has {len(said)} {name}: lines: keep one")
+        raise ScopeError(f"the tag's message has {len(said)} {name}: lines: keep one")
     return said[0] if said else None
 
 
 def owner_word(words: str, where: str) -> str:
-    """The owner's words that ask for a whole run, with their date: the one form a tag, a commit and a dispatch take."""
+    """The maintainer's words that ask for a whole run, with their date: the one form a tag, a commit and a dispatch take."""
     if words.startswith("<") or not re.search(r"\w{2}.*\b(?:\d{4}-\d\d-\d\d|\d{1,2}/\d{1,2}/\d{2,4})\b", words):
         raise ScopeError(f"{where} without the maintainer's words and their date: "
-                         "Test-All: <the maintainer's words>, <YYYY-MM-DD>. Only a maintainer asks for a whole run; nobody else writes "
-                         "this line")
+                         "Test-All: <the maintainer's words>, <YYYY-MM-DD>. Only the maintainer asks for a whole run; nobody else writes "
+                         "this line from their own judgement: it is a record of the maintainer's words, which this script does not verify")
     return words
 
 
-def test_all(message: str, where: str = "the tag's message has a Test-All: line") -> str | None:
-    """The value of the message's Test-All: line, else None."""
-    words = message_line(message, "Test-All", where.partition(" has ")[0])
-    return None if words is None else owner_word(words, where)
+def test_all(message: str) -> str | None:
+    """The value of a tag's Test-All: line, else None."""
+    words = message_line(message, "Test-All")
+    return None if words is None else owner_word(words, "the tag's message has a Test-All: line")
+
+
+def commits_test_all(log: str) -> str | None:
+    """The newest valid Test-All: line of a branch's commit messages (git log gives the newest first), else None. A pushed
+    message cannot be taken back without rewriting history, so an invalid line stops the scope only when no line is valid."""
+    refused = None
+    for words in said_lines(log, "Test-All"):
+        try:
+            return owner_word(words, "a commit message has a Test-All: line")
+        except ScopeError as e:
+            refused = refused or e
+    if refused:
+        raise refused
+    return None
 
 
 def holds(sha: str, head: str = "HEAD") -> bool:
@@ -2085,7 +2175,7 @@ def refuse_nearly_all(what: str, selected: int, total: int, stop_at: int) -> Non
                          + (f"(nearly) the whole suite ({percent(selected, total)}), which a release never runs. " if stop_at == NEARLY_ALL else f"{percent(selected, total)}, and this project stops a release from {stop_at}% on (stop-at). ") +
                          "Nothing has run. Map the change more finely in ci/test-scope.conf, or look for a rule of the test runner that "
                          "reruns everything (vitest forceRerunTriggers). The one other way is the maintainer's own word, in the tag's message: "
-                         "Test-All: <the maintainer's words>, <date>; nobody else writes it")
+                         "Test-All: <the maintainer's words>, <date>; nobody else writes it from their own judgement")
 
 
 def decides_release(path: str, base: str) -> bool:
@@ -2139,7 +2229,8 @@ def decide_release(conf: dict, log: list[str], config: str = "ci/test-scope.conf
     message = tag_message()
     words = test_all(message)
     if words:
-        return {"run": "all", "e2e": "in-depth", "e2e_specs": [], "since": "", "graph": graph, "tests": [], "areas": sorted(areas), "base": "none, everything runs", "covers": "",
+        return {"run": "all", "e2e": "in-depth", "e2e_specs": [], "since": "", "graph": graph, "tests": [], "areas": sorted(areas),
+                "self_tests": sorted(selftests), "base": "none, everything runs", "covers": "",
                 "untested": [], "reason": f"everything runs, on the maintainer's word: {words}"}
     base, what, engines, tested, red = release_base(conf, message)
     files = names("diff", "--no-renames", "--name-only", "-z", f"{base}..HEAD")
@@ -2158,6 +2249,8 @@ def decide_release(conf: dict, log: list[str], config: str = "ci/test-scope.conf
             for d in g.directories:
                 directories.setdefault(d, set()).add(name)
     specs, tests, reached, touched, passed, search = set(), set(), set(), set(), [], []
+    proofs: set[str] = set()   # the [self-test] sections whose tooling changed
+    proved: set[str] = set()   # the changed files that those sections hold and no area does: tooling, which its own check tests
     owned: dict[str, set[str]] = {}   # each counted path and its areas
     was_ignored = ignored_at(base, config, log)
     short_e2e, short_test = [], []   # why each half of the short list runs
@@ -2166,6 +2259,7 @@ def decide_release(conf: dict, log: list[str], config: str = "ci/test-scope.conf
         if why := uncounted(conf, path, base, "HEAD"):
             return passed.append(f"{path} ({why})")
         touched.update(glob_owners(areas, path))
+        proofs.update(glob_owners(selftests, path))   # before the returns below: a check's own test file is tooling too
         snapshot = SNAPSHOT.match(path)
         spec = snapshot.group(1) if snapshot else path
         if is_browser(conf, spec):
@@ -2173,15 +2267,18 @@ def decide_release(conf: dict, log: list[str], config: str = "ci/test-scope.conf
                 specs.add(spec)
                 reached.add(path)
             return None
-        if TEST_FILE.search(path):
-            if path in here:
-                tests.add(path)
+        if TEST_FILE.search(path) or beside_specs(conf, spec):   # by its picture too
+            if spec in here:
+                tests.add(spec)
             return None
         owners, checks = glob_owners(areas, path), glob_owners(selftests, path)
         if path in region_paths:
             hit, _ = region_hits(sections, path, base, "HEAD", False)
             owners, checks = owners | (hit & areas.keys()), checks | (hit & selftests.keys())
         touched.update(owners)
+        proofs.update(checks)
+        if checks and not owners:
+            proved.add(path)
         shared = None
         if decides_release(path, base):
             shared = "decides what a release tests"
@@ -2263,9 +2360,9 @@ def decide_release(conf: dict, log: list[str], config: str = "ci/test-scope.conf
         if not listed:
             raise ScopeError(f"{why[0]}, and ci/test-scope.conf names no file on a '{kind}:' line in [short-list]: name the few tests that stand in for everything")
         chosen |= listed
-    untested = sorted(p for p in search if not is_tested(conf, p, named[p] | mapped.get(p, set()), all_specs, spec_dirs)
+    untested = sorted(p for p in search if p not in proved and not is_tested(conf, p, named[p] | mapped.get(p, set()), all_specs, spec_dirs)
                       and not (p in reached and is_tested(conf, p, all_specs, all_specs, spec_dirs)) and not stood.get(p, set()) & specs)
-    log += helper_notes(stood, specs) + apart_notes(apart, specs | tests) + dropped_notes(dropped, specs | tests)
+    log += helper_notes(stood, specs) + apart_notes(apart, specs | tests) + dropped_notes(dropped, specs | tests) + unrun(conf, tests)
     left = sorted(p for p in owned if p not in search and not mapped[p])
     if alone:
         log.append("the tests are this list alone: [list-alone] in ci/test-scope.conf leaves out the runner's import graph")
@@ -2280,7 +2377,8 @@ def decide_release(conf: dict, log: list[str], config: str = "ci/test-scope.conf
     if reached:
         log.append("changed and covered: " + ", ".join(sorted(reached)))
     return {"run": "specs" if specs else "none", "e2e": ("in-depth" if depth else "engines") if specs else "none",
-            "e2e_specs": sorted(specs), "since": base, "graph": graph, "picked_for": picked_for, "tests": sorted(tests), "areas": sorted(touched), "base": f"{what} {base}", "covers": covers, "untested": untested,
+            "e2e_specs": sorted(specs), "since": base, "graph": graph, "picked_for": picked_for, "tests": sorted(tests), "areas": sorted(touched),
+            "self_tests": sorted(proofs), "base": f"{what} {base}", "covers": covers, "untested": untested,
             "reason": f"{len(specs)} of {len(all_specs)} browser test file(s), {len(tests)} test file(s) by name ({percent(len(specs & all_specs), len(all_specs))} of the browser tests, "
                       f"{percent(len(tests & unit_files), len(unit_files))} of the others; from {conf['stop-at']}% on the release stops)" + ("" if alone else f", and what the runners trace since {base[:12]}")
                       + (f"; every project: {depth}" if depth else "")}
@@ -2313,7 +2411,7 @@ def release(conf: dict, config: str) -> int:
         print("    " + one(f) + (f" for {one(by[0])}" + (f" and {len(by) - 1} more" if by[1:] else "") if by else ""), file=sys.stderr)
     for f in res["untested"]:
         print(f"  NOT TESTED by a test of its own: {one(f)}", file=sys.stderr)
-    for k in ("run", "e2e", "e2e_specs", "since", "graph", "tests", "areas", "base", "covers", "untested", "reason"):
+    for k in ("run", "e2e", "e2e_specs", "since", "graph", "tests", "areas", "self_tests", "base", "covers", "untested", "reason"):
         print(f"{k}={one(' '.join(res[k]) if isinstance(res[k], list) else res[k])}")
     return 0
 
@@ -2335,13 +2433,13 @@ def time_share(chosen: list[str]) -> str:
     return f"; about {100 * mine / sum(spent.values()):.0f}% of the last measured time" if sum(spent.values()) else ""
 
 
-def selection(total: int | None, stop_at: int) -> int:
+def selection(conf: dict, total: int | None, stop_at: int) -> int:
     """The files a runner says it will run, one per line on stdin, passed on to stdout; exit 2 when they are (nearly)
     the whole suite: total, or the unit and integration test files git tracks."""
     chosen = list(dict.fromkeys(l.strip() for l in sys.stdin if l.strip()))
     try:
         if total is None:
-            total = sum(1 for f in names("ls-files", "-z") if TEST_FILE.search(f) and not re.search(r"(?:^|/)(?:e2e|playwright)/", f))
+            total = sum(1 for f in names("ls-files", "-z") if TEST_FILE.search(f) and (not BROWSER_FOLDER.search(f) or beside_specs(conf, f)))
         refuse_nearly_all("test files", len(chosen), total, stop_at)
     except (ScopeError, subprocess.CalledProcessError, OSError) as e:
         print(f"test-scope selection: STOPPED: {e}", file=sys.stderr)
@@ -2349,6 +2447,61 @@ def selection(total: int | None, stop_at: int) -> int:
     print(f"test-scope selection: {len(chosen)} of {total} test files{time_share(chosen)} ({percent(len(chosen), total)} of the files; from {stop_at}% on a release stops)", file=sys.stderr)
     if chosen:
         print("\n".join(chosen))
+    return 0
+
+
+TIMES = "ci/test-times.json"
+
+
+def junit_times(files: list[str]) -> dict[str, float]:
+    """{<file or class>::<test>: seconds} from the runner's own JUnit reports; a skipped test has no time."""
+    spent: dict[str, float] = {}
+    for f in files:
+        try:
+            cases = list(ElementTree.parse(f).getroot().iter("testcase"))
+        except (OSError, ElementTree.ParseError) as e:
+            raise ScopeError(f"{f} is no JUnit report ({e}): the test command writes it")
+        for case in cases:
+            if case.find("skipped") is None:
+                name = " ".join("::".join(filter(None, (case.get("classname") or case.get("file"), case.get("name")))).split())
+                try:
+                    seconds = float((case.get("time") or "").replace(",", ""))
+                except ValueError:
+                    raise ScopeError(f"{f} gives no time for {name}")
+                spent[name] = max(seconds, spent.get(name, 0.0))
+    return spent
+
+
+def slow(conf: dict, suite: str, reports: list[str], record: bool) -> int:
+    """Lists a suite's slowest tests. The suite's recorded times set its limit; a test that is not recorded yet and is over it
+    needs a reason in [slow-tests]: exit 1 without one. --record adds this run's times to the record."""
+    try:
+        spent = junit_times(reports)
+        book = json.loads(Path(TIMES).read_text()) if Path(TIMES).is_file() else {}
+        known = {n: float(s) for n, s in book.get(suite, {}).items()}
+    except (ScopeError, OSError, ValueError, TypeError, AttributeError) as e:
+        print(f"test-scope slow: could not run: {e}", file=sys.stderr)
+        return 2
+    # a name may hold " - ": each reason is for the longest name it starts with, not for a shorter one inside it
+    excused = {max(named, key=len) for line in conf["slow-tests"] if (named := [n for n in {*spent, *known} if line.startswith(f"{n} - ")])}
+    ranked = sorted(s for n, s in known.items() if n not in excused)   # an excused test does not raise the limit for the others
+    limit = ranked[-(-SLOW_RANK * len(ranked) // 100) - 1] if len(ranked) >= SMALL_SUITE else None
+    late = {n for n, s in spent.items() if limit is not None and s > limit}
+    refused = sorted((n for n in late if n not in known and n not in excused), key=lambda n: -spent[n])
+    print(f"{suite}: {len(spent)} tests ran, {sum(spent.values()):.1f} s in all; " + (
+        f"a new one may take {limit:.2f} s ({SLOW_RANK}% of the {len(ranked)} recorded tests take no longer)" if limit is not None
+        else f"no limit for a new test yet: {len(ranked)} recorded, {SMALL_SUITE} needed (test-scope.py slow {suite} <report> --record)"))
+    for n in sorted(spent, key=lambda n: (-spent[n], n))[:SLOWEST]:
+        print(f"  {spent[n]:8.2f} s  {n}" + (" (over the limit: " + ("a reason is given" if n in excused else "recorded before" if n in known else "NEW, no reason") + ")" if n in late else ""))
+    for n in refused:
+        print(f"SLOW: {n} is new and takes {spent[n]:.2f} s, over {suite}'s limit of {limit:.2f} s. Make it faster, or say why it must be "
+              f"slow under [slow-tests] in ci/test-scope.conf: {n} - <reason>")
+    if refused:
+        return 1
+    if record:
+        book[suite] = dict(sorted({**known, **{n: round(s, 3) for n, s in spent.items()}}.items()))
+        Path(TIMES).write_text(json.dumps(dict(sorted(book.items())), indent=1, ensure_ascii=False) + "\n")
+        print(f"{suite}: {len(book[suite])} times recorded in {TIMES}; commit it")
     return 0
 
 
@@ -2490,8 +2643,8 @@ def main(argv: list[str]) -> int:
     if argv[:1] == ["init"]:
         sys.stdout.write(DEFAULT_CONF)
         return 0
-    sub, rel, sel = (argv[:1] == [w] for w in ("check", "release", "selection"))
-    if sub or rel or sel:
+    sub, rel, sel, slw = (argv[:1] == [w] for w in ("check", "release", "selection", "slow"))
+    if sub or rel or sel or slw:
         argv = argv[1:]
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config", default="ci/test-scope.conf")
@@ -2506,6 +2659,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--allow-default", action="store_true",
                     help="no config file: use the built-in default lists (a local run in a repo without one)")
     ap.add_argument("--of", type=int, default=None, help="selection only: how many there are in all (default: the tracked test files)")
+    if slw:
+        ap.add_argument("suite")
+        ap.add_argument("reports", nargs="+", help="the JUnit files the runner wrote")
+        ap.add_argument("--record", action="store_true", help=f"add these times to {TIMES}")
     a = ap.parse_args(argv)
     cfg = Path(a.config)
     try:
@@ -2522,9 +2679,11 @@ def main(argv: list[str]) -> int:
     if sub:
         return check(conf)
     if sel:
-        return selection(a.of, conf["stop-at"])
+        return selection(conf, a.of, conf["stop-at"])
     if rel:
         return release(conf, a.config)
+    if slw:
+        return slow(conf, a.suite, a.reports, a.record)
     labels = {l.strip().lower() for l in a.labels.split(",") if l.strip()}
     ci_event = os.environ.get("GITHUB_EVENT_NAME", "").strip()
     if ci_event and a.event and a.event != ci_event:
