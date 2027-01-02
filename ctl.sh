@@ -336,7 +336,7 @@ cmd_test() {
     answer="$(python3 -I ci/test-scope.py release)" || die "ci/test-scope.py did not say what this release tests (its message is above)"
     TEST_SINCE="$(sed -n 's/^since=//p' <<<"$answer")"
     TEST_FILES="$(sed -n 's/^tests=//p' <<<"$answer")"
-    [ -n "$TEST_SINCE" ] || die "ci/test-scope.py named no commit to compare with. A Test-All: line in the tag's message does that, and this repository has no run of every test: take the line out"
+    [ -n "$TEST_SINCE" ] || die "ci/test-scope.py named no commit to compare with. A Test-All: line in the tag's message does that, and this repository has no run of every test. A pushed tag is never moved or pushed again: release the next version, with no such line in its tag's message"
     export TEST_SINCE TEST_FILES
   fi
   # Only the question above needs the forge login and the depth, so nothing started below inherits either.

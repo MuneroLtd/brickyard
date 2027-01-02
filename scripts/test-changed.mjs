@@ -12,6 +12,7 @@
 // What runs:
 //   - a changed test file, and every test beside a changed file: in src/<Name>/ or src/eslint/, or named after it
 //   - for a changed file that components share (src/internal, src/testing...), the tests of the components importing it
+//   - for the changelog, index.json or package.json, the tests that read them
 //   - the short tests that hold the whole repository's text to its rules (ALWAYS)
 // More than half of all test files is refused, and said: that is the whole suite under another name.
 // src/index.test.tsx is left out: npm run index:check runs it on its own.
@@ -30,15 +31,25 @@ export const ALWAYS = [
   'src/eslint/noInternalClass.test.ts',
   'apps/site/src/docs/build.test.ts',
 ]
-/** What the site builds its release line, labels, recent changes and release summaries from. */
-const CHANGELOG_INPUTS = ['CHANGELOG.md', 'index.json', 'scripts/changelog.mjs', 'apps/site/changelog-modules.ts']
-/** The tests that hold the site to those files: no import leads from most of them to a test. */
-export const CHANGELOG_READERS = [
-  'apps/site/src/changelog.test.ts',
-  'apps/site/src/pages/Changelog.test.tsx',
-  'apps/site/src/pages/ComponentIndex.test.tsx',
-  'apps/site/src/pages/ComponentPage.test.tsx',
-  'apps/site/src/pages/Landing.test.tsx',
+/** What the site builds its release line, labels, recent changes, release summaries and accessibility page from. */
+export const CHANGELOG_INPUTS = ['CHANGELOG.md', 'index.json', 'scripts/changelog.mjs', 'apps/site/changelog-modules.ts']
+/**
+ * Whether a test reads those files: by name, through a module the site's build makes from them, or by rendering
+ * /changelog/ or every route. No import leads from the files to most of these tests, so the text says it.
+ */
+export const readsChangelog = (text) => /CHANGELOG\.md'|'\/changelog\/'|\bprerender\(|virtual:brickyard\/(?:accessibility|component-changes|recent-labels|release-summaries)'/.test(text)
+/**
+ * The tests that hold something else to a field of package.json: the version and the results on the accessibility page,
+ * the peers that Get started names, the scripts run side by side, the image's Node version, the development-only
+ * packages. What is generated from it (llms.txt, agent-docs/, the lint plugin's version) has a check of its own.
+ */
+export const PACKAGE_READERS = [
+  'apps/site/src/pages/Accessibility.test.tsx',
+  'apps/site/src/pages/Start.test.tsx',
+  'scripts/accessibility.test.mjs',
+  'scripts/side-by-side.test.mjs',
+  'scripts/staging-image.test.mjs',
+  'src/formSchema/no-validator.test.ts',
 ]
 /** The largest share of the test files one change may run. */
 const MOST = 0.5
@@ -72,7 +83,10 @@ export function select({ files, changed, read, also = [] }) {
         if (user !== undefined && /\.tsx?$/.test(f) && !isTest(f) && !f.includes('.catalogue.') && importsIt.test(read(f))) inFolder(`src/${user}`)
       }
     }
-    if (CHANGELOG_INPUTS.includes(file)) CHANGELOG_READERS.forEach((t) => chosen.add(t))
+    if (CHANGELOG_INPUTS.includes(file)) tests.filter((t) => readsChangelog(read(t))).forEach((t) => chosen.add(t))
+    if (file === 'package.json') PACKAGE_READERS.forEach((t) => chosen.add(t))
+    // Its short list is held equal to ALWAYS.
+    if (file === 'ci/test-scope.conf') chosen.add('scripts/test-changed.test.mjs')
     if (file === 'ctl.sh' || file.startsWith('.forgejo/')) chosen.add('scripts/ctl.test.mjs')
     if (/^(?:Dockerfile|\.dockerignore|\.gitattributes|deploy\/.*)$/.test(file)) chosen.add('scripts/staging-image.test.mjs')
   }

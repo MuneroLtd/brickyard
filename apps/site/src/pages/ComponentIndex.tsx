@@ -1,6 +1,7 @@
 // The component index (/components/): every component as a tile, a small real picture over its name and what tells it from
-// its neighbours, grouped by family (the most used first) and filtered by a field at the top. A component new or updated
-// in the newest minor line that changed any carries that word as a Tag beside its name. The whole tile is the name's link.
+// its neighbours, grouped by family (the most used first) and filtered by a field at the top. The labels
+// cover every release in the newest minor line that changed a component: one that was new or updated in it has that word
+// as a Tag beside its name. The whole tile is the name's link.
 //
 // The pictures are drawn while the page is pre-rendered (previews.tsx) and are inert: not a tab stop, not read out, since
 // the name and the words beside each say what it is. They are aria-hidden too, for test tools that find a role inside

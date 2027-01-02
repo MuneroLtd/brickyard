@@ -510,6 +510,13 @@ describe('./ctl.sh release-tag commands (deploy --target live --tag, publish --t
       }
     })
 
+    it('with no commit named, says to release the next version: a pushed tag is never moved', async () => {
+      scope("print('run=all\\nsince=\\ntests=')")
+      const r = await run(['test'], release)
+      expect(r.out).toContain('release the next version')
+      expect(r.out).not.toContain('take the line out')
+    })
+
     it('with TEST_LIST=1 lists the tests and starts nothing', async () => {
       scope("print('run=none\\nsince=abc123\\ntests=a.test.ts')")
       write(path.join(checkout, 'scripts/test-changed.mjs'), "console.log('test: would run', process.argv.slice(2).join(), process.env.TEST_SINCE, process.env.TEST_FILES, process.env.FORGE_TOKEN ?? 'no login')\n")

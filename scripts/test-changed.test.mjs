@@ -3,8 +3,15 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ALWAYS, CHANGELOG_READERS, lastPublished, leftOut, select } from './test-changed.mjs'
+import { ALWAYS, CHANGELOG_INPUTS, PACKAGE_READERS, lastPublished, leftOut, readsChangelog, select } from './test-changed.mjs'
 
+/** A test that reads the changelog, by each way one does. */
+const CHANGELOG_TESTS = {
+  'apps/site/src/changelog.test.ts': "fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8')",
+  'apps/site/src/pages/Accessibility.test.tsx': "import built from 'virtual:brickyard/accessibility'",
+  'apps/site/src/pages/DocPage.test.tsx': "['/changelog/', 'Changelog']",
+  'apps/site/src/routes.test.tsx': 'files = await prerender(TEMPLATE)',
+}
 const FILES = {
   'src/Button/Button.tsx': "import { tid } from '../internal/testid'",
   'src/Button/Button.test.tsx': '',
@@ -18,7 +25,9 @@ const FILES = {
   'scripts/ctl.test.mjs': '',
   'scripts/npmjs.mjs': '',
   'scripts/npmjs.test.mjs': '',
-  ...Object.fromEntries([...ALWAYS, ...CHANGELOG_READERS].map((file) => [file, ''])),
+  'scripts/test-changed.test.mjs': '',
+  ...Object.fromEntries([...ALWAYS, ...PACKAGE_READERS].map((file) => [file, ''])),
+  ...CHANGELOG_TESTS,
 }
 const chosen = (...changed) => select({ files: Object.keys(FILES), changed, read: (file) => FILES[file] }).filter((t) => !ALWAYS.includes(t))
 
@@ -46,10 +55,28 @@ describe('test-changed', () => {
     expect(chosen('.forgejo/workflows/ci.yml')).toEqual(['scripts/ctl.test.mjs'])
   })
 
-  it('a release\'s own files (version, changelog, index) add only the tests of what the site reads from the changelog, and the index test is never run twice', () => {
-    expect(chosen('package.json', 'CHANGELOG.md', 'index.json', 'llms.txt', 'src/index.test.tsx')).toEqual(CHANGELOG_READERS)
-    for (const file of ['CHANGELOG.md', 'index.json', 'scripts/changelog.mjs', 'apps/site/changelog-modules.ts']) expect(chosen(file), file).toEqual(CHANGELOG_READERS)
-    expect(chosen('package.json', 'llms.txt')).toEqual([])
+  it('the changelog and the index run every test that reads them', () => {
+    for (const file of CHANGELOG_INPUTS) expect(chosen(file), file).toEqual(Object.keys(CHANGELOG_TESTS))
+  })
+
+  it('package.json runs the tests that hold something to its fields, and llms.txt none', () => {
+    expect(chosen('package.json')).toEqual(PACKAGE_READERS)
+    expect(chosen('llms.txt')).toEqual([])
+  })
+
+  it("a release's own files (version, changelog, index) run those tests alone, and the index test is never run twice", () => {
+    expect(chosen('package.json', 'CHANGELOG.md', 'index.json', 'llms.txt', 'src/index.test.tsx')).toEqual([...new Set([...Object.keys(CHANGELOG_TESTS), ...PACKAGE_READERS])].sort())
+  })
+
+  it('tells the tests of this repository that read the changelog from the ones that do not', () => {
+    const reads = (file) => readsChangelog(fs.readFileSync(path.resolve(import.meta.dirname, '..', file), 'utf8'))
+    const pages = ['Accessibility', 'Changelog', 'ComponentIndex', 'ComponentPage', 'DocPage', 'Landing'].map((name) => `apps/site/src/pages/${name}.test.tsx`)
+    for (const file of [...pages, 'apps/site/src/changelog.test.ts', 'apps/site/src/routes.test.tsx', 'scripts/accessibility.test.mjs', 'scripts/check-copy.test.mjs']) expect(reads(file), file).toBe(true)
+    for (const file of ['apps/site/src/pages/Start.test.tsx', 'apps/site/src/search/search.test.ts', 'scripts/release.test.mjs']) expect(reads(file), file).toBe(false)
+  })
+
+  it("the scope's settings run this test, which holds their short list to the one here", () => {
+    expect(chosen('ci/test-scope.conf')).toEqual(['scripts/test-changed.test.mjs'])
   })
 
   it('runs the test files it is handed beside its own, and leaves out a name that is no test here', () => {
@@ -68,7 +95,7 @@ describe('test-changed', () => {
     expect([...section.matchAll(/^test: (.+)$/gm)].map((m) => m[1])).toEqual(ALWAYS)
   })
 
-  it('the tests that always run exist', () => {
-    for (const file of [...ALWAYS, ...CHANGELOG_READERS]) expect(fs.existsSync(path.resolve(import.meta.dirname, '..', file)), file).toBe(true)
+  it('the tests named here exist', () => {
+    for (const file of [...ALWAYS, ...PACKAGE_READERS]) expect(fs.existsSync(path.resolve(import.meta.dirname, '..', file)), file).toBe(true)
   })
 })
