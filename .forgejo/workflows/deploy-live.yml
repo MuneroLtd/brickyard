@@ -1,9 +1,9 @@
 # A pushed release tag vX.Y.Z tests, publishes, releases and deploys itself.
 # A maintainer pushes the annotated tag; nothing else starts it.
 #
-#   test         ./ctl.sh test on the tag's commit: the static checks, the tests of what changed since the last release whose
-#                run ended green (ci/test-scope.py, scripts/test-changed.mjs), the builds and the packed package. Never the
-#                whole suite.
+#   test         two steps on the tag's commit. ./ctl.sh test:unit: the tests of what changed since the last release whose
+#                run ended green (ci/test-scope.py, scripts/test-changed.mjs), by the command a pull request runs. Never the
+#                whole suite. ./ctl.sh test:checks: the static checks, the builds and the packed package.
 #   deploy-live  needs test, so a red suite sends nothing. Three steps, in order, none with an if: (a failed step stops
 #                the job, and nothing after it runs):
 #                  ./ctl.sh publish --tag   sends vX.Y.Z@<sha> to the publish receiver, which
@@ -24,7 +24,7 @@
 # run only its receiver's forced command on that host, which takes one word and fetches the tag from the forge itself.
 # The test job runs dependencies' code (vite, vitest), and the runner puts the run's own login into every step's
 # environment whatever this file says, so ctl.sh runs the install and the checks in a container that is handed no login and
-# sees no process outside it. The step itself asks the forge for the last green release with that login, and the job's
+# sees no process outside it. The first step itself asks the forge for the last green release with that login, and the job's
 # checkout keeps no token. The
 # deploy-live job runs only this repository's ctl.sh and Node scripts (built-in modules only, on the runner's own Node);
 # its checkout keeps the job's automatic token because ctl.sh asks
@@ -52,8 +52,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      # The login answers one question, which earlier release ended green; ctl.sh runs everything after that in a container without it.
-      - run: ./ctl.sh test
+      # The login answers one question, which earlier release ended green. test:unit asks it; test:checks drops the login
+      # unread. Each runs its install and everything after it in a container without the login.
+      - run: ./ctl.sh test:unit
+        env:
+          TEST_DEPTH: release
+          FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: ./ctl.sh test:checks
         env:
           TEST_DEPTH: release
           FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}

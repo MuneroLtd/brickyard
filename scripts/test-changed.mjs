@@ -1,6 +1,6 @@
 // test-changed.mjs [--list] [since]: runs the tests of what changed since a commit: the one named, else TEST_SINCE, else the
 // last published release before HEAD. TEST_FILES (separated by spaces) names test files to run beside them. --list starts nothing.
-// ./ctl.sh test (npm run check:release) and a pull request (npm test with TEST_SINCE) use it.
+// ./ctl.sh test:unit runs it (npm run test:changed), for a pull request and for a release.
 //
 // `vitest --changed` is not used: the tests read many files as text (READMEs, meta.json, stylesheets), so
 // vitest.config.ts has to answer a change to one of those with the whole suite, and every release changes some.
@@ -87,7 +87,7 @@ export function select({ files, changed, read, also = [] }) {
     if (file === 'package.json') PACKAGE_READERS.forEach((t) => chosen.add(t))
     // Its short list is held equal to ALWAYS.
     if (file === 'ci/test-scope.conf') chosen.add('scripts/test-changed.test.mjs')
-    if (file === 'ctl.sh' || file.startsWith('.forgejo/')) chosen.add('scripts/ctl.test.mjs')
+    if (/^(?:ctl\.sh$|\.forgejo\/|\.github\/workflows\/)/.test(file)) chosen.add('scripts/ctl.test.mjs')
     if (/^(?:Dockerfile|\.dockerignore|\.gitattributes|deploy\/.*)$/.test(file)) chosen.add('scripts/staging-image.test.mjs')
   }
   chosen.delete(INDEX)
@@ -125,7 +125,7 @@ function main(args) {
   const also = (process.env.TEST_FILES ?? '').split(/\s+/).filter(Boolean)
   const chosen = select({ files, changed, read: (file) => fs.readFileSync(file, 'utf8'), also })
   const all = files.filter(isTest).length
-  console.log(`${list ? 'test: would run the tests of' : 'test-changed:'} ${changed.length} files changed since ${base}; ${chosen.length} of ${all} test files:\n  ${chosen.join('\n  ')}`)
+  console.log(`${list ? 'test:unit: would run the tests of' : 'test-changed:'} ${changed.length} files changed since ${base}; ${chosen.length} of ${all} test files:\n  ${chosen.join('\n  ')}`)
   const { browser, unknown } = leftOut(also, chosen)
   if (browser.length > 0) console.log(`test-changed: browser tests named and not run here, they are started by hand: ${browser.join(' ')}`)
   if (unknown.length > 0) {

@@ -41,6 +41,8 @@ describe('side-by-side', () => {
     const all = (name) => [name, ...(pkg.scripts[name].match(/[a-z]+(?::[a-z]+)+|\blint\b|\btypecheck\b|\bbuild\b/g) ?? []).filter((n) => n !== name && pkg.scripts[n]).flatMap(all)]
     const release = all('check:release')
     for (const name of ['tokens:check', 'css:check', 'client:check', 'index:check', 'llms:check', 'copy:check', 'lint', 'typecheck:src', 'typecheck:visual', 'typecheck:types', 'typecheck:catalog', 'typecheck:site', 'test:changed', 'build', 'site:build', 'catalog:build', 'copy:check:built', 'llms:check:built', 'pages:check:built', 'package:check', 'next:check']) expect(release, name).toContain(name)
+    // A release runs the tests and the rest as two commands (ctl.sh test:unit and test:checks), so the rest starts no test.
+    expect(all('check:rest').filter((name) => /^test/.test(name))).toEqual([])
     expect(pkg.scripts['check:static']).toContain('contrast')
     expect(pkg.scripts.build).not.toMatch(/run index|run llms/)
   })

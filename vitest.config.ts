@@ -45,9 +45,9 @@ export default defineConfig({
     // ran past vitest's 10 s hook default on the CI runner when it runs two jobs at once (runs 504, 18/12/26).
     hookTimeout: 15000,
     maxWorkers,
-    // CI runs `vitest run --changed <sha>` on a branch push (ci/test-scope.conf, package.json "test"), which selects
-    // the tests whose import graph reaches a changed file. The tests read these inputs as text and never import them,
-    // so the graph cannot see them: a change to one runs the whole suite (vitest's filterTestsBySource).
+    // For `vitest --changed`, which selects the tests whose import graph reaches a changed file. The tests read these
+    // inputs as text and never import them, so the graph cannot see them: a change to one runs the whole suite
+    // (vitest's filterTestsBySource). CI does not use it: scripts/test-changed.mjs picks the tests there.
     forceRerunTriggers: [
       ...configDefaults.forceRerunTriggers,
       '**/*.md', // README.md and the component READMEs (gen-llms-txt, index, testing, component-index tests)

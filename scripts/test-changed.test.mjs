@@ -52,7 +52,7 @@ describe('test-changed', () => {
   it('a script, the front door and a workflow run the tests named after them', () => {
     expect(chosen('scripts/npmjs.mjs')).toEqual(['scripts/npmjs.test.mjs'])
     expect(chosen('ctl.sh')).toEqual(['scripts/ctl.test.mjs'])
-    expect(chosen('.forgejo/workflows/ci.yml')).toEqual(['scripts/ctl.test.mjs'])
+    for (const file of ['.forgejo/workflows/ci.yml', '.github/workflows/pull-request.yml']) expect(chosen(file), file).toEqual(['scripts/ctl.test.mjs'])
   })
 
   it('the changelog and the index run every test that reads them', () => {

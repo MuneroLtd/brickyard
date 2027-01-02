@@ -7,6 +7,10 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      base: {description: 'the commit to compare with; empty is the default branch'}
+      cases: {description: 'test files that run whatever the diff says, separated by spaces'}
+      test_all: {description: 'start every job, the unit tests on what changed since the last published release: the words of a maintainer, and their date'}
 
 permissions: {}
 
@@ -30,6 +34,7 @@ jobs:
       area_build: ${{ steps.s.outputs.area_build }}
       area_ci: ${{ steps.s.outputs.area_ci }}
       area_static: ${{ steps.s.outputs.area_static }}
+      tests: ${{ steps.s.outputs.tests }}
       skip: ${{ steps.s.outputs.skip }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,8 +45,10 @@ jobs:
         name: Decide from the diff
         env:
           EVENT: ${{ github.event_name }}
-          BASE: ${{ format('origin/{0}', github.event.repository.default_branch) }}
-        run: python3 ci/test-scope.py --event "$EVENT" --base "$BASE" --format github >> "$GITHUB_OUTPUT"
+          BASE: ${{ inputs.base || format('origin/{0}', github.event.repository.default_branch) }}
+          CASES: ${{ inputs.cases }}
+          TEST_ALL: ${{ inputs.test_all }}
+        run: python3 ci/test-scope.py --event "$EVENT" --base "$BASE" --cases "$CASES" --test-all "$TEST_ALL" --format github >> "$GITHUB_OUTPUT"
 
   # The cheap gates: any change outside [ignore], or one an area owns.
   checks:
@@ -67,7 +74,8 @@ jobs:
       - name: npm run check:static
         run: npm run check:static
 
-  # Vitest. TEST_SINCE (the merge-base sha) narrows it to the tests of what changed. The full history is for the diff.
+  # Vitest, on the tests of what changed since TEST_SINCE (the merge-base sha) and the files TEST_FILES names. A run on a
+  # maintainer's word has no such sha: the last published release is the base then. The full history is for the diff.
   test:
     name: test
     needs: scope
@@ -78,6 +86,7 @@ jobs:
     timeout-minutes: 45
     env:
       TEST_SINCE: ${{ needs.scope.outputs.since }}
+      TEST_FILES: ${{ needs.scope.outputs.tests }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,8 +99,8 @@ jobs:
           cache-dependency-path: package-lock.json
       - name: npm ci
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: npm test
-        run: npm test
+      - name: ./ctl.sh test:unit
+        run: ./ctl.sh test:unit
 
   # The builds: library, site, catalogue, then the built llms check.
   build:

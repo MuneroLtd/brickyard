@@ -185,7 +185,7 @@ describe('./ctl.sh help', () => {
     expect(h.out).toMatch(/deploy --target live --tag vX\.Y\.Z \[--dry-run\]/)
     expect(h.out).toMatch(/publish --tag vX\.Y\.Z \[--dry-run\]/)
     expect(h.out).toMatch(/release --tag vX\.Y\.Z /)
-    expect(h.out).toMatch(/^ *\.\/ctl\.sh test /m)
+    for (const command of ['test:unit', 'test:checks']) expect(h.out).toMatch(new RegExp(`^ *\\./ctl\\.sh ${command} `, 'm'))
     expect(h.out).toMatch(/A rollback is a deploy-live-dispatch\.yml run with an earlier release's tag/)
     const cmd = await spawnCtl(ctl, ['frobnicate'], {})
     expect(cmd.status, cmd.out).toBe(2)
@@ -210,7 +210,7 @@ describe('./ctl.sh help', () => {
 // v1.2.3-rc.1 (annotated, a pre-release). v1.2.6 is annotated on a branch off main; v1.2.8 exists only in the checkout;
 // v1.2.9 is annotated on origin at a commit the checkout never fetched, so whether it is on main cannot be told. The
 // live checks read the outer stand-in site, whose served version the deploy receiver moves.
-describe('./ctl.sh release-tag commands (deploy --target live --tag, publish --tag, release --tag, test)', () => {
+describe('./ctl.sh release-tag commands (deploy --target live --tag, publish --tag, release --tag, test:unit, test:checks)', () => {
   let checkout, keyTmp, tagSha, headSha, record
 
   beforeAll(() => {
@@ -455,17 +455,36 @@ describe('./ctl.sh release-tag commands (deploy --target live --tag, publish --t
     }
   })
 
-  it('test runs npm ci --ignore-scripts, then npm run check:release, and stops at the first failure', async () => {
-    const r = await run(['test'])
-    expect(r.status, r.out).toBe(0)
-    expect(read(calls)).toBe('npm ci --ignore-scripts\nnpm run check:release\n')
-    write(calls, '')
-    const f = await run(['test'], { NPM_FAIL: 'ci --ignore-scripts' })
-    expect(f.status, f.out).toBe(7)
-    expect(read(calls)).toBe('npm ci --ignore-scripts\n')
+  const parts = { 'test:unit': 'npm run test:changed\n', 'test:checks': 'npm run check:rest\n' }
+
+  it('test:unit and test:checks each run their own part, in the checkout, and pass its exit on', async () => {
+    for (const [command, script] of Object.entries(parts)) {
+      fs.rmSync(calls, { force: true })
+      const r = await run([command])
+      expect(r.status, r.out).toBe(0)
+      expect(read(calls)).toBe(script)
+      const f = await run([command], { NPM_FAIL: script.trim().slice('npm '.length) })
+      expect(f.status, f.out).toBe(7)
+    }
   })
 
-  describe('test on a release', () => {
+  it('test:unit hands on the commit and the files a pull request names, and no login', async () => {
+    const r = await run(['test:unit'], { TEST_SINCE: 'abc123', TEST_FILES: 'a.test.ts', GITHUB_TOKEN: 'another' })
+    expect(r.status, r.out).toBe(0)
+    expect(read(`${calls}.env`)).toBe('abc123|a.test.ts|\n')
+  })
+
+  it('refuses an argument, and test without the name of a part', async () => {
+    fs.rmSync(calls, { force: true })
+    for (const [args, status] of [[['test:unit', 'a.test.ts'], 1], [['test:checks', 'lint'], 1], [['test'], 2], [['test:other'], 2]]) {
+      const r = await run(args)
+      expect(r.status, `${args}: ${r.out}`).toBe(status)
+      expect(r.out).toMatch(/usage: |\.\/ctl\.sh test:unit/)
+    }
+    expect(fs.existsSync(calls) ? read(calls) : '').toBe('')
+  })
+
+  describe('test:unit and test:checks on a release', () => {
     const release = { TEST_DEPTH: 'release', FORGE_TOKEN: 'a-login', GITHUB_TOKEN: 'another', FORGEJO_TOKEN: 'a third' }
     // The stand-in ci/test-scope.py answers only when it is asked about a release and can read the forge.
     const scope = (answer) =>
@@ -476,10 +495,22 @@ describe('./ctl.sh release-tag commands (deploy --target live --tag, publish --t
 
     it('runs the install and the checks in a container, on a clone, with the commit and the tests ci/test-scope.py names and no login', async () => {
       scope("print('run=none\\nsince=abc123\\ntests=a.test.ts b.test.ts')")
-      const r = await run(['test'], release)
+      const r = await run(['test:unit'], release)
       expect(r.status, r.out).toBe(0)
-      expect(read(calls)).toBe('npm ci --ignore-scripts\nnpm run check:release\n')
+      expect(read(calls)).toBe('npm ci --ignore-scripts\nnpm run test:changed\n')
       expect(read(`${calls}.env`)).toBe('abc123|a.test.ts b.test.ts|\n')
+      inContainer()
+    })
+
+    it('runs the other checks in the same container, and asks nothing with the login it is given', async () => {
+      const r = await run(['test:checks'], release)
+      expect(r.status, r.out).toBe(0)
+      expect(read(calls)).toBe('npm ci --ignore-scripts\nnpm run check:rest\n')
+      inContainer()
+    })
+
+    // What both commands have to hold: one container, no login in it, and a clone that is gone afterwards.
+    const inContainer = () => {
       const docker = read(`${calls}.docker`)
       expect(docker).toMatch(/^run --rm --init --user \d+:\d+ --cap-drop ALL --security-opt no-new-privileges /)
       expect(docker).toMatch(/ node:[\d.]+-bookworm@sha256:[0-9a-f]{64} bash -c /)
@@ -491,20 +522,22 @@ describe('./ctl.sh release-tag commands (deploy --target live --tag, publish --t
       expect(docker).toContain(` -v ${folder}:/work `)
       expect(folder).not.toBe(checkout)
       expect(fs.existsSync(folder)).toBe(false)
-    })
+    }
 
     it('fails when the install or the checks fail in the container', async () => {
       scope("print('run=none\\nsince=abc123\\ntests=')")
-      for (const fail of ['ci --ignore-scripts', 'run check:release']) {
-        const r = await run(['test'], { ...release, NPM_FAIL: fail })
-        expect(r.status, r.out).toBe(7)
+      for (const [command, script] of Object.entries(parts)) {
+        for (const fail of ['ci --ignore-scripts', script.trim().slice('npm '.length)]) {
+          const r = await run([command], { ...release, NPM_FAIL: fail })
+          expect(r.status, `${command}, ${fail}: ${r.out}`).toBe(7)
+        }
       }
     })
 
     it('starts nothing when the script stops or names no commit', async () => {
       for (const answer of ['sys.exit(2)', "print('run=all\\nsince=\\ntests=')"]) {
         scope(answer)
-        const r = await run(['test'], release)
+        const r = await run(['test:unit'], release)
         expect(r.status, r.out).toBe(1)
         expect(fs.existsSync(calls) ? read(calls) : '').toBe('')
       }
@@ -512,17 +545,20 @@ describe('./ctl.sh release-tag commands (deploy --target live --tag, publish --t
 
     it('with no commit named, says to release the next version: a pushed tag is never moved', async () => {
       scope("print('run=all\\nsince=\\ntests=')")
-      const r = await run(['test'], release)
+      const r = await run(['test:unit'], release)
       expect(r.out).toContain('release the next version')
       expect(r.out).not.toContain('take the line out')
     })
 
     it('with TEST_LIST=1 lists the tests and starts nothing', async () => {
       scope("print('run=none\\nsince=abc123\\ntests=a.test.ts')")
-      write(path.join(checkout, 'scripts/test-changed.mjs'), "console.log('test: would run', process.argv.slice(2).join(), process.env.TEST_SINCE, process.env.TEST_FILES, process.env.FORGE_TOKEN ?? 'no login')\n")
-      const r = await run(['test'], { ...release, TEST_LIST: '1' })
+      write(path.join(checkout, 'scripts/test-changed.mjs'), "console.log('test:unit: would run', process.argv.slice(2).join(), process.env.TEST_SINCE, process.env.TEST_FILES, process.env.FORGE_TOKEN ?? 'no login')\n")
+      const r = await run(['test:unit'], { ...release, TEST_LIST: '1' })
       expect(r.status, r.out).toBe(0)
-      expect(r.out).toContain('test: would run --list abc123 a.test.ts no login')
+      expect(r.out).toContain('test:unit: would run --list abc123 a.test.ts no login')
+      const rest = await run(['test:checks'], { ...release, TEST_LIST: '1' })
+      expect(rest.status, rest.out).toBe(0)
+      expect(rest.out).toMatch(/^test:checks: would run npm run check:rest, /m)
       expect(fs.existsSync(calls) ? read(calls) : '').toBe('')
     })
   })
@@ -729,7 +765,7 @@ describe('.forgejo/workflows', () => {
   const dir = path.join(root, '.forgejo', 'workflows')
   // A workflow's lines without comments: a commented-out key is not a key.
   const lines = (name) =>
-    read(path.join(dir, name))
+    read(path.resolve(dir, name))
       .split('\n')
       .map((l) => l.replace(/(^|\s)#.*$/, '').replace(/\s+$/, ''))
   const indent = (l) => l.length - l.trimStart().length
@@ -798,6 +834,27 @@ describe('.forgejo/workflows', () => {
     expect(text).not.toMatch(/ctl\.sh (deploy|publish|release)/)
   })
 
+  it.each([path.join(dir, 'ci.yml'), path.join(root, '.github', 'workflows', 'pull-request.yml')])('%s takes a base, cases and test_all by hand, and hands the chosen tests to ./ctl.sh test:unit', (file) => {
+    const ls = lines(file)
+    const inputs = under(ls, under(ls, keyAt(ls, /^ {2}workflow_dispatch:$/)).find(([, l]) => l === 'inputs:')[0])
+    expect(inputs.map(([, l]) => l.split(':')[0])).toEqual(['base', 'cases', 'test_all'])
+    // Typed by a person, so they reach the shell through env alone.
+    for (const l of ls.filter((line) => /\brun:/.test(line))) expect(l).not.toContain('${{')
+    const [scope] = job(ls, 'scope')
+    const decide = steps(ls, scope).find((step) => stepRun(step)?.includes('ci/test-scope.py'))
+    expect(stepEnv(ls, decide).map(([, l]) => l)).toEqual([
+      'EVENT: ${{ github.event_name }}',
+      "BASE: ${{ inputs.base || format('origin/{0}', github.event.repository.default_branch) }}",
+      'CASES: ${{ inputs.cases }}',
+      'TEST_ALL: ${{ inputs.test_all }}',
+    ])
+    expect(stepRun(decide)).toBe('python3 ci/test-scope.py --event "$EVENT" --base "$BASE" --cases "$CASES" --test-all "$TEST_ALL" --format github >> "$GITHUB_OUTPUT"')
+    expect(under(ls, scope).map(([, l]) => l)).toContain('tests: ${{ steps.s.outputs.tests }}')
+    const [test, body] = job(ls, 'test')
+    expect(body.map(([, l]) => l)).toEqual(expect.arrayContaining(['TEST_SINCE: ${{ needs.scope.outputs.since }}', 'TEST_FILES: ${{ needs.scope.outputs.tests }}']))
+    expect(steps(ls, test).map(stepRun).filter(Boolean)).toEqual(['npm ci --ignore-scripts --no-audit --no-fund', './ctl.sh test:unit'])
+  })
+
   it('deploy-live.yml runs on a pushed v* tag alone and queues in deploy-production, never cancelling', () => {
     const ls = lines('deploy-live.yml')
     expect(under(ls, keyAt(ls, /^on:$/)).map(([, l]) => l)).toEqual(['push:', "tags: ['v*']"])
@@ -813,11 +870,12 @@ describe('.forgejo/workflows', () => {
     const [j, body] = job(ls, 'test')
     expect(body.map(([, l]) => l)).toContain('runs-on: lab-ubuntu-24.04')
     const s = steps(ls, j)
-    expect(s.map((step) => step[0][1].split('@')[0])).toEqual(['uses: actions/checkout', 'run: ./ctl.sh test'])
+    expect(s.map((step) => step[0][1].split('@')[0])).toEqual(['uses: actions/checkout', 'run: ./ctl.sh test:unit', 'run: ./ctl.sh test:checks'])
     expect(checkoutWith(ls, s[0])).toEqual(['fetch-depth: 0', 'persist-credentials: false'])
-    // One login, the run's own, in the step that asks which release ended green. No other secret, variable or credential in the job.
-    expect(stepEnv(ls, s[1]).map(([, l]) => l)).toEqual(['TEST_DEPTH: release', 'FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}'])
-    expect(body.filter(([i]) => credentialReads(ls).includes(i)).map(([, l]) => l)).toEqual(['FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}'])
+    // One login, the run's own, on the two steps and never on the job. No other secret, variable or credential in the job.
+    const login = 'FORGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}'
+    for (const step of s.slice(1)) expect(stepEnv(ls, step).map(([, l]) => l)).toEqual(['TEST_DEPTH: release', login])
+    expect(body.filter(([i]) => credentialReads(ls).includes(i)).map(([, l]) => l)).toEqual([login, login])
   })
 
   it('deploy-live.yml publishes, releases and deploys the tag in that order, each secret only in its own step', () => {
@@ -926,9 +984,9 @@ describe('.forgejo/workflows', () => {
       const r = spawnSync('python3', args, { encoding: 'utf8' })
       const out = `${r.stdout}${r.stderr}`
       expect(r.status, out).toBe(0)
-      // Five .forgejo workflows plus .github/workflows/publish-npmjs.yml, which check-ci reads as the GitHub push
-      // mirror's because .sdlc/flow declares mirror: github.
-      expect(out).toMatch(/^6 workflow file\(s\), 0 finding\(s\)$/m)
+      // Five .forgejo workflows and the two in .github/workflows, which the checker reads as the GitHub push mirror's
+      // because .sdlc/flow declares mirror: github.
+      expect(out).toMatch(/^7 workflow file\(s\), 0 finding\(s\)$/m)
     },
   )
 

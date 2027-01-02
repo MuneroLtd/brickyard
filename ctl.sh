@@ -8,10 +8,15 @@
 #   ./ctl.sh deploy --target live --tag vX.Y.Z [--dry-run]    brickyard.munero.co.uk: sends vX.Y.Z@<sha> to the deploy receiver; CI
 #   ./ctl.sh publish --tag vX.Y.Z [--dry-run]                 the package: sends vX.Y.Z@<sha> to the publish receiver; CI
 #   ./ctl.sh release --tag vX.Y.Z                             the Forgejo Release from .publish-record (release.mjs forgejo-release)
-#   ./ctl.sh test                                             npm ci --ignore-scripts, then npm run check:release. With
-#                                                             TEST_DEPTH=release, ci/test-scope.py names the release to compare
-#                                                             with and both run in a container (release_checks);
-#                                                             with TEST_LIST=1 it lists the tests and starts nothing
+#   ./ctl.sh test:unit                                        the unit tests of what changed (npm run test:changed): since
+#                                                             TEST_SINCE, and the files TEST_FILES names; with no TEST_SINCE,
+#                                                             since the last published release. A pull request and a release
+#   ./ctl.sh test:checks                                      the rest of what a release checks (npm run check:rest): the static
+#                                                             checks, the builds and the packed package. A release
+#                                                             With TEST_DEPTH=release each of the two installs and runs in a
+#                                                             container (release_checks), and ci/test-scope.py names the release
+#                                                             test:unit compares with; with TEST_LIST=1 each says what it would
+#                                                             run and starts nothing
 #   ./ctl.sh visual-build --commit <sha>
 #   ./ctl.sh visual --commit <sha> --engine <browser> --shard <i>/<n> [--specs "<names>"] [--skip "<names>"] [--dry-run]
 #                                                             one shard of the browser suite on that commit; CI, by hand
@@ -316,8 +321,8 @@ cmd_release() {
 # The image a release's checks run in: the Node version the staging image and the publish receiver build with.
 CHECKS_IMAGE=node:22.24.0-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
 
-# release_checks: the install and the checks of a release, in a container. They run the dependencies' code, and on this
-# forge the runner puts the run's login into every step's environment: dropping the variables here would leave them in
+# release_checks <npm script>: the install and one part of a release's checks, in a container. They run the
+# dependencies' code, and on this forge the runner puts the run's login into every step's environment: dropping the variables here would leave them in
 # the parent processes, which a program of the same user can read. The container sees none of those processes, is handed
 # no login, and works on a clone that is deleted afterwards, so nothing it writes is read outside.
 release_checks() {
@@ -325,14 +330,20 @@ release_checks() {
   git clone --quiet --no-hardlinks "$SCRIPT_DIR" "$DEPLOY_TMP/src"
   docker run --rm --init --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges \
     -e HOME=/tmp -e CI -e TEST_SINCE -e TEST_FILES -v "$DEPLOY_TMP/src":/work -w /work "$CHECKS_IMAGE" \
-    bash -c 'npm ci --ignore-scripts && npm run check:release'
+    bash -c 'npm ci --ignore-scripts && npm run "$1"' bash "$1"
 }
 
+# cmd_test <unit|checks>: one part of what a release checks. A pull request runs test:unit by the same name.
 cmd_test() {
-  [ $# = 0 ] || die "usage: ./ctl.sh test (it takes no arguments: a release runs the tests of what changed since the last release whose run ended green)"
-  local release=0 answer
-  if [ "${TEST_DEPTH:-}" = release ]; then
-    release=1
+  local part="$1" script answer release=0
+  shift
+  [ $# = 0 ] || die "usage: ./ctl.sh test:$part (it takes no arguments: TEST_SINCE and TEST_FILES say what test:unit compares with and adds)"
+  case "$part" in
+    unit) script=test:changed ;;
+    checks) script=check:rest ;;
+  esac
+  [ "${TEST_DEPTH:-}" != release ] || release=1
+  if [ "$release" = 1 ] && [ "$part" = unit ]; then
     answer="$(python3 -I ci/test-scope.py release)" || die "ci/test-scope.py did not say what this release tests (its message is above)"
     TEST_SINCE="$(sed -n 's/^since=//p' <<<"$answer")"
     TEST_FILES="$(sed -n 's/^tests=//p' <<<"$answer")"
@@ -342,15 +353,18 @@ cmd_test() {
   # Only the question above needs the forge login and the depth, so nothing started below inherits either.
   unset FORGE_TOKEN FORGEJO_TOKEN GITHUB_TOKEN TEST_DEPTH
   if [ "${TEST_LIST:-}" = 1 ]; then
-    node scripts/test-changed.mjs --list
+    if [ "$part" = unit ]; then
+      node scripts/test-changed.mjs --list
+    else
+      echo "test:checks: would run npm run $script, whose one test file is src/index.test.tsx (index:check)"
+    fi
     return
   fi
   if [ "$release" = 1 ]; then
-    release_checks
-    return
+    release_checks "$script"
+  else
+    npm run "$script"
   fi
-  npm ci --ignore-scripts
-  npm run check:release
 }
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -549,9 +563,10 @@ case "${1:-help}" in
     shift
     cmd_release "$@"
     ;;
-  test)
+  test:unit | test:checks)
+    part="${1#test:}"
     shift
-    cmd_test "$@"
+    cmd_test "$part" "$@"
     ;;
   help | -h | --help) usage ;;
   *)
