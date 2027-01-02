@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ALWAYS, CHANGELOG_INPUTS, PACKAGE_READERS, lastPublished, leftOut, readsChangelog, select } from './test-changed.mjs'
+import { ALWAYS, CHANGELOG_INPUTS, PACKAGE_READERS, lastPublished, leftOut, readsChangelog, readsIndex, select } from './test-changed.mjs'
 
 /** A test that reads the changelog, by each way one does. */
 const CHANGELOG_TESTS = {
@@ -11,6 +11,11 @@ const CHANGELOG_TESTS = {
   'apps/site/src/pages/Accessibility.test.tsx': "import built from 'virtual:brickyard/accessibility'",
   'apps/site/src/pages/DocPage.test.tsx': "['/changelog/', 'Changelog']",
   'apps/site/src/routes.test.tsx': 'files = await prerender(TEMPLATE)',
+}
+/** A test that reads index.json and not the changelog, by each way one does. */
+const INDEX_TESTS = {
+  'apps/site/src/absent.test.ts': "import index from '@munero/brickyard/index.json'",
+  'scripts/gen-llms-txt.test.mjs': "fs.readFileSync(path.join(root, 'index.json'), 'utf8')",
 }
 const FILES = {
   'src/Button/Button.tsx': "import { tid } from '../internal/testid'",
@@ -25,9 +30,11 @@ const FILES = {
   'scripts/ctl.test.mjs': '',
   'scripts/npmjs.mjs': '',
   'scripts/npmjs.test.mjs': '',
+  'scripts/release.test.mjs': '',
   'scripts/test-changed.test.mjs': '',
   ...Object.fromEntries([...ALWAYS, ...PACKAGE_READERS].map((file) => [file, ''])),
   ...CHANGELOG_TESTS,
+  ...INDEX_TESTS,
 }
 const chosen = (...changed) => select({ files: Object.keys(FILES), changed, read: (file) => FILES[file] }).filter((t) => !ALWAYS.includes(t))
 
@@ -55,8 +62,16 @@ describe('test-changed', () => {
     for (const file of ['.forgejo/workflows/ci.yml', '.github/workflows/pull-request.yml']) expect(chosen(file), file).toEqual(['scripts/ctl.test.mjs'])
   })
 
-  it('the changelog and the index run every test that reads them', () => {
-    for (const file of CHANGELOG_INPUTS) expect(chosen(file), file).toEqual(Object.keys(CHANGELOG_TESTS))
+  it('the changelog and the index run every test that reads them, and the reader the release notes test too', () => {
+    const more = { 'index.json': Object.keys(INDEX_TESTS), 'scripts/changelog.mjs': ['scripts/release.test.mjs'] }
+    for (const file of CHANGELOG_INPUTS) expect(chosen(file), file).toEqual([...Object.keys(CHANGELOG_TESTS), ...(more[file] ?? [])].sort())
+  })
+
+  it('reads each test once when the changelog and the index change together', () => {
+    const seen = []
+    select({ files: Object.keys(FILES), changed: CHANGELOG_INPUTS, read: (file) => (seen.push(file), FILES[file]) })
+    expect(seen).toEqual([...new Set(seen)])
+    expect(seen).toContain('apps/site/src/changelog.test.ts')
   })
 
   it('package.json runs the tests that hold something to its fields, and llms.txt none', () => {
@@ -65,7 +80,7 @@ describe('test-changed', () => {
   })
 
   it("a release's own files (version, changelog, index) run those tests alone, and the index test is never run twice", () => {
-    expect(chosen('package.json', 'CHANGELOG.md', 'index.json', 'llms.txt', 'src/index.test.tsx')).toEqual([...new Set([...Object.keys(CHANGELOG_TESTS), ...PACKAGE_READERS])].sort())
+    expect(chosen('package.json', 'CHANGELOG.md', 'index.json', 'llms.txt', 'src/index.test.tsx')).toEqual([...new Set([...Object.keys(CHANGELOG_TESTS), ...Object.keys(INDEX_TESTS), ...PACKAGE_READERS])].sort())
   })
 
   it('tells the tests of this repository that read the changelog from the ones that do not', () => {
@@ -73,6 +88,19 @@ describe('test-changed', () => {
     const pages = ['Accessibility', 'Changelog', 'ComponentIndex', 'ComponentPage', 'DocPage', 'Landing'].map((name) => `apps/site/src/pages/${name}.test.tsx`)
     for (const file of [...pages, 'apps/site/src/changelog.test.ts', 'apps/site/src/routes.test.tsx', 'scripts/accessibility.test.mjs', 'scripts/check-copy.test.mjs']) expect(reads(file), file).toBe(true)
     for (const file of ['apps/site/src/pages/Start.test.tsx', 'apps/site/src/search/search.test.ts', 'scripts/release.test.mjs']) expect(reads(file), file).toBe(false)
+  })
+
+  it('knows every module the site makes from the changelog', () => {
+    const made = fs.readFileSync(path.resolve(import.meta.dirname, '../apps/site/changelog-modules.ts'), 'utf8').match(/'virtual:brickyard\/[a-z-]+'/g)
+    expect(made).toHaveLength(4)
+    for (const name of made) expect(readsChangelog(`import x from ${name}`), name).toBe(true)
+  })
+
+  it('tells the tests of this repository that read index.json from the ones that do not', () => {
+    const reads = (file) => readsIndex(fs.readFileSync(path.resolve(import.meta.dirname, '..', file), 'utf8'))
+    const site = ['absent', 'components', 'find', 'redirect', 'search/search'].map((name) => `apps/site/src/${name}.test.ts`)
+    for (const file of [...site, 'scripts/gen-agent-docs.test.mjs', 'scripts/gen-llms-txt.test.mjs']) expect(reads(file), file).toBe(true)
+    for (const file of ['apps/site/src/pages/Start.test.tsx', 'scripts/release.test.mjs']) expect(reads(file), file).toBe(false)
   })
 
   it("the scope's settings run this test, which holds their short list to the one here", () => {

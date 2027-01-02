@@ -37,7 +37,9 @@ export const CHANGELOG_INPUTS = ['CHANGELOG.md', 'index.json', 'scripts/changelo
  * Whether a test reads those files: by name, through a module the site's build makes from them, or by rendering
  * /changelog/ or every route. No import leads from the files to most of these tests, so the text says it.
  */
-export const readsChangelog = (text) => /CHANGELOG\.md'|'\/changelog\/'|\bprerender\(|virtual:brickyard\/(?:accessibility|component-changes|recent-labels|release-summaries)'/.test(text)
+export const readsChangelog = (text) => /CHANGELOG\.md'|'\/changelog\/'|\bprerender\(|virtual:brickyard\/(?:accessibility|component-changes|latest-release|recent-labels|release-summaries)'/.test(text)
+/** Whether a test reads index.json itself, as the package's users import it or from the repository's root. */
+export const readsIndex = (text) => /'@munero\/brickyard\/index\.json'|'(?:\.\.\/)*index\.json'/.test(text)
 /**
  * The tests that hold something else to a field of package.json: the version and the results on the accessibility page,
  * the peers that Get started names, the scripts run side by side, the image's Node version, the development-only
@@ -65,6 +67,14 @@ export function select({ files, changed, read, also = [] }) {
   const chosen = new Set([...ALWAYS, ...also])
   const inFolder = (folder) => tests.filter((t) => t.startsWith(`${folder}/`)).forEach((t) => chosen.add(t))
   const component = (file) => /^src\/([A-Z][^/]*|eslint|formSchema)\//.exec(file)?.[1]
+  // Each test is read once, however many of the files it may read have changed.
+  if (changed.some((file) => CHANGELOG_INPUTS.includes(file))) {
+    const index = changed.includes('index.json')
+    for (const t of tests) {
+      const text = read(t)
+      if (readsChangelog(text) || (index && readsIndex(text))) chosen.add(t)
+    }
+  }
   for (const file of changed) {
     if (isTest(file)) chosen.add(file)
     const own = component(file)
@@ -83,7 +93,8 @@ export function select({ files, changed, read, also = [] }) {
         if (user !== undefined && /\.tsx?$/.test(f) && !isTest(f) && !f.includes('.catalogue.') && importsIt.test(read(f))) inFolder(`src/${user}`)
       }
     }
-    if (CHANGELOG_INPUTS.includes(file)) tests.filter((t) => readsChangelog(read(t))).forEach((t) => chosen.add(t))
+    // A release's notes are taken from the changelog by the same reader.
+    if (file === 'scripts/changelog.mjs') chosen.add('scripts/release.test.mjs')
     if (file === 'package.json') PACKAGE_READERS.forEach((t) => chosen.add(t))
     // Its short list is held equal to ALWAYS.
     if (file === 'ci/test-scope.conf') chosen.add('scripts/test-changed.test.mjs')

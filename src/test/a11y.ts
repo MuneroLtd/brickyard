@@ -8,25 +8,13 @@ import rules from './axe-rules.json'
 
 // Runs `check` with each element's computed style worked out once. axe asks for the same style several times, and jsdom
 // goes through every style rule again each time: most of the time a long page's check took. axe judges the page as it
-// stands when the run starts, so the first answer holds until the run ends. Inline code with the same attributes in the
-// same parent shares one answer: no rule styles it by its place among its siblings, and /changelog/ has over 2,000.
-async function withStylesKept<T>(check: () => Promise<T>): Promise<T> {
+// stands when the run starts, so the first answer holds until the run ends.
+export async function withStylesKept<T>(check: () => Promise<T>): Promise<T> {
   const original = window.getComputedStyle
   const kept = new WeakMap<Element, CSSStyleDeclaration>()
-  const codeIn = new WeakMap<Element, Map<string, CSSStyleDeclaration>>()
-  const read = (element: Element): CSSStyleDeclaration => {
-    const parent = element.parentElement
-    if (element.localName !== 'code' || element.childElementCount > 0 || !parent) return original.call(window, element)
-    const siblings = codeIn.get(parent) ?? new Map<string, CSSStyleDeclaration>()
-    codeIn.set(parent, siblings)
-    const attributes = JSON.stringify([...element.attributes].map(({ name, value }) => [name, value]))
-    const style = siblings.get(attributes) ?? original.call(window, element)
-    siblings.set(attributes, style)
-    return style
-  }
   window.getComputedStyle = (element, pseudo) => {
     if (pseudo) return original.call(window, element, pseudo)
-    const style = kept.get(element) ?? read(element)
+    const style = kept.get(element) ?? original.call(window, element)
     kept.set(element, style)
     return style
   }
